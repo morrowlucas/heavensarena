@@ -152,3 +152,29 @@ test("all characters render and AI remains bounded over a simulated match", () =
     assert.equal(h.run("mode"), "over");
   }
 });
+test("Ryu trades attack strength for defense while Zetsu seals the split", () => {
+  const h = harness();
+  h.el("#start").onclick();
+  h.run(
+    "action('f');hit(player,enemy,10,'strike');hit(enemy,player,10,'strike');hud()",
+  );
+  assert.equal(h.run("player.hp"), 90.64);
+  assert.equal(h.run("enemy.hp"), 90.64);
+  assert.equal(h.el("#player-out").textContent, "Attack 80%");
+  h.run("action('f');player.inv=0;hit(enemy,player,10,'strike');hud()");
+  assert.equal(h.run("player.hp"), 84.4);
+  assert.equal(h.el("#player-guard").textContent, "Guard 80%");
+  h.run("action('q');action('q');action('f');hud()");
+  assert.equal(h.el("#player-guard").textContent, "Guard down");
+  assert.equal(h.run("player.focus"), 2);
+});
+test("attack readout shows charge, release and return to stance", () => {
+  const h = harness();
+  h.el("#start").onclick();
+  h.run("action('k');updateFighter(player,.55);hud()");
+  assert.equal(h.el("#player-target").textContent, "Fist 50%");
+  h.run("updateFighter(player,.56);hud()");
+  assert.equal(h.el("#player-tech").textContent, "Jajanken: Rock");
+  h.run("updateFighter(player,1.1);hud()");
+  assert.equal(h.el("#player-tech").textContent, "Ten · Balanced");
+});
