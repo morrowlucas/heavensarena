@@ -1,8 +1,8 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 const FIGHTERS = {
-  rook: {
-    name: "Rook Ash",
+  gon: {
+    name: "Gon Freecss",
     type: "Enhancement",
     title: "THE UNBREAKABLE SPIRIT",
     color: "#d9f486",
@@ -10,11 +10,11 @@ const FIGHTERS = {
     hair: "#343044",
     speed: 230,
     description:
-      "Commit to the charge. Pulse turns a risky opening into a devastating finish.",
+      "Commit to the charge. Jajanken turns a risky opening into a devastating finish.",
     heading: "Simple moves. Extraordinary power.",
     moves: [
       [
-        "Pulse: Rock",
+        "Jajanken: Rock",
         "ENHANCEMENT",
         "A charged, close-range punch. Powerful, but punishable.",
         30,
@@ -24,7 +24,7 @@ const FIGHTERS = {
         3.2,
       ],
       [
-        "Pulse: Scissors",
+        "Jajanken: Scissors",
         "TRANSMUTATION",
         "An aura blade for a little more reach.",
         24,
@@ -34,7 +34,7 @@ const FIGHTERS = {
         2.8,
       ],
       [
-        "Pulse: Paper",
+        "Jajanken: Paper",
         "EMISSION",
         "A ranged aura shot. Trade raw power for distance.",
         22,
@@ -45,8 +45,8 @@ const FIGHTERS = {
       ],
     ],
   },
-  vale: {
-    name: "Vale Storm",
+  killua: {
+    name: "Killua Zoldyck",
     type: "Transmutation",
     title: "LIGHTNING IN HUMAN FORM",
     color: "#9de1ef",
@@ -58,7 +58,7 @@ const FIGHTERS = {
     heading: "One spark. A thousand possibilities.",
     moves: [
       [
-        "Arc Palm",
+        "Lightning Palm",
         "TRANSMUTATION",
         "Close-range electricity briefly stuns on contact.",
         24,
@@ -78,7 +78,7 @@ const FIGHTERS = {
         3.5,
       ],
       [
-        "Overdrive",
+        "Godspeed",
         "TRANSMUTATION",
         "Six seconds of boosted movement and faster strikes.",
         42,
@@ -89,8 +89,8 @@ const FIGHTERS = {
       ],
     ],
   },
-  sable: {
-    name: "Sable Kite",
+  hisoka: {
+    name: "Hisoka Morow",
     type: "Transmutation",
     title: "THE UNPREDICTABLE MAGICIAN",
     color: "#ecaccd",
@@ -98,11 +98,11 @@ const FIGHTERS = {
     hair: "#441c42",
     speed: 235,
     description:
-      "Aura with the properties of a coiled spring. Close the distance on your own terms.",
+      "Aura with the properties of rubber and gum. Close the distance on your own terms.",
     heading: "Every fight is a sleight of hand.",
     moves: [
       [
-        "Tension Wire",
+        "Bungee Gum",
         "TRANSMUTATION",
         "Attach elastic aura and pull your rival toward you.",
         25,
@@ -112,9 +112,9 @@ const FIGHTERS = {
         3.2,
       ],
       [
-        "Shu: Steel Disc",
+        "Shu: Playing Card",
         "AURA APPLICATION",
-        "An aura-reinforced disc sent across the arena.",
+        "An aura-reinforced card sent across the arena.",
         18,
         0.2,
         650,
@@ -137,7 +137,7 @@ const FIGHTERS = {
 function portrait(id) {
   return '<canvas class="portrait" width="220" height="200"></canvas>';
 }
-let selected = "rook",
+let selected = "gon",
   practice = false,
   round = 1,
   wins = 0,
@@ -187,7 +187,7 @@ function fighter(id, x, team) {
 function reset() {
   player = fighter(selected, 340, 0);
   enemy = fighter(
-    ["sable", "vale", "rook"].filter((x) => x !== selected)[(round - 1) % 2],
+    ["hisoka", "killua", "gon"].filter((x) => x !== selected)[(round - 1) % 2],
     860,
     1,
   );
@@ -207,12 +207,7 @@ function roster() {
     )
     .join("");
   document.querySelectorAll(".portrait").forEach((el, i) => {
-    const main = ctx;
-    ctx = el.getContext("2d");
-    ctx.translate(134, -448);
-    ctx.scale(-1.7, 1.7);
-    drawFighter(fighter(Object.keys(FIGHTERS)[i], 0, 0));
-    ctx = main;
+    paintPortrait(el, Object.keys(FIGHTERS)[i]);
   });
   $("#fighter-description").textContent = FIGHTERS[selected].description;
   $("#ability-heading").textContent = FIGHTERS[selected].heading;
@@ -361,12 +356,12 @@ const codex = [
   [
     "Six Nen categories",
     "A spectrum of affinities",
-    "Enhancement, Transmutation, Conjuration, Specialization, Manipulation, and Emission. Rook is an Enhancer; Vale and Sable are Transmuters.",
+    "Enhancement, Transmutation, Conjuration, Specialization, Manipulation, and Emission. Gon is an Enhancer; Killua and Hisoka are Transmuters.",
   ],
   [
     "Risk & commitment",
     "Read the opening",
-    "Pulse requires preparation. Electricity supplies Vale’s speed and stun. Tension Wire combines elasticity and adhesion. Costs and durations here are chosen for a playable exhibition.",
+    "Jajanken requires preparation. Electricity supplies Killua’s speed and stun. Bungee Gum combines elasticity and adhesion. Costs and durations here are chosen for a playable exhibition.",
   ],
 ];
 $("#codex-grid").innerHTML = codex
@@ -519,11 +514,11 @@ function resolve(f, a) {
   const id = f.id,
     i = a.i;
   colorEffect(f, a);
-  if (id === "vale" && i === 2) {
+  if (id === "killua" && i === 2) {
     f.god = 6;
     return;
   }
-  if ((id === "rook" && i === 2) || (id === "sable" && i === 1)) {
+  if ((id === "gon" && i === 2) || (id === "hisoka" && i === 1)) {
     projectiles.push({
       x: f.x + f.face * 40,
       y: 410 - f.y,
@@ -531,26 +526,26 @@ function resolve(f, a) {
       owner: f,
       damage: a.damage,
       life: 1.5,
-      card: id === "sable",
+      card: id === "hisoka",
     });
     return;
   }
-  if (id === "sable" && i === 2) {
+  if (id === "hisoka" && i === 2) {
     f.x = Math.max(
       85,
       Math.min(1115, f.x + f.face * Math.min(170, Math.max(0, dist - 65))),
     );
   }
   if (dist < a.range && forward) {
-    if (id === "sable" && i === 0) {
+    if (id === "hisoka" && i === 0) {
       effects.push({ kind: "gum", from: f, to: target, life: 0.6 });
       if (hit(f, target, a.damage, "gum")) target.x = f.x + f.face * 90;
-    } else hit(f, target, a.damage, id === "vale" ? "electric" : "nen");
+    } else hit(f, target, a.damage, id === "killua" ? "electric" : "nen");
   }
 }
 function colorEffect(f, a) {
   effects.push({
-    kind: f.id === "vale" ? "electric" : "slash",
+    kind: f.id === "killua" ? "electric" : "slash",
     x: f.x + f.face * 60,
     y: 405 - f.y,
     face: f.face,
@@ -591,6 +586,7 @@ function tick(dt) {
   }
   if (mode !== "playing") return;
   if (!practice) time = Math.max(0, time - dt);
+  player.moving = enemy.moving = false;
   updateFighter(player, dt);
   updateFighter(enemy, dt);
   player.face = enemy.x >= player.x ? 1 : -1;
@@ -604,6 +600,7 @@ function tick(dt) {
         dt *
         (player.god > 0 ? 1.75 : 1) *
         (player.attack?.kind === "ability" ? 0.28 : 1);
+      player.moving = true;
       player.walk += dt * 15;
     }
     if (keys.has("w") && player.y === 0 && !player.attack) {
@@ -621,7 +618,8 @@ function tick(dt) {
         enemy.x -= enemy.face * 120 * dt;
       } else {
         enemy.x += enemy.face * chase * (125 + round * 14) * dt;
-        enemy.walk += dt * 8;
+        enemy.moving = !!chase;
+        if (chase) enemy.walk += dt * 8;
       }
       if (aiTimer <= 0) {
         enemy.stance = enemy.aura < 24 ? 2 : Math.random() < 0.25 ? 1 : 0;
@@ -722,7 +720,7 @@ function hud() {
     $(`#${who}-score`).textContent = obj.score;
   }
   $("#player-state").textContent =
-    (player.god > 0 ? "OVERDRIVE" : ["TEN", "REN", "ZETSU"][player.stance]) +
+    (player.god > 0 ? "GODSPEED" : ["TEN", "REN", "ZETSU"][player.stance]) +
     " · AURA " +
     Math.ceil(player.aura);
   $("#enemy-state").textContent =
@@ -874,253 +872,325 @@ function background() {
   ctx.fillStyle = "#101d1755";
   ctx.fillRect(0, 0, 1200, 145);
 }
-function drawFighter(f) {
-  const { id, x, y, face } = f,
-    s = FIGHTERS[id],
-    c = s.cloth,
-    h = s.color,
-    k = "#111326",
-    t = clock * 6,
-    charge = f.attack?.kind === "ability",
-    strike = f.pose > 0 && !charge,
-    step = Math.sin(f.walk) * 19;
-  ellipse(x, 472, 60, 9, "#15112677");
+// Source rectangles in the three supplied sheets. Cache each frame once at load.
+const art = {};
+function sprite(sheet, x, y, w, h, key) {
+  const frame = document.createElement("canvas");
+  frame.width = w;
+  frame.height = h;
+  const g = frame.getContext("2d");
+  g.drawImage(sheet, x, y, w, h, 0, 0, w, h);
+  if (!key) {
+    if (y === 12 && x === 16) g.clearRect(0, 0, 15, 8);
+    if (y === 164 && x === 11) g.clearRect(0, 0, 23, 5);
+    if (y === 299 && x === 17) g.clearRect(0, 0, 48, 4);
+    return frame;
+  }
+  // Only remove the connected backdrop, preserving white eyes and clothing.
+  const pixels = g.getImageData(0, 0, w, h),
+    data = pixels.data;
+  const seen = new Uint8Array(w * h),
+    queue = [];
+  function visit(p) {
+    if (seen[p]) return;
+    seen[p] = 1;
+    const i = p * 4;
+    if (
+      key === "gon"
+        ? data[i] > 212 &&
+          data[i + 1] > 211 &&
+          data[i + 2] > 195 &&
+          data[i] - data[i + 2] < 37
+        : Math.min(data[i], data[i + 1], data[i + 2]) > 224
+    ) {
+      data[i + 3] = 0;
+      queue.push(p);
+    }
+  }
+  for (let i = 0; i < w; i++) {
+    visit(i);
+    visit(w * (h - 1) + i);
+  }
+  for (let j = 0; j < h; j++) {
+    visit(j * w);
+    visit(j * w + w - 1);
+  }
+  while (queue.length) {
+    const p = queue.pop();
+    if (p % w) visit(p - 1);
+    if (p % w < w - 1) visit(p + 1);
+    if (p >= w) visit(p - w);
+    if (p < w * (h - 1)) visit(p + w);
+  }
+  if (key === "hisoka") {
+    // Discard isolated compression specks around the white outfit.
+    seen.fill(0);
+    for (let p = 0; p < w * h; p++) {
+      if (seen[p] || !data[p * 4 + 3]) continue;
+      const group = [p];
+      seen[p] = 1;
+      for (let j = 0; j < group.length; j++) {
+        const v = group[j];
+        for (const n of [
+          v - 1,
+          v + 1,
+          v - w,
+          v + w,
+          v - w - 1,
+          v - w + 1,
+          v + w - 1,
+          v + w + 1,
+        ]) {
+          if (!seen[n] && data[n * 4 + 3]) {
+            seen[n] = 1;
+            group.push(n);
+          }
+        }
+      }
+      if (group.length < 14) for (const v of group) data[v * 4 + 3] = 0;
+    }
+  }
+  g.putImageData(pixels, 0, 0);
+  return frame;
+}
+function loadHunter(id) {
+  const sheet = new Image();
+  return new Promise((resolve, reject) => {
+    sheet.onerror = () => reject(Error(id));
+    sheet.onload = () => {
+      try {
+        const cut = (...r) => sprite(sheet, ...r, id === "killua" ? null : id);
+        const row = (xs, y, h) =>
+          xs.slice(1).map((end, i) => cut(xs[i], y, end - xs[i], h));
+        if (id === "hisoka") {
+          const idle = row([9, 65, 126, 187, 248, 311, 370], 3, 63);
+          art[id] = {
+            idle,
+            portrait: idle[0],
+            run: row([2, 65, 126, 188, 249, 313, 378, 437, 501], 78, 56),
+            attack: row([4, 62, 125, 188, 250, 315], 274, 64),
+            hurt: [cut(191, 343, 52, 62)],
+            jump: row([5, 63, 127, 188, 249], 482, 58),
+          };
+        } else if (id === "killua") {
+          const idle = row([16, 68, 120, 174, 226], 12, 59);
+          art[id] = {
+            idle,
+            portrait: cut(246, 2, 126, 113),
+            run: row([11, 70, 121, 175], 164, 53),
+            attack: row([14, 81, 154, 215, 277], 228, 59),
+            bolt: row([17, 72, 119, 165, 212, 259, 305, 360], 299, 55),
+            hurt: [cut(18, 83, 46, 64)],
+            jump: [idle[2]],
+          };
+        } else {
+          const body = cut(182, 39, 149, 425);
+          // Split the profile at its shoulder and hips for joint rotation.
+          function part(points) {
+            const layer = document.createElement("canvas");
+            layer.width = 149;
+            layer.height = 425;
+            const g = layer.getContext("2d");
+            g.beginPath();
+            for (const [x, y] of points) g.lineTo(x, y);
+            g.closePath();
+            g.clip();
+            g.drawImage(body, 0, 0);
+            return layer;
+          }
+          art[id] = {
+            portrait: cut(506, 249, 188, 235),
+            torso: part([
+              [0, 0],
+              [149, 0],
+              [149, 174],
+              [108, 174],
+              [102, 159],
+              [75, 173],
+              [74, 208],
+              [96, 236],
+              [117, 247],
+              [116, 248],
+              [0, 248],
+            ]),
+            arm: part([
+              [76, 170],
+              [101, 156],
+              [117, 184],
+              [149, 219],
+              [149, 270],
+              [120, 270],
+              [113, 244],
+              [97, 235],
+              [73, 208],
+            ]),
+            back: part([
+              [69, 242],
+              [114, 242],
+              [122, 299],
+              [87, 338],
+              [76, 383],
+              [72, 417],
+              [0, 417],
+              [0, 346],
+              [60, 321],
+            ]),
+            leg: part([
+              [46, 241],
+              [83, 241],
+              [75, 326],
+              [71, 350],
+              [76, 388],
+              [128, 391],
+              [127, 425],
+              [50, 425],
+              [50, 392],
+              [38, 369],
+            ]),
+          };
+        }
+        resolve();
+      } catch (error) {
+        reject(error);
+      }
+    };
+    sheet.src = id + ".png";
+  });
+}
+function paintPortrait(el, id) {
+  const src = art[id]?.portrait;
+  if (!src) return;
+  const g = el.getContext("2d");
+  g.imageSmoothingEnabled = true;
+  const scale = id === "hisoka" ? 6 : 220 / src.width;
+  g.drawImage(
+    src,
+    (220 - src.width * scale) / 2,
+    id === "hisoka" ? -15 : 0,
+    src.width * scale,
+    src.height * scale,
+  );
+}
+function drawGon(parts, f, stride, charge, hit) {
   ctx.save();
-  ctx.translate(x, 471 - y);
-  ctx.scale(face, 1);
-  ctx.lineJoin = "round";
+  ctx.scale(0.43, 0.43);
+  ctx.translate(-70, -425);
+  function joint(layer, x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.drawImage(layer, -x, -y);
+    ctx.restore();
+  }
+  joint(parts.back, 73, 243, f.y ? 0.6 : 0.16 + stride * 0.34);
+  joint(parts.leg, 69, 243, f.y ? -0.55 : -0.18 - stride * 0.34);
+  ctx.translate(68, 245);
+  ctx.rotate(f.stun ? -0.32 : charge ? -0.18 : hit * 0.32 + stride * 0.045);
+  ctx.translate(-68, -245);
+  ctx.drawImage(parts.torso, 0, 0);
+  joint(parts.arm, 91, 182, charge ? 0.7 : -0.38 - hit * 1.36 - stride * 0.24);
+  ctx.restore();
+}
+function drawFighter(f) {
+  const a = art[f.id],
+    c = FIGHTERS[f.id].color;
+  ellipse(f.x, 472, 59, 9, "#14162b88");
+  if (!a) return;
+  const charge = f.attack?.kind === "ability",
+    hit =
+      f.pose > 0 && !f.attack
+        ? Math.sin(Math.min(1, f.pose / 0.3) * Math.PI)
+        : 0;
+  const moving = f.moving || f.dodge > 0,
+    stride = moving ? Math.sin(f.walk) : 0;
+  const bob = reduced ? 0 : Math.sin(clock * 5) * 2;
+  ctx.save();
+  ctx.translate(f.x, 470 - f.y);
+  ctx.scale(f.face, 1);
   if (f.stance !== 2) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     for (let i = 0; i < 26; i++) {
-      const a = i * 2.4,
-        r = (clock * 85 + i * 27) % 205,
-        u = Math.cos(a) * (48 + 12 * Math.sin(t + a));
+      const r = (clock * 85 + i * 27) % 205,
+        u = Math.cos(i * 2.4) * (55 + 12 * Math.sin(clock * 6 + i));
       ctx.globalAlpha =
-        (1 - r / 205) * (charge || f.stance === 1 ? 0.87 : 0.26);
+        (1 - r / 205) * (charge || f.stance === 1 || f.god ? 0.9 : 0.22);
       path(
         [
           [u, -r],
-          [u + 6, -r - 7],
-          [u * 1.22, -r - 25 - 14 * Math.cos(a + t)],
+          [u + 5, -r - 8],
+          [u * 1.16, -r - 32],
         ],
-        h,
+        c,
         null,
       );
     }
     ctx.restore();
   }
-  function shape(p, b) {
-    path(p, b, k, 3);
-  }
-  function limb(x, y, X, Y, w, b) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(Math.atan2(Y - y, X - x));
-    const l = Math.hypot(X - x, Y - y);
-    shape(
-      [
-        [-4, -w * 0.7],
-        [l * 0.4, -w],
-        [l + 4, -w * 0.64],
-        [l + 4, w * 0.68],
-        [l * 0.3, w],
-        [-5, w * 0.6],
-      ],
-      b,
+  ctx.translate(
+    hit * 19 - f.stun * 18,
+    bob + Math.abs(stride) * 5 + (charge ? 8 : 0),
+  );
+  if (f.id === "gon") drawGon(a, f, stride, charge, hit);
+  else {
+    const seq = f.stun
+      ? a.hurt
+      : charge && a.bolt
+        ? a.bolt
+        : hit || charge
+          ? a.attack
+          : f.y
+            ? a.jump
+            : moving
+              ? a.run
+              : a.idle;
+    const idx = charge
+      ? Math.floor((1 - f.attack.t / f.attack.total) * seq.length)
+      : hit
+        ? Math.floor((1 - f.pose / 0.3) * seq.length)
+        : Math.floor(clock * (moving ? 12 : 5));
+    const img = seq[Math.max(0, idx) % seq.length];
+    const scale = f.id === "hisoka" ? 3.48 : 3.07;
+    ctx.imageSmoothingEnabled = f.id === "hisoka";
+    ctx.drawImage(
+      img,
+      (-img.width * scale) / 2,
+      -img.height * scale,
+      img.width * scale,
+      img.height * scale,
     );
-    path(
-      [
-        [0, 0],
-        [l * 0.45, w * 0.33],
-        [l, -w * 0.25],
-        [l, w * 0.6],
-        [l * 0.3, w * 0.93],
-      ],
-      "#15163588",
-      null,
-    );
-    line(3, -w * 0.65, l * 0.55, -w * 0.82, h, 1.6);
-    ctx.restore();
   }
-  for (let i of [-1, 1]) {
-    let foot = i * (47 + step),
-      knee = i * (34 + step * 0.5) + 10,
-      up = y ? (i === 1 ? 44 : 14) : 0;
-    limb(i * 9, -78, knee, -48 - up, 16, "#393954");
-    limb(knee, -48 - up, foot, -10 - up, 11, k);
-    shape(
-      [
-        [foot - 12, -17 - up],
-        [foot + 7, -15 - up],
-        [foot + 25, -4 - up],
-        [foot + 24, -up],
-        [foot - 12, -up],
-      ],
+  if (charge || (hit && f.id === "gon")) {
+    ctx.shadowColor = c;
+    ctx.shadowBlur = 22;
+    ellipse(
+      charge && f.id === "gon" ? -8 : 49 + hit * 35,
+      charge ? -75 : -103,
+      17 + hit * 8,
+      18,
       c,
     );
-    line(foot - 10, -4 - up, foot + 21, -4 - up, h, 2);
-  }
-  ctx.translate(0, -77);
-  ctx.rotate(
-    f.stun
-      ? -0.43
-      : strike
-        ? 0.39
-        : charge
-          ? -0.17
-          : 0.13 + 0.035 * Math.sin(t),
-  );
-  const wave = 8 * Math.sin(t);
-  shape(
-    [
-      [0, -69],
-      [-59, -88],
-      [-116, -74 + wave],
-      [-147, -82 + wave],
-      [-123, -59 + wave],
-      [-75, -65],
-      [0, -45],
-    ],
-    c,
-  );
-  path(
-    [
-      [-12, -63],
-      [-62, -79],
-      [-119, -68 + wave],
-      [-75, -69],
-    ],
-    h,
-    null,
-  );
-  limb(12, -56, 49, -30, 12, c);
-  limb(49, -30, 60, -57, 10, k);
-  shape(
-    [
-      [-29, -61],
-      [6, -70],
-      [29, -57],
-      [17, -19],
-      [28, 9],
-      [-30, 8],
-      [-19, -18],
-    ],
-    c,
-  );
-  path(
-    [
-      [-26, -58],
-      [6, -31],
-      [22, -42],
-      [12, -20],
-      [25, 6],
-      [-25, 5],
-      [-15, -20],
-    ],
-    "#20173299",
-    null,
-  );
-  line(-23, -6, 19, -12, k, 11);
-  line(-23, -9, 20, -15, h, 2);
-  shape(
-    [
-      [-22, -66],
-      [-33, -91],
-      [-16, -117],
-      [12, -119],
-      [30, -104],
-      [26, -78],
-      [14, -62],
-    ],
-    s.hair,
-  );
-  if (id === "rook")
-    shape(
-      [
-        [-29, -97],
-        [-52, -134],
-        [-12, -112],
-        [3, -126],
-        [24, -108],
-      ],
-      c,
+    ellipse(
+      charge && f.id === "gon" ? -8 : 49 + hit * 35,
+      charge ? -75 : -103,
+      10,
+      10,
+      "white",
     );
-  if (id === "vale") {
-    ellipse(-29, -121, 19, 20, k);
-    ellipse(-29, -124, 14, 14, c);
-    line(-40, -106, -15, -117, h, 5);
   }
-  if (id === "sable")
-    shape(
-      [
-        [-25, -98],
-        [-45, -148],
-        [-5, -113],
-        [25, -142],
-        [22, -99],
-      ],
-      c,
-    );
-  shape(
-    [
-      [-15, -92],
-      [10, -100],
-      [31, -96],
-      [26, -76],
-      [14, -60],
-      [-9, -70],
-    ],
-    "#fff5d9",
-  );
-  path(
-    [
-      [-14, -89],
-      [7, -80],
-      [23, -91],
-      [14, -62],
-      [-6, -71],
-    ],
-    "#bbb2bd",
-    null,
-  );
-  shape(
-    [
-      [-10, -95],
-      [16, -89],
-      [30, -94],
-      [25, -82],
-      [13, -79],
-      [-7, -86],
-    ],
-    k,
-  );
-  line(4, -89, 16, -85, h, 3);
-  line(23, -87, 27, -90, h, 2);
-  line(6, -78, 12, -70, c, 3);
-  shape(
-    [
-      [-30, -73],
-      [11, -62],
-      [26, -68],
-      [16, -51],
-      [-19, -55],
-    ],
-    c,
-  );
-  const X = strike ? 103 : charge ? -17 : 18,
-    Y = strike ? -97 : charge ? -22 : -57;
-  limb(-19, -54, strike ? 44 : -34, strike ? -76 : -20, 14, c);
-  limb(strike ? 44 : -34, strike ? -76 : -20, X, Y, 11, "#37324b");
-  ellipse(X, Y, 13, 13, k);
-  line(X - 7, Y - 6, X + 7, Y - 8, h, 4);
-  if (charge) {
-    ctx.shadowColor = h;
-    ctx.shadowBlur = 30;
-    ellipse(X, Y, 22 + 4 * Math.sin(t * 5), 23, h);
-    ellipse(X, Y, 14, 15, "white");
+  if (f.god > 0) {
+    for (let i = 0; i < 3; i++) {
+      let y = -160 + i * 50;
+      line(-45, y, -70, y + 21, c, 3);
+      line(-70, y + 21, -36, y + 12, "white", 2);
+    }
   }
   ctx.restore();
+  if (charge && f.team === 1) {
+    ctx.fillStyle = "#ffd582";
+    ctx.font = "bold 32px sans-serif";
+    ctx.fillText("!", f.x, 240 - f.y);
+  }
 }
 function draw() {
   ctx.save();
@@ -1226,6 +1296,18 @@ function loop(now) {
 }
 roster();
 reset();
+if (typeof Image !== "undefined") {
+  const start = $("#start");
+  start.disabled = true;
+  Promise.all(Object.keys(FIGHTERS).map(loadHunter))
+    .then(() => {
+      roster();
+      start.disabled = false;
+    })
+    .catch(() => {
+      start.textContent = "Run node server.js to load sprites";
+    });
+}
 requestAnimationFrame(loop);
 // A small read-only hook makes browser smoke checks possible without altering game state.
 window.NenArena = {

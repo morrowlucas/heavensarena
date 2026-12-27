@@ -1,7 +1,7 @@
 # Nen Arena — research and adaptation notes
 
 ## Scope
-A three-fighter, single-player browser fighting game with a three-match exhibition run and a training mode. This is a cross-arc sandbox, not a scene-for-scene adaptation. All visual assets and animation are newly authored in SVG and Canvas. No extracted anime animation, recorded dialogue, soundtrack, or third-party sprites are shipped.
+A three-fighter, single-player browser fighting game with a three-match exhibition run and a training mode. This is a cross-arc sandbox, not a scene-for-scene adaptation. Character artwork comes from the three supplied references. Canvas sequences the sprite frames and animates Gon’s profile.
 
 ## Research trail
 Official Japanese broadcaster pages establish the character identities and categories. Secondary references supply ability descriptions and arena rules. Community discussions were used as leads and cross-checks, not as sole authority for new lore. This research does not claim access to a complete licensed manga collection or frame-by-frame review of the anime.
@@ -22,4 +22,4 @@ Official Japanese broadcaster pages establish the character identities and categ
 14. [Nippon Animation — 1999 series](https://www.nippon-animation.co.jp/work/1803/). Official original adaptation synopsis and creator credit.
 
 ## Exhibition rules
-The new roster uses original masked fighters. Rook trades charge time for impact, Vale spends aura on speed, and Sable draws opponents into range. Costs, timing and the three-match run are game design choices.
+Gon trades charge time for impact, Killua spends aura on speed, and Hisoka draws opponents into range. Costs, timing and the three-match run are game design choices.

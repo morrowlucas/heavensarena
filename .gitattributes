@@ -1,0 +1,6 @@
+# The game runtime and styles are authored directly, including the sprite tables.
+game.js linguist-generated=false linguist-detectable=true
+style.css linguist-generated=false linguist-detectable=true
+server.js linguist-generated=false
+build.js linguist-generated=false
+tests/*.cjs linguist-generated=false

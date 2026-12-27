@@ -10,7 +10,7 @@ Requires Node.js 20+; no dependencies or package manager needed.
 node server.js
 ```
 
-Open http://localhost:4173. Alternatively, open index.html directly. The game itself needs no network access; optional Google Fonts have system fallbacks.
+Open http://localhost:4173. Use the local server for sprite loading, or open the standalone edition in a browser. The game itself needs no network access; optional Google Fonts have system fallbacks.
 
 ## Controls
 
@@ -31,4 +31,4 @@ The deployable site is in dist/. netlify.toml configures the build and publish d
 
 Push this directory as a repository, then connect that repository to Netlify. The configuration requires no secrets and no framework preset. A GitHub Actions workflow runs tests and builds the site.
 
-See RESEARCH.md for sources, canon distinctions, and intentional simplifications. All character art and animation is newly drawn/coded. No anime footage or audio is bundled.
+See RESEARCH.md for sources, canon distinctions, and intentional simplifications. Character art uses three supplied PNGs. No anime footage or audio is bundled.
