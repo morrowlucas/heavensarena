@@ -43,7 +43,7 @@
           >
           <div>
             <button id="practice">Training: OFF</button
-            ><button id="pause" aria-label="Pause match">Ⅱ PAUSE</button
+            ><button id="pause" aria-label="Pause match">Ⅱ Pause · P</button
             ><button id="help">? CONTROLS</button
             ><button id="reset">↺ RESET</button>
           </div>
@@ -84,9 +84,55 @@
             <p>Choose your Hunter below, then enter the arena.</p>
             <button id="start" class="primary">
               ENTER THE ARENA <span>↗</span></button
-            ><small>WASD TO MOVE · J TO STRIKE · K / L / I FOR NEN</small>
+            ><small
+              >Q · CHANGE STANCE &nbsp; F · SHIFT AURA &nbsp; K / L / I ·
+              HATSU</small
+            >
           </div>
           <div id="toast" role="status"></div>
+        </div>
+        <div class="readouts">
+          <div class="readout" id="player-panel">
+            <div class="tech">
+              <strong id="player-tech"></strong><span id="player-target"></span>
+            </div>
+            <div class="split"><i id="player-split"></i></div>
+            <div class="amounts">
+              <span id="player-out"></span><span id="player-guard"></span>
+            </div>
+          </div>
+          <div class="readout" id="enemy-panel">
+            <div class="tech">
+              <strong id="enemy-tech"></strong><span id="enemy-target"></span>
+            </div>
+            <div class="split"><i id="enemy-split"></i></div>
+            <div class="amounts">
+              <span id="enemy-out"></span><span id="enemy-guard"></span>
+            </div>
+          </div>
+        </div>
+        <div class="deck" aria-label="Combat controls">
+          <button type="button" data-key="a" id="key-a">
+            <kbd>A</kbd><span>←</span><small></small></button
+          ><button type="button" data-key="d" id="key-d">
+            <kbd>D</kbd><span>→</span><small></small></button
+          ><button type="button" data-key="w" id="key-w">
+            <kbd>W</kbd><span>Jump</span><small></small></button
+          ><button type="button" data-key="j" id="key-j">
+            <kbd>J</kbd><span>Strike</span><small></small></button
+          ><button type="button" data-key=" " id="key-space">
+            <kbd>Space</kbd><span>Dodge</span><small></small></button
+          ><button type="button" data-key="q" id="key-q">
+            <kbd>Q</kbd><span>Stance</span><small></small></button
+          ><button type="button" data-key="f" id="key-f">
+            <kbd>F</kbd><span>Ryu</span><small></small></button
+          ><button type="button" data-key="k" id="key-k">
+            <kbd>K</kbd><span></span><small></small></button
+          ><button type="button" data-key="l" id="key-l">
+            <kbd>L</kbd><span></span><small></small></button
+          ><button type="button" data-key="i" id="key-i">
+            <kbd>I</kbd><span></span><small></small>
+          </button>
         </div>
         <div class="arena-bottom">
           <span><b></b> <span id="status">READY WHEN YOU ARE</span></span
@@ -96,13 +142,7 @@
           >
         </div>
       </section>
-      <div class="touch-controls" aria-label="Touch game controls">
-        <button data-key="a">←</button><button data-key="d">→</button
-        ><button data-key="w">↑</button><button data-key="j">Strike</button
-        ><button data-key="k">K</button><button data-key="l">L</button
-        ><button data-key="i">I</button><button data-key="q">Aura</button
-        ><button data-key=" ">Dodge</button>
-      </div>
+
       <section class="selection">
         <div class="section-heading">
           <h2><span>01 /</span> Choose your Hunter</h2>
@@ -118,12 +158,6 @@
         </div>
         <div id="abilities" class="abilities"></div>
       </section>
-      <div class="control-strip">
-        <span><kbd>A</kbd><kbd>D</kbd> Move</span><span><kbd>W</kbd> Jump</span
-        ><span><kbd>J</kbd> Strike</span><span><kbd>Space</kbd> Dodge</span
-        ><span><kbd>Q</kbd> Ten / Ren / Zetsu</span
-        ><span><kbd>P</kbd> Pause</span>
-      </div>
     </main>
     <main id="codex-view" hidden>
       <section class="intro">
@@ -166,6 +200,13 @@
       <button id="close-help" aria-label="Close controls">×</button>
       <div class="eyebrow">QUICK FIELD GUIDE</div>
       <h2>Read the fight.</h2>
+      <p>
+        <b>F · Ryu</b> shifts active aura between attack (gold) and guard
+        (blue). Balanced is 50/50. Attack focus gives 20% more damage but takes
+        20% more. Guard focus reduces both by 20%. The percentages show your
+        active split, separate from the aura reserve. Zetsu suppresses both. The
+        bright aura shows where your technique is focused.
+      </p>
       <p>
         Move with A/D or arrow keys; jump with W/↑. J strikes. Space dodges with
         a short invulnerability window. K, L, and I activate the selected

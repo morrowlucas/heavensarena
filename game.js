@@ -173,6 +173,9 @@ function fighter(id, x, team) {
     aura: 100,
     score: 0,
     stance: 0,
+    focus: 0,
+    lastMove: -1,
+    release: 0,
     cool: [0, 0, 0],
     attackCool: 0,
     attack: null,
@@ -270,6 +273,8 @@ $("#start").onclick = () => {
   reset();
   mode = "playing";
   $("#overlay").hidden = true;
+  $(".game-shell").scrollIntoView?.({ block: "center" });
+  hud();
   toast(
     practice
       ? "TRAINING · Your rival will not attack"
@@ -286,7 +291,7 @@ function togglePause() {
     $("#overlay").hidden = true;
     last = performance.now();
   }
-  $("#pause").textContent = mode === "paused" ? "▶ RESUME" : "Ⅱ PAUSE";
+  $("#pause").textContent = mode === "paused" ? "▶ Resume · P" : "Ⅱ Pause · P";
 }
 $("#pause").onclick = togglePause;
 $("#reset").onclick = () => {
@@ -294,7 +299,7 @@ $("#reset").onclick = () => {
   round = 1;
   runWins = 0;
   reset();
-  $("#pause").textContent = "Ⅱ PAUSE";
+  $("#pause").textContent = "Ⅱ Pause · P";
   showOverlay(
     "Welcome to the 200th floor.",
     "Choose your Hunter below, then enter the arena.",
@@ -334,6 +339,11 @@ document.querySelectorAll(".nav").forEach(
 );
 const codex = [
   [
+    "Ryu / 流",
+    "Shift aura during combat",
+    "Use F to redirect aura between striking and shielding. Gold marks attack and blue marks guard. The game uses three presets. The numerical bonuses are balance choices.",
+  ],
+  [
     "Ten / 纏",
     "Contain your aura",
     "Maintaining the aura around the body provides a protective foundation. In this game, Ten reduces incoming damage and recovers aura slowly.",
@@ -370,11 +380,89 @@ $("#codex-grid").innerHTML = codex
       `<article><div class="eyebrow">${c[1]}</div><h2>${c[0]}</h2><p>${c[2]}</p></article>`,
   )
   .join("");
+
+const stances = ["Ten", "Ren", "Zetsu"],
+  splits = [50, 80, 20],
+  focusNames = ["Balanced", "Attack", "Guard"];
+const targets = {
+  gon: ["Fist", "Fingers", "Palm"],
+  killua: ["Palm", "Hands", "Full body"],
+  hisoka: ["Fingers", "Card", "Legs"],
+};
+function bias(f) {
+  return f.stance === 2 ? 0 : (splits[f.focus] - 50) / 150;
+}
+function output(f) {
+  return (f.stance === 1 ? 1.25 : 1) * (1 + bias(f));
+}
+function technique(f) {
+  if (f.stance === 2) return ["Zetsu", "Suppressed"];
+  const charge = f.attack?.kind === "ability";
+  const i = charge
+    ? f.attack.i
+    : f.release > 0
+      ? f.lastMove
+      : f.god > 0
+        ? 2
+        : -1;
+  if (i >= 0) {
+    const phase = charge
+      ? Math.floor(100 * (1 - f.attack.t / f.attack.total)) + "%"
+      : f.god > 0 && i === 2
+        ? f.god.toFixed(1) + "s"
+        : "";
+    return [FIGHTERS[f.id].moves[i][0], targets[f.id][i] + " " + phase];
+  }
+  return [
+    stances[f.stance] + " · " + focusNames[f.focus],
+    ["Full body", "Fists", "Torso"][f.focus],
+  ];
+}
+function readout(w, f) {
+  const [tech, zone] = technique(f),
+    off = f.stance === 2,
+    pct = splits[f.focus];
+  $("#" + w + "-state").textContent =
+    stances[f.stance].toUpperCase() +
+    " · " +
+    Math.ceil(f.aura) +
+    " / 100 · " +
+    ["+4/s", "−7/s", "+19/s"][f.stance];
+  $("#" + w + "-tech").textContent = tech;
+  $("#" + w + "-target").textContent = zone;
+  $("#" + w + "-split").style.width = (off ? 0 : pct) + "%";
+  $("#" + w + "-panel").classList[off ? "add" : "remove"]("sealed");
+  $("#" + w + "-out").textContent = off ? "Recovering" : "Attack " + pct + "%";
+  $("#" + w + "-guard").textContent = off
+    ? "Guard down"
+    : "Guard " + (100 - pct) + "%";
+}
 function action(k) {
+  if (mode === "playing" && k === "f") {
+    if (player.stance === 2) {
+      toast("Leave Zetsu to shift aura");
+      return;
+    }
+    player.focus = (player.focus + 1) % 3;
+    toast(
+      [
+        "Balanced · Equal distribution",
+        "Attack · Deal and take 20% more",
+        "Guard · Deal and take 20% less",
+      ][player.focus],
+    );
+    return;
+  }
+
   if (mode !== "playing") return;
   if (k === "q") {
     player.stance = (player.stance + 1) % 3;
-    if (player.stance === 2) player.attack = null;
+    if (player.stance === 2) {
+      player.attack = null;
+      player.god = 0;
+      player.release = 0;
+      player.pose = 0;
+    }
     toast(
       [
         "TEN · Contain your aura",
@@ -402,10 +490,15 @@ addEventListener("keydown", (e) => {
   if ($("#help-dialog").open) return;
   const k = normalize(e.key);
   if (
-    ["a", "d", "w", "s", "j", "k", "l", "i", "q", " ", "p"].includes(k) &&
+    ["a", "d", "w", "s", "j", "k", "l", "i", "q", "f", " ", "p"].includes(k) &&
     !$("#arena-view").hidden
   ) {
-    if (e.target.matches("button") && (k === " " || k === "Enter")) return;
+    if (
+      mode !== "playing" &&
+      e.target.matches("button") &&
+      (k === " " || k === "Enter")
+    )
+      return;
     e.preventDefault();
     if (k === "p" && !e.repeat) togglePause();
     if (!keys.has(k)) action(k);
@@ -427,7 +520,13 @@ document.querySelectorAll("[data-key]").forEach((b) => {
     keys.add(b.dataset.key);
     action(b.dataset.key);
   };
-  b.onpointerup = b.onpointercancel = () => keys.delete(b.dataset.key);
+  b.onpointerup =
+    b.onpointercancel =
+    b.onlostpointercapture =
+      () => keys.delete(b.dataset.key);
+  b.onclick = (e) => {
+    if (e.detail === 0) action(b.dataset.key);
+  };
 });
 function strike(f) {
   if (f.attackCool > 0 || f.attack || f.stun > 0) return;
@@ -475,11 +574,12 @@ function burst(x, y, n, color) {
       color,
     });
 }
-function hit(a, b, damage, kind) {
+function hit(a, b, damage, kind, power = output(a)) {
   if (b.inv > 0 || Math.abs(a.y - b.y) > 110) return false;
   const amount =
     damage *
-    (a.stance === 1 ? 1.25 : 1) *
+    power *
+    (1 + bias(b)) *
     (b.stance === 0 ? 0.78 : b.stance === 2 ? 1.55 : 1);
   b.hp = Math.max(0, b.hp - amount);
   a.score += damage >= 20 ? 2 : 1;
@@ -511,6 +611,8 @@ function resolve(f, a) {
     if (dist < a.range && forward) hit(f, target, a.damage, "strike");
     return;
   }
+  f.release = 1;
+  f.lastMove = a.i;
   const id = f.id,
     i = a.i;
   colorEffect(f, a);
@@ -524,6 +626,7 @@ function resolve(f, a) {
       y: 410 - f.y,
       dir: f.face,
       owner: f,
+      power: output(f),
       damage: a.damage,
       life: 1.5,
       card: id === "hisoka",
@@ -556,7 +659,7 @@ function colorEffect(f, a) {
 function updateFighter(f, dt) {
   f.attackCool = Math.max(0, f.attackCool - dt);
   f.cool = f.cool.map((c) => Math.max(0, c - dt));
-  for (const key of ["stun", "inv", "pose", "dodge", "god"])
+  for (const key of ["stun", "inv", "pose", "dodge", "god", "release"])
     f[key] = Math.max(0, f[key] - dt);
   if (f.stance === 1) {
     f.aura = Math.max(0, f.aura - dt * 7);
@@ -622,7 +725,12 @@ function tick(dt) {
         if (chase) enemy.walk += dt * 8;
       }
       if (aiTimer <= 0) {
+        enemy.focus = enemy.hp < 35 ? 2 : d < 130 ? 1 : 0;
         enemy.stance = enemy.aura < 24 ? 2 : Math.random() < 0.25 ? 1 : 0;
+        if (enemy.stance === 2) {
+          enemy.god = 0;
+          enemy.release = 0;
+        }
         if (enemy.aura > 55 && enemy.stance === 2) enemy.stance = 0;
         if (d < 115 && Math.random() < 0.55) strike(enemy);
         else if (d < 430) ability(enemy, Math.floor(Math.random() * 3));
@@ -642,7 +750,7 @@ function tick(dt) {
     p.life -= dt;
     const t = p.owner === player ? enemy : player;
     if (Math.abs(p.x - t.x) < 35 && Math.abs(p.y - (410 - t.y)) < 65) {
-      hit(p.owner, t, p.damage, "projectile");
+      hit(p.owner, t, p.damage, "projectile", p.power);
       p.life = 0;
     }
   }
@@ -719,14 +827,33 @@ function hud() {
     $(`#${who}-aura`).style.width = obj.aura + "%";
     $(`#${who}-score`).textContent = obj.score;
   }
-  $("#player-state").textContent =
-    (player.god > 0 ? "GODSPEED" : ["TEN", "REN", "ZETSU"][player.stance]) +
-    " · AURA " +
-    Math.ceil(player.aura);
-  $("#enemy-state").textContent =
-    enemy.attack?.kind === "ability"
-      ? "⚠ " + e.moves[enemy.attack.i][0].toUpperCase()
-      : ["TEN", "REN", "ZETSU"][enemy.stance];
+
+  readout("player", player);
+  readout("enemy", enemy);
+  $("#key-q small").textContent = "→ " + stances[(player.stance + 1) % 3];
+  $("#key-f small").textContent =
+    player.stance === 2 ? "Sealed" : "→ " + focusNames[(player.focus + 1) % 3];
+  $("#key-space small").textContent = "12 aura";
+  for (const [i, k] of ["k", "l", "i"].entries()) {
+    const move = f.moves[i],
+      cd = player.cool[i],
+      blocked = player.stance === 2 || player.aura < move[3] || cd > 0;
+    $("#key-" + k + " span").textContent = move[0]
+      .replace("Jajanken: ", "")
+      .replace("Shu: ", "");
+    $("#key-" + k + " small").textContent =
+      player.stance === 2
+        ? "Sealed"
+        : cd > 0
+          ? cd.toFixed(1) + "s"
+          : move[3] + " aura";
+    $("#key-" + k).classList[blocked ? "add" : "remove"]("spent");
+  }
+  document
+    .querySelectorAll("[data-key]")
+    .forEach((b) =>
+      b.classList[keys.has(b.dataset.key) ? "add" : "remove"]("held"),
+    );
   $("#timer").textContent = practice ? "∞" : Math.ceil(time);
   $("#round-label").textContent = "ROUND " + String(round).padStart(2, "0");
   $("#status").textContent =
@@ -1110,6 +1237,14 @@ function drawFighter(f) {
   if (f.stance !== 2) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
+    const guard = (100 - splits[f.focus]) / 100;
+    ctx.strokeStyle = "#68cfff";
+    ctx.lineWidth = 2 + guard * 5;
+    ctx.globalAlpha = 0.18 + guard * 0.5;
+    ctx.beginPath();
+    ctx.ellipse(0, -99, 62, 107, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
     for (let i = 0; i < 26; i++) {
       const r = (clock * 85 + i * 27) % 205,
         u = Math.cos(i * 2.4) * (55 + 12 * Math.sin(clock * 6 + i));
@@ -1160,7 +1295,42 @@ function drawFighter(f) {
       img.height * scale,
     );
   }
-  if (charge || (hit && f.id === "gon")) {
+  if (f.stance !== 2) {
+    const zone = technique(f)[1].split(" ")[0],
+      attack = splits[f.focus] / 100;
+    const px =
+      zone === "Full" || zone === "Torso" || zone === "Legs"
+        ? 0
+        : charge && f.id === "gon"
+          ? -8
+          : 40 + hit * 32;
+    const py = zone === "Legs" ? -29 : charge && f.id === "gon" ? -75 : -102;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const size = charge
+      ? 21 + 27 * (1 - f.attack.t / f.attack.total)
+      : 12 + attack * 22;
+    const halo = ctx.createRadialGradient(px, py, 1, px, py, size);
+    halo.addColorStop(0, zone === "Torso" ? "#55bfff" : charge ? c : "#ffc15b");
+    halo.addColorStop(1, "transparent");
+    ctx.globalAlpha = charge ? 0.93 : 0.55;
+    ellipse(px, py, size, size, halo);
+    if (charge && !reduced)
+      for (let n = 0; n < 12; n++) {
+        const angle = n * 2.4,
+          r = 12 + ((n * 7 + 80 - ((clock * 95) % 80)) % 80);
+        line(
+          px + r * Math.cos(angle),
+          py + r * Math.sin(angle),
+          px + (r + 10) * Math.cos(angle),
+          py + (r + 10) * Math.sin(angle),
+          c,
+          2,
+        );
+      }
+    ctx.restore();
+  }
+  if (f.stance !== 2 && (charge || (hit && f.id === "gon"))) {
     ctx.shadowColor = c;
     ctx.shadowBlur = 22;
     ellipse(
