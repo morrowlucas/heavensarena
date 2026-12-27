@@ -1,0 +1,1 @@
+{"name":"nen-arena","version":"1.0.0","private":true,"description":"A Hunter × Hunter fan-made Nen arena browser game","scripts":{"start":"node server.js","test":"node --test tests/game.test.cjs","build":"node build.js"},"engines":{"node":">=20"}}
