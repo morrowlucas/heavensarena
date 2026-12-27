@@ -178,3 +178,33 @@ test("attack readout shows charge, release and return to stance", () => {
   h.run("updateFighter(player,1.1);hud()");
   assert.equal(h.el("#player-tech").textContent, "Ten · Balanced");
 });
+test("Bungee Gum attaches before reeling and respects dodge immunity", () => {
+  const h = harness();
+  h.run(
+    "selected='hisoka';reset();enemy.x=650;ability(player,0);updateFighter(player,.46)",
+  );
+  assert.equal(h.run("enemy.x"), 650);
+  h.run("updateFighter(enemy,.28)");
+  assert.ok(h.run("enemy.x>430 && enemy.x<650"));
+  h.run("updateFighter(enemy,.24)");
+  assert.equal(h.run("enemy.pull"), null);
+  assert.equal(h.run("enemy.x"), 430);
+  h.run(
+    "reset();enemy.x=650;enemy.inv=.3;ability(player,0);updateFighter(player,.46)",
+  );
+  assert.equal(h.run("enemy.pull"), null);
+  assert.equal(h.run("player.score"), 0);
+});
+test("first-round opponents give an opening and cannot finish in five seconds", () => {
+  const h = harness();
+  for (const id of ["gon", "hisoka", "killua"]) {
+    h.run(
+      "selected='" +
+        id +
+        "';reset();mode='playing';for(let n=0;n<90;n++)tick(1/30)",
+    );
+    assert.equal(h.run("player.hp"), 100);
+    h.run("for(let n=0;n<60;n++)tick(1/30)");
+    assert.ok(h.run("mode==='playing' && enemy.score<=2"));
+  }
+});
