@@ -104,7 +104,7 @@ test("Paper creates projectile and Bungee Gum pulls on hit", () => {
   h.run("ability(player,2);updateFighter(player,.8)");
   assert.equal(h.run("projectiles.length"), 1);
   h.run(
-    "selected='hisoka';reset();enemy.x=600;ability(player,0);updateFighter(player,.5)",
+    "selected='hisoka';reset();enemy.x=600;ability(player,0);updateFighter(player,.5);for(let n=0;n<30;n++)updateFighter(enemy,1/60)",
   );
   assert.equal(h.run("enemy.x-player.x"), 90);
   assert.equal(h.run("player.score"), 1);
