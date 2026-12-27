@@ -185,6 +185,9 @@ function fighter(id, x, team) {
     dodge: 0,
     god: 0,
     walk: 0,
+    retreat: 0,
+    ghosts: [],
+    pull: null,
   };
 }
 function reset() {
@@ -198,7 +201,7 @@ function reset() {
   particles = [];
   projectiles = [];
   effects = [];
-  aiTimer = 1.1;
+  aiTimer = 2.85;
   keys.clear();
   hud();
 }
@@ -438,6 +441,7 @@ function readout(w, f) {
     : "Guard " + (100 - pct) + "%";
 }
 function action(k) {
+  if (player.pull || enemy.pull) return;
   if (mode === "playing" && k === "f") {
     if (player.stance === 2) {
       toast("Leave Zetsu to shift aura");
@@ -478,6 +482,7 @@ function action(k) {
   if (k === " " && player.inv <= 0 && player.aura >= 12 && player.stun <= 0) {
     player.aura -= 12;
     player.dodge = 0.19;
+    player.dodgeDir = keys.has("a") ? -1 : keys.has("d") ? 1 : player.face;
     player.inv = 0.38;
     player.attack = null;
     burst(player.x, 435 - player.y, 12, FIGHTERS[player.id].color);
@@ -529,18 +534,20 @@ document.querySelectorAll("[data-key]").forEach((b) => {
   };
 });
 function strike(f) {
+  if (f.pull || (f === player ? enemy : player).pull?.source === f) return;
   if (f.attackCool > 0 || f.attack || f.stun > 0) return;
-  f.attackCool = f.god > 0 ? 0.27 : 0.48;
+  f.attackCool = f.god > 0 ? 0.42 : 0.76;
   f.attack = {
     kind: "strike",
-    t: 0.13,
+    t: f.team ? 0.44 : 0.13,
     range: 105,
     damage: f.god > 0 ? 10 : 8,
   };
-  f.pose = 0.32;
+  f.pose = f.attack.t + 0.19;
 }
 function ability(f, i) {
   const m = FIGHTERS[f.id].moves[i];
+  if (f.pull || (f === player ? enemy : player).pull?.source === f) return;
   if (f.cool[i] > 0 || f.attack || f.stun > 0) return;
   if (f.stance === 2) {
     if (f.team === 0) toast("Leave Zetsu to use Nen.");
@@ -555,12 +562,12 @@ function ability(f, i) {
   f.attack = {
     kind: "ability",
     i,
-    t: m[4],
+    t: m[4] + (f.team ? 0.28 : 0),
     range: m[5],
     damage: m[6],
-    total: m[4],
+    total: m[4] + (f.team ? 0.28 : 0),
   };
-  f.pose = m[4] + 0.3;
+  f.pose = f.attack.total + 0.3;
   if (f.team === 0) toast(m[0].toUpperCase());
 }
 function burst(x, y, n, color) {
@@ -575,7 +582,8 @@ function burst(x, y, n, color) {
     });
 }
 function hit(a, b, damage, kind, power = output(a)) {
-  if (b.inv > 0 || Math.abs(a.y - b.y) > 110) return false;
+  if (b.inv > 0 || (kind !== "projectile" && Math.abs(a.y - b.y) > 110))
+    return false;
   const amount =
     damage *
     power *
@@ -584,8 +592,17 @@ function hit(a, b, damage, kind, power = output(a)) {
   b.hp = Math.max(0, b.hp - amount);
   a.score += damage >= 20 ? 2 : 1;
   b.stun = kind === "electric" ? 0.72 : 0.22;
-  b.inv = 0.3;
-  b.x = Math.max(85, Math.min(1115, b.x + a.face * 24));
+  b.inv = b.team ? (a.god > 0 ? 0.39 : 0.92) : 1.18;
+  if (!practice) enemy.retreat = Math.max(enemy.retreat, b.team ? 0.84 : 1.08);
+  if (b.team) aiTimer = Math.max(aiTimer, 1.18);
+  if (b.attack?.kind === "strike") b.attack = null;
+  b.x = Math.max(
+    85,
+    Math.min(
+      1115,
+      b.x + a.face * (kind === "gum" ? 0 : damage >= 20 ? 90 : 42),
+    ),
+  );
   b.pose = 0;
   if (b.attack && b.attack.kind === "ability") {
     b.attack = null;
@@ -615,15 +632,24 @@ function resolve(f, a) {
   f.lastMove = a.i;
   const id = f.id,
     i = a.i;
-  colorEffect(f, a);
+  colorEffect(
+    f,
+    a,
+    target,
+    dist < a.range &&
+      forward &&
+      target.inv <= 0 &&
+      Math.abs(f.y - target.y) <= 110,
+  );
   if (id === "killua" && i === 2) {
     f.god = 6;
+    burst(f.x, 365 - f.y, 24, "#95edff");
     return;
   }
   if ((id === "gon" && i === 2) || (id === "hisoka" && i === 1)) {
     projectiles.push({
-      x: f.x + f.face * 40,
-      y: 410 - f.y,
+      x: f.x + f.face * 46,
+      y: 365 - f.y,
       dir: f.face,
       owner: f,
       power: output(f),
@@ -641,22 +667,273 @@ function resolve(f, a) {
   }
   if (dist < a.range && forward) {
     if (id === "hisoka" && i === 0) {
-      effects.push({ kind: "gum", from: f, to: target, life: 0.6 });
-      if (hit(f, target, a.damage, "gum")) target.x = f.x + f.face * 90;
+      if (hit(f, target, a.damage, "gum")) {
+        target.pull = { source: f, origin: target.x, side: f.face, t: 0 };
+        target.stun = 0.52;
+        f.retreat = 0;
+        f.attackCool = 0.48;
+      }
     } else hit(f, target, a.damage, id === "killua" ? "electric" : "nen");
   }
 }
-function colorEffect(f, a) {
+// Effect positions are in arena space. Projectiles and the gum tether use live combat positions.
+function colorEffect(f, a, target, connected) {
+  const kind = {
+    gon: ["rock", "scissors", "paper"],
+    killua: ["palm", "bolt", "speed"],
+    hisoka: ["gum", "card", "recoil"],
+  }[f.id][a.i];
+  const duration = kind === "gum" ? 0.5 : kind === "speed" ? 0.72 : 0.43;
+  const end = connected ? target.x : f.x + f.face * Math.min(a.range, 310);
   effects.push({
-    kind: f.id === "killua" ? "electric" : "slash",
-    x: f.x + f.face * 60,
-    y: 405 - f.y,
+    kind,
+    from: f,
+    to: target,
+    x: f.x,
+    y: 371 - f.y,
+    end,
+    ty: 370 - target.y,
     face: f.face,
-    life: 0.3,
-    color: FIGHTERS[f.id].color,
+    connected,
+    duration,
+    life: duration,
   });
 }
+function glow(x, y, r, color) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, "#fffffa");
+  g.addColorStop(0.24, color);
+  g.addColorStop(1, "transparent");
+  ellipse(x, y, r, r, g);
+}
+function arcLight(x, y, X, Y, seed, width = 3) {
+  const points = [[x, y]],
+    p = reduced ? 0 : Math.floor(clock * 18);
+  for (let j = 1; j < 11; j++) {
+    const a = j / 11,
+      n = Math.sin(j * 39 + seed + p * 7) * Math.sin(a * Math.PI);
+    points.push([
+      x + (X - x) * a + 14 * n,
+      y +
+        (Y - y) * a +
+        11 * Math.cos(j * 17 + p + seed) * Math.sin(a * Math.PI),
+    ]);
+  }
+  points.push([X, Y]);
+  ctx.save();
+  ctx.shadowBlur = 13;
+  ctx.shadowColor = "#289fff";
+  for (const [c, w] of [
+    ["#318dff", width * 2.4],
+    ["#c3fcff", width],
+    ["white", width * 0.54],
+  ]) {
+    ctx.beginPath();
+    for (const v of points) ctx.lineTo(...v);
+    ctx.strokeStyle = c;
+    ctx.lineWidth = w;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function ring(x, y, w, h, color, size = 3) {
+  ctx.beginPath();
+  ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = size;
+  ctx.stroke();
+}
+function gum(x, y, X, Y, bend, width) {
+  ctx.save();
+  ctx.shadowBlur = 10;
+  ctx.shadowColor = "#fb219e";
+  for (const [c, w, offset] of [
+    ["#ad186e", width + 3, 0],
+    ["#ff66bd", width, 0],
+    ["#ffd4f2", width * 0.28, -width * 0.2],
+  ]) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + offset);
+    ctx.quadraticCurveTo(
+      (x + X) * 0.5,
+      (y + Y) * 0.5 + bend + offset,
+      X,
+      Y + offset,
+    );
+    ctx.lineWidth = w;
+    ctx.strokeStyle = c;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawCharge(f) {
+  const { i, t, total } = f.attack,
+    q = 1 - t / total;
+  ctx.save();
+  if (f.id === "gon") {
+    // Track the hand at the end of the rotating arm.
+    const x = -3 - 31 * q,
+      y = -72 + 9 * q,
+      r = 8 + 24 * q * q;
+    const color = ["#ff9c14", "#e7ff67", "#ffda56"][i];
+    ctx.globalCompositeOperation = "lighter";
+    glow(x, y, r * 2.3, color);
+    for (let n = 0; n < (reduced ? 4 : 18); n++) {
+      const a = n * 2.4 + q * 2,
+        dist = r + ((n * 19 + 140 - q * 140) % 78);
+      const dx = Math.cos(a),
+        dy = Math.sin(a);
+      path(
+        [
+          [x + dx * dist, y + dy * dist],
+          [x + dx * dist - dy * 3, y + dy * dist + dx * 3],
+          [x + dx * (dist + 14 + 16 * q), y + dy * (dist + 14 + 16 * q)],
+        ],
+        color,
+        null,
+      );
+    }
+    ctx.translate(x, y);
+    ctx.rotate(q * 6);
+    ring(0, 0, r + 12, r * 0.55, color, 2);
+    ctx.rotate(1.65);
+    ring(0, 0, r + 10, r * 0.67, "#fff7ca", 2);
+    ellipse(0, 0, r, r, color);
+    ellipse(0, 0, r * 0.72, r * 0.72, "white");
+  } else if (f.id === "killua") {
+    for (let n = 0; n < 3; n++)
+      arcLight(-25 + n * 24, -162, 40, -89, n * 11, 1 + q);
+    if (i === 1) arcLight(40, -90, 72, -260 * q - 90, 4);
+    glow(42, -90, 24 + 22 * q, "#6beaff");
+  } else {
+    const target = f === player ? enemy : player;
+    if (i === 0) {
+      const length = Math.min(380, Math.abs(target.x - f.x)),
+        u = q * q * (3 - 2 * q);
+      const start = Math.min(91, length * 0.68);
+      const X = start + (length - start) * u,
+        Y = -150 + (f.y - target.y + 42) * u;
+      gum(start, -150, X, Y, (1 - u) * 56 * Math.sin(q * 8), 12 - 8 * u);
+      glow(X, Y, 17, "#ff58b2");
+    } else if (i === 1) {
+      for (let j = -1; j < 2; j++) {
+        ctx.save();
+        ctx.translate(35, -100);
+        ctx.rotate(j * q * 0.6);
+        ctx.fillStyle = "white";
+        ctx.fillRect(-8, -32, 16, 28);
+        ctx.fillStyle = "#db0d69";
+        ctx.fillText("♦", 0, -12);
+        ctx.restore();
+      }
+    } else gum(-6, -20, -95 * q, -9, 22, 8);
+  }
+  ctx.restore();
+}
+function drawRelease(e) {
+  const q = Math.min(1, 1 - e.life / e.duration),
+    k = e.kind;
+  ctx.save();
+  if (k === "gum") {
+    const x =
+        e.from.x + e.face * Math.min(91, Math.abs(e.to.x - e.from.x) * 0.68),
+      y = 324 - e.from.y;
+    const X = e.connected ? e.to.x : e.end + (x - e.end) * q,
+      Y = e.connected ? 370 - e.to.y : y + 32 * q;
+    const bend = q < 0.25 ? 3 : Math.sin(q * 12) * q * 39;
+    gum(x, y, X, Y, bend, 4 + 8 * q);
+    gum(x, y + 4, X, Y - 7, -bend * 0.7, 2);
+    if (e.connected) {
+      glow(X, Y, 25, "#ff4fbb");
+      ring(X, Y, 28, 10, "#ff89d7", 4);
+    }
+  } else if (k === "bolt") {
+    const x = e.end,
+      y = e.connected ? e.ty : e.y;
+    for (let j = -1; j <= 1; j++)
+      arcLight(x + 70 * j, 64, x, y, j * 13, j === 0 ? 7 : 2);
+    glow(x, y, 73, "#80edff");
+    ring(x, y + 75, 110 * q, 23 * q, "#a3f8ff");
+  } else {
+    ctx.translate(e.x, e.y);
+    ctx.scale(e.face, 1);
+    if (k === "rock") {
+      const x = 65 + q * 45;
+      glow(x, 0, 84 * (1 - q) + 18, "#ff9418");
+      ring(x, 0, 14 + 36 * q, 20 + 92 * q, "#ffde70", 5);
+      for (let n = 0; n < 12; n++) {
+        let a = (n * Math.PI) / 6;
+        line(
+          x + Math.cos(a) * 26,
+          Math.sin(a) * 26,
+          x + Math.cos(a) * (41 + 76 * q),
+          Math.sin(a) * (41 + 76 * q),
+          "#fff4a6",
+          3,
+        );
+      }
+    } else if (k === "scissors") {
+      ctx.translate(48, 0);
+      ctx.rotate(-0.86 + 1.7 * q);
+      ctx.shadowBlur = 22;
+      ctx.shadowColor = "#a4ff2e";
+      for (let j of [-1, 1])
+        path(
+          [
+            [0, 0],
+            [34, 15 * j],
+            [146, 31 * j],
+            [28, 4 * j],
+          ],
+          "#fcffce",
+          "#bffd46",
+          2,
+        );
+    } else if (k === "paper")
+      ring(56, 0, 15 + 24 * q, 20 + 46 * q, "#ffda48", 4);
+    else if (k === "speed") {
+      ring(0, 93, 154 * q, 32 * q, "#69deff", 5);
+      for (let j = 0; j < 5; j++)
+        arcLight(
+          0,
+          -10,
+          Math.cos(j * 1.257) * 125,
+          Math.sin(j * 1.257) * 110,
+          j,
+        );
+    } else if (k === "palm") {
+      for (let n = 0; n < 5; n++)
+        arcLight(28, -3, Math.abs(e.end - e.x), -34 + n * 17, 3 * n);
+      glow(60, 0, 48, "#60ecff");
+    } else if (k === "recoil") {
+      gum(-50, 72, (e.from.x - e.x) * e.face, 60, 58 * q, 10 * (1 - q) + 2);
+      for (let j = 0; j < 5; j++)
+        line(10, -50 + j * 23, 130 * (1 - q), -60 + j * 23, "#ff8cda", 3);
+    } else if (k === "card") ring(46, 0, 34 * q, 34 * q, "#ff79c1", 2);
+  }
+  ctx.restore();
+}
 function updateFighter(f, dt) {
+  f.retreat = Math.max(0, f.retreat - dt);
+  if (f.pull) {
+    const p = f.pull;
+    p.t += dt;
+    const u = Math.min(1, Math.max(0, (p.t - 0.09) / 0.39));
+    const end = Math.max(85, Math.min(1115, p.source.x + p.side * 90));
+    f.x =
+      p.origin +
+      (end - p.origin) * (u * u * (3 - 2 * u)) +
+      p.side * 12 * Math.sin(u * Math.PI * 2);
+    if (u >= 1) f.pull = null;
+  }
+  for (const ghost of f.ghosts) ghost.life -= dt;
+  f.ghosts = f.ghosts.filter((g) => g.life > 0);
+  if (
+    f.god > 0 &&
+    !reduced &&
+    (!f.ghosts.length || f.ghosts.at(-1).life < 0.19)
+  )
+    f.ghosts.push({ x: f.x, y: f.y, face: f.face, life: 0.23 });
   f.attackCool = Math.max(0, f.attackCool - dt);
   f.cool = f.cool.map((c) => Math.max(0, c - dt));
   for (const key of ["stun", "inv", "pose", "dodge", "god", "release"])
@@ -670,7 +947,7 @@ function updateFighter(f, dt) {
     f.y = Math.max(0, f.y + f.vy * dt);
     if (f.y === 0) f.vy = 0;
   }
-  if (f.dodge > 0) f.x += f.face * 770 * dt;
+  if (f.dodge > 0) f.x += (f.dodgeDir || f.face) * 770 * dt;
   if (f.attack) {
     f.attack.t -= dt;
     if (f.attack.t <= 0) {
@@ -682,6 +959,7 @@ function updateFighter(f, dt) {
   f.x = Math.max(85, Math.min(1115, f.x));
 }
 function tick(dt) {
+  if (mode === "paused") return;
   clock += dt;
   if (toastTime > 0) {
     toastTime -= dt;
@@ -695,7 +973,7 @@ function tick(dt) {
   player.face = enemy.x >= player.x ? 1 : -1;
   enemy.face = -player.face;
   let move = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
-  if (player.stun <= 0) {
+  if (player.stun <= 0 && !enemy.pull) {
     if (move) {
       player.x +=
         move *
@@ -715,26 +993,50 @@ function tick(dt) {
   if (!practice) {
     aiTimer -= dt;
     const d = Math.abs(player.x - enemy.x);
-    if (enemy.stun <= 0 && !enemy.attack) {
-      const chase = d > 105 ? 1 : d < 65 ? -1 : 0;
-      if (enemy.stance === 2) {
-        enemy.x -= enemy.face * 120 * dt;
-      } else {
-        enemy.x += enemy.face * chase * (125 + round * 14) * dt;
-        enemy.moving = !!chase;
-        if (chase) enemy.walk += dt * 8;
-      }
-      if (aiTimer <= 0) {
-        enemy.focus = enemy.hp < 35 ? 2 : d < 130 ? 1 : 0;
-        enemy.stance = enemy.aura < 24 ? 2 : Math.random() < 0.25 ? 1 : 0;
+    if (enemy.stun <= 0 && !enemy.attack && !player.pull) {
+      // Open at walking speed, hold space between exchanges, then commit.
+      const recovery = enemy.retreat > 0 || enemy.stance === 2;
+      const spacing = aiTimer > 0.85 ? 205 : 92;
+      const dir = recovery
+        ? d < 305
+          ? -1
+          : 0
+        : d > spacing
+          ? 1
+          : d < spacing - 50
+            ? -1
+            : 0;
+      const speed = recovery ? 166 : time > 88.5 ? 54 : 94 + round * 10;
+      enemy.x += dir * enemy.face * speed * dt * (enemy.god > 0 ? 1.38 : 1);
+      enemy.moving = !!dir;
+      if (dir) enemy.walk += dt * 9;
+      if (aiTimer <= 0 && enemy.retreat <= 0) {
+        enemy.focus = enemy.hp < 35 ? 2 : round > 1 && d < 130 ? 1 : 0;
+        enemy.stance = enemy.aura < 18 ? 2 : Math.random() < 0.16 ? 1 : 0;
         if (enemy.stance === 2) {
           enemy.god = 0;
           enemy.release = 0;
+          aiTimer = 1.4;
+        } else {
+          const options = FIGHTERS[enemy.id].moves
+            .map((m, i) => ({ m, i }))
+            .filter(
+              ({ m, i }) =>
+                enemy.cool[i] <= 0 &&
+                enemy.aura >= m[3] &&
+                (m[5] >= d || !m[5]),
+            );
+          if (d < 104 && (!options.length || Math.random() < 0.62))
+            strike(enemy);
+          else if (options.length && d < 410)
+            ability(
+              enemy,
+              options[Math.floor(Math.random() * options.length)].i,
+            );
+          aiTimer = enemy.attack
+            ? enemy.attack.t + 1.95 + Math.random() * 0.7 - (round - 1) * 0.18
+            : 0.22;
         }
-        if (enemy.aura > 55 && enemy.stance === 2) enemy.stance = 0;
-        if (d < 115 && Math.random() < 0.55) strike(enemy);
-        else if (d < 430) ability(enemy, Math.floor(Math.random() * 3));
-        aiTimer = 0.7 + Math.random() * 0.65 - Math.min(round * 0.06, 0.2);
       }
     }
   }
@@ -749,7 +1051,7 @@ function tick(dt) {
     p.x += p.dir * 560 * dt;
     p.life -= dt;
     const t = p.owner === player ? enemy : player;
-    if (Math.abs(p.x - t.x) < 35 && Math.abs(p.y - (410 - t.y)) < 65) {
+    if (Math.abs(p.x - t.x) < 35 && Math.abs(p.y - (365 - t.y)) < 76) {
       hit(p.owner, t, p.damage, "projectile", p.power);
       p.life = 0;
     }
@@ -1009,7 +1311,10 @@ function sprite(sheet, x, y, w, h, key) {
   g.drawImage(sheet, x, y, w, h, 0, 0, w, h);
   if (!key) {
     if (y === 12 && x === 16) g.clearRect(0, 0, 15, 8);
-    if (y === 164 && x === 11) g.clearRect(0, 0, 23, 5);
+    // Remove the sheet labels directly above the running and kick rows.
+    if (y === 164 && x === 11) g.clearRect(0, 0, 23, 6);
+    if (y === 228 && x === 14) g.clearRect(0, 0, 21, 9);
+
     if (y === 299 && x === 17) g.clearRect(0, 0, 48, 4);
     return frame;
   }
@@ -1049,7 +1354,57 @@ function sprite(sheet, x, y, w, h, key) {
     if (p >= w) visit(p - w);
     if (p < w * (h - 1)) visit(p + w);
   }
+  // The reference was composited onto ivory. Remove the light matte only
+  // along external contours, leaving eyes and highlights inside the ink intact.
+  if (key === "gon") {
+    const alpha = new Uint8Array(w * h);
+    for (let p = 0; p < w * h; p++) alpha[p] = data[p * 4 + 3];
+    for (let p = w + 1; p < w * (h - 1) - 1; p++) {
+      if (!alpha[p]) continue;
+      const i = p * 4,
+        r = data[i],
+        g = data[i + 1],
+        b = data[i + 2];
+      const border = [
+        p - 1,
+        p + 1,
+        p - w,
+        p + w,
+        p - w - 1,
+        p - w + 1,
+        p + w - 1,
+        p + w + 1,
+      ].some((n) => !alpha[n]);
+      const ivory = r - b < 44 && g - b < 35 && r >= g - 8;
+      if (ivory && r > 222 && g > 216 && b > 202 && h === 425 && p / w > 136) {
+        data[i + 3] = 0;
+        continue;
+      }
+      if (!border) continue;
+      if (ivory && g > 115) {
+        data[i + 3] = Math.max(0, Math.min(255, (222 - g) * 2.2));
+        data[i] = 28;
+        data[i + 1] = 31;
+        data[i + 2] = 25;
+      } else if (g > 58) {
+        data[i] = r * 0.64;
+        data[i + 1] = g * 0.68;
+        data[i + 2] = b * 0.62;
+      }
+    }
+  }
   if (key === "hisoka") {
+    const alpha = Uint8Array.from({ length: w * h }, (_, p) => data[4 * p + 3]);
+    for (let p = 0; p < alpha.length; p++) {
+      if (!alpha[p]) continue;
+      const i = p * 4;
+      if ([p - 1, p + 1, p - w, p + w].some((n) => !alpha[n])) {
+        const v = Math.min(data[i], data[i + 1], data[i + 2]);
+        if (v > 160) data[i + 3] = Math.max(48, 255 - (v - 160) * 3);
+      }
+    }
+  }
+  if (key === "hisoka" || key === "gon") {
     // Discard isolated compression specks around the white outfit.
     seen.fill(0);
     for (let p = 0; p < w * h; p++) {
@@ -1074,7 +1429,8 @@ function sprite(sheet, x, y, w, h, key) {
           }
         }
       }
-      if (group.length < 14) for (const v of group) data[v * 4 + 3] = 0;
+      if (group.length < (key === "gon" ? 50 : 14))
+        for (const v of group) data[v * 4 + 3] = 0;
     }
   }
   g.putImageData(pixels, 0, 0);
@@ -1200,6 +1556,11 @@ function paintPortrait(el, id) {
 }
 function drawGon(parts, f, stride, charge, hit) {
   ctx.save();
+  const q = charge ? 1 - f.attack.t / f.attack.total : 0;
+  if (charge) {
+    ctx.translate(-q * 12, 0);
+    ctx.scale(1, 1 - 0.12 * q);
+  }
   ctx.scale(0.43, 0.43);
   ctx.translate(-70, -425);
   function joint(layer, x, y, angle) {
@@ -1209,13 +1570,34 @@ function drawGon(parts, f, stride, charge, hit) {
     ctx.drawImage(layer, -x, -y);
     ctx.restore();
   }
-  joint(parts.back, 73, 243, f.y ? 0.6 : 0.16 + stride * 0.34);
-  joint(parts.leg, 69, 243, f.y ? -0.55 : -0.18 - stride * 0.34);
+  joint(parts.back, 73, 243, f.y ? 0.6 : 0.16 + stride * 0.34 + q * 0.27);
+  joint(parts.leg, 69, 243, f.y ? -0.55 : -0.18 - stride * 0.34 - q * 0.29);
   ctx.translate(68, 245);
-  ctx.rotate(f.stun ? -0.32 : charge ? -0.18 : hit * 0.32 + stride * 0.045);
+  ctx.rotate(
+    f.stun ? -0.32 : charge ? -0.04 - 0.28 * q : hit * 0.32 + stride * 0.045,
+  );
   ctx.translate(-68, -245);
+  // Fill the shoulder under the articulated arm as it rotates away.
+  path(
+    [
+      [63, 158],
+      [94, 164],
+      [94, 206],
+      [87, 221],
+      [98, 238],
+      [66, 239],
+    ],
+    "#34823b",
+    "#152b20",
+    3,
+  );
   ctx.drawImage(parts.torso, 0, 0);
-  joint(parts.arm, 91, 182, charge ? 0.7 : -0.38 - hit * 1.36 - stride * 0.24);
+  joint(
+    parts.arm,
+    91,
+    182,
+    charge ? 0.46 + q * 0.78 : -0.38 - hit * 1.36 - stride * 0.24,
+  );
   ctx.restore();
 }
 function drawFighter(f) {
@@ -1228,6 +1610,20 @@ function drawFighter(f) {
       f.pose > 0 && !f.attack
         ? Math.sin(Math.min(1, f.pose / 0.3) * Math.PI)
         : 0;
+  if (f.god > 0 && !reduced) {
+    for (const g of f.ghosts) {
+      const dx = g.x - f.x;
+      if (Math.abs(dx) < 6) continue;
+      ctx.save();
+      ctx.translate(g.x, 470 - g.y);
+      ctx.scale(g.face, 1);
+      ctx.globalAlpha = g.life * 2;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.drawImage(a.run[1], -81, -166, 162, 166);
+      line(0, -104, -dx * g.face, -113, "#87efff", 5);
+      ctx.restore();
+    }
+  }
   const moving = f.moving || f.dodge > 0,
     stride = moving ? Math.sin(f.walk) : 0;
   const bob = reduced ? 0 : Math.sin(clock * 5) * 2;
@@ -1284,7 +1680,22 @@ function drawFighter(f) {
       : hit
         ? Math.floor((1 - f.pose / 0.3) * seq.length)
         : Math.floor(clock * (moving ? 12 : 5));
-    const img = seq[Math.max(0, idx) % seq.length];
+    let img = seq[Math.max(0, idx) % seq.length];
+    if (
+      f.id === "hisoka" &&
+      (charge || enemy.pull?.source === f || player.pull?.source === f)
+    ) {
+      img =
+        a.attack[
+          charge && f.attack.i !== 0 && f.attack.t > f.attack.total * 0.62
+            ? 0
+            : 2
+        ];
+    }
+    if (f.id === "killua" && f.god > 0 && !charge && !hit && !f.stun)
+      img = moving
+        ? a.run[Math.floor(clock * 17) % 3]
+        : a.idle[Math.floor(clock * 7) % 4];
     const scale = f.id === "hisoka" ? 3.48 : 3.07;
     ctx.imageSmoothingEnabled = f.id === "hisoka";
     ctx.drawImage(
@@ -1295,7 +1706,7 @@ function drawFighter(f) {
       img.height * scale,
     );
   }
-  if (f.stance !== 2) {
+  if (f.stance !== 2 && !charge && f.god <= 0 && !enemy.pull && !player.pull) {
     const zone = technique(f)[1].split(" ")[0],
       attack = splits[f.focus] / 100;
     const px =
@@ -1330,33 +1741,30 @@ function drawFighter(f) {
       }
     ctx.restore();
   }
-  if (f.stance !== 2 && (charge || (hit && f.id === "gon"))) {
-    ctx.shadowColor = c;
-    ctx.shadowBlur = 22;
-    ellipse(
-      charge && f.id === "gon" ? -8 : 49 + hit * 35,
-      charge ? -75 : -103,
-      17 + hit * 8,
-      18,
-      c,
-    );
-    ellipse(
-      charge && f.id === "gon" ? -8 : 49 + hit * 35,
-      charge ? -75 : -103,
-      10,
-      10,
-      "white",
-    );
-  }
+  if (charge) drawCharge(f);
   if (f.god > 0) {
+    const scale = 1 + Math.sin(clock * 10) * 0.09;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
     for (let i = 0; i < 3; i++) {
-      let y = -160 + i * 50;
-      line(-45, y, -70, y + 21, c, 3);
-      line(-70, y + 21, -36, y + 12, "white", 2);
+      const a = i * 2.094 + clock * 2;
+      arcLight(
+        Math.cos(a) * 42,
+        -165,
+        Math.sin(a) * 69 * scale,
+        -13,
+        i * 23,
+        2,
+      );
     }
+    ring(0, -5, 59 * scale, 10, "#8de8ff", 2);
+    ctx.restore();
   }
   ctx.restore();
-  if (charge && f.team === 1) {
+  if (f.attack && f.team === 1) {
+    const p = 1 - f.attack.t / (f.attack.total || 0.44);
+    line(f.x - 36, 252 - f.y, f.x + 36, 252 - f.y, "#54271a", 6);
+    line(f.x - 36, 252 - f.y, f.x - 36 + p * 72, 252 - f.y, "#ffb761", 5);
     ctx.fillStyle = "#ffd582";
     ctx.font = "bold 32px sans-serif";
     ctx.fillText("!", f.x, 240 - f.y);
@@ -1380,9 +1788,10 @@ function draw() {
         ctx.fillStyle,
       );
   if (
-    effects.length ||
-    player.attack?.kind === "ability" ||
-    enemy.attack?.kind === "ability"
+    !reduced &&
+    (effects.length ||
+      player.attack?.kind === "ability" ||
+      enemy.attack?.kind === "ability")
   ) {
     ctx.translate(600, 332);
     ctx.scale(1.9, 1);
@@ -1400,12 +1809,19 @@ function draw() {
     }
   }
   ctx.restore();
+  if (player.attack?.kind === "ability" || enemy.attack?.kind === "ability") {
+    const a = player.attack?.kind === "ability" ? player : enemy;
+    const q = 1 - a.attack.t / a.attack.total;
+    ctx.fillStyle = "rgba(11,10,32," + (0.1 + 0.29 * q) + ")";
+    ctx.fillRect(0, 0, 1200, 560);
+  }
   drawFighter(player);
   drawFighter(enemy);
   for (const p of projectiles) {
     ctx.save();
     ctx.translate(p.x, p.y);
     if (p.card) {
+      line(-p.dir * 85, 0, 0, 0, "#ff93c577", 4);
       ctx.rotate(clock * 15);
       ctx.fillStyle = "#f3e8dc";
       ctx.fillRect(-9, -13, 18, 26);
@@ -1413,8 +1829,11 @@ function draw() {
       ctx.font = "16px serif";
       ctx.fillText("♦", 0, 6);
     } else {
+      for (let j = 5; j > 0; j--)
+        glow(-j * 14 * p.dir, 0, 28 - j * 3, "#ffb628");
+      glow(0, 0, 42, "#ffb526");
       ctx.shadowBlur = 22;
-      ctx.shadowColor = FIGHTERS[p.owner.id].color;
+      ctx.shadowColor = "#ffbb35";
       ellipse(0, 0, 19, 14, FIGHTERS[p.owner.id].color);
       line(-p.dir * 40, 0, 0, 0, "#dff7a577", 12);
     }
@@ -1429,30 +1848,12 @@ function draw() {
   for (const e of effects) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, e.life * 3);
-    if (e.kind === "gum") {
-      ctx.strokeStyle = "#efa5d7";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(e.from.x, 400 - e.from.y);
-      ctx.quadraticCurveTo((e.from.x + e.to.x) / 2, 350, e.to.x, 410 - e.to.y);
-      ctx.stroke();
-    } else if (e.kind === "hit") {
+    if (e.kind === "hit") {
       ctx.fillStyle = e.color;
       ctx.textAlign = "center";
       ctx.font = "bold 16px sans-serif";
       ctx.fillText(e.text, e.x, e.y - 80 - (0.35 - e.life) * 80);
-    } else if (e.kind === "electric") {
-      for (let i = 0; i < 4; i++) {
-        line(e.x - 50 + i * 30, e.y - 70, e.x - 65 + i * 30, e.y, "#c7efff", 3);
-        line(e.x - 65 + i * 30, e.y, e.x - 40 + i * 30, e.y + 50, "#c7efff", 3);
-      }
-    } else {
-      ctx.strokeStyle = e.color;
-      ctx.lineWidth = 9;
-      ctx.beginPath();
-      ctx.arc(e.x, e.y, 60, -1.1, 1.1);
-      ctx.stroke();
-    }
+    } else drawRelease(e);
     ctx.restore();
   }
   ctx.restore();
