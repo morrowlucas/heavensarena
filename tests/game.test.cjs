@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 const path = require("node:path");
-function harness() {
+function harness(storage = new Map()) {
   const els = new Map();
   const gradient = { addColorStop() {} };
   const context = new Proxy(
@@ -42,7 +42,10 @@ function harness() {
       hidden: false,
     },
     window: {},
-    localStorage: { getItem: () => 0, setItem() {} },
+    localStorage: {
+      getItem: (key) => storage.get(key) ?? null,
+      setItem: (key, value) => storage.set(key, value),
+    },
     matchMedia: () => ({ matches: true }),
     addEventListener() {},
     requestAnimationFrame() {},
@@ -207,4 +210,98 @@ test("first-round opponents give an opening and cannot finish in five seconds", 
     h.run("for(let n=0;n<60;n++)tick(1/30)");
     assert.ok(h.run("mode==='playing' && enemy.score<=2"));
   }
+});
+
+test("placement, promotion and demotion settle once per career bout", () => {
+  const h = harness();
+  h.el("#career-toggle").onclick();
+  h.el("#start").onclick();
+  assert.equal(h.run("player.nen"), false);
+  h.run("ability(player, 0)");
+  assert.equal(h.run("player.attack"), null);
+  h.run("time = 29; player.score = 5; tick(0)");
+  assert.equal(h.run("careerFor('gon').floor"), 50);
+  assert.equal(h.run("careerFor('gon').jenny"), 152);
+  h.run("tick(1)");
+  assert.equal(h.run("careerFor('gon').jenny"), 152);
+  h.el("#start").onclick();
+  h.run("player.score = 5; tick(0)");
+  assert.equal(h.run("careerFor('gon').floor"), 60);
+  assert.equal(h.run("careerFor('gon').jenny"), 50152);
+  h.el("#start").onclick();
+  h.run("enemy.score = 5; tick(0)");
+  assert.equal(h.run("careerFor('gon').floor"), 50);
+  assert.equal(h.run("careerFor('killua').floor"), 1);
+});
+
+test("floor 200 pays prestige without affecting Jenny and unlocks a title bout", () => {
+  const h = harness();
+  h.run("saveCareer({...careerFor('gon'), floor: 190, jenny: 1000})");
+  h.el("#career-toggle").onclick();
+  h.el("#start").onclick();
+  h.run("player.score = 5; tick(0)");
+  const balance = h.run("careerFor('gon').jenny");
+  for (let bout = 0; bout < 10; bout++) {
+    h.el("#start").onclick();
+    assert.equal(h.run("player.nen"), true);
+    h.run("player.score = 10; tick(0)");
+  }
+  assert.equal(h.run("careerFor('gon').jenny"), balance);
+  assert.equal(h.run("careerFor('gon').prestige"), 10);
+  h.el("#start").onclick();
+  assert.equal(h.run("careerMatch.challenge"), true);
+  h.run("player.score = 10; tick(0)");
+  assert.equal(h.run("careerFor('gon').master"), true);
+  assert.equal(h.run("careerFor('gon').prestige"), 15);
+  assert.equal(h.run("careerFor('gon').jenny"), balance);
+});
+
+test("four qualifying losses preserve prestige and send the fighter to floor 190", () => {
+  const h = harness();
+  h.run("saveCareer({...careerFor('gon'), floor: 200, prestige: 6, wins: 6})");
+  h.el("#career-toggle").onclick();
+  for (let bout = 0; bout < 4; bout++) {
+    h.el("#start").onclick();
+    h.run("enemy.score = 10; tick(0)");
+  }
+  assert.equal(h.run("careerFor('gon').floor"), 190);
+  assert.equal(h.run("careerFor('gon').wins"), 0);
+  assert.equal(h.run("careerFor('gon').losses"), 0);
+  assert.equal(h.run("careerFor('gon').prestige"), 6);
+});
+
+test("Jenny buys training and aura cosmetics for the selected fighter", () => {
+  const h = harness();
+  h.run("saveCareer({...careerFor('gon'), floor: 200, jenny: 51000})");
+  h.el("#career-toggle").onclick();
+  h.el("#career-lesson").onclick();
+  h.el("#career-color").value = "glacier";
+  h.el("#career-buy").onclick();
+  assert.equal(h.run("careerFor('gon').jenny"), 0);
+  h.el("#start").onclick();
+  assert.equal(h.run("techniqueCost(player, 0)"), 28);
+  assert.equal(h.run("player.auraColor"), "#84e5ff");
+});
+
+test("Nen unlocks on floor 100 and career restores after reopening", () => {
+  const storage = new Map();
+  const h = harness(storage);
+  h.run("selected = 'killua'; saveCareer({...careerFor(selected), floor: 90})");
+  h.el("#career-toggle").onclick();
+  h.el("#start").onclick();
+  assert.equal(h.run("player.nen"), false);
+  h.run("player.score = 5; tick(0)");
+  assert.equal(h.run("careerFor(selected).floor"), 100);
+  assert.equal(h.run("careerFor(selected).nen"), true);
+  h.el("#start").onclick();
+  assert.equal(h.run("player.nen && enemy.nen"), true);
+  h.run("enemy.score = 5; tick(0)");
+  const reopened = harness(storage);
+  assert.equal(reopened.run("careerMode"), true);
+  assert.equal(reopened.run("selected"), "killua");
+  assert.equal(reopened.run("careerFor(selected).floor"), 90);
+  assert.equal(reopened.run("careerFor(selected).nen"), true);
+  assert.ok(reopened.run("careerFor(selected).jenny > 0"));
+  reopened.el("#start").onclick();
+  assert.equal(reopened.run("player.nen && !enemy.nen"), true);
 });
