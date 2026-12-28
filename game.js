@@ -161,6 +161,212 @@ let mode = "ready",
   shake = 0,
   aiTimer = 0.8;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CAREER_KEY = "nen-arena-careers-v1";
+const CAREER_LOBBY_KEY = "nen-arena-lobby-v1";
+const NEN_FLOOR = 100;
+const AURA_COLORS = { original: null, glacier: "#84e5ff", ember: "#ffad70" };
+const PRIZE_TIERS = [
+  [10, 1000],
+  [50, 50000],
+  [100, 1000000],
+  [150, 10000000],
+  [190, 18000000],
+];
+let careerMode = false;
+let careerMatch = null;
+let profiles = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(CAREER_KEY) || "{}");
+  if (saved && typeof saved === "object" && !Array.isArray(saved))
+    profiles = saved;
+  const lobby = JSON.parse(localStorage.getItem(CAREER_LOBBY_KEY) || "null");
+  if (lobby && Object.hasOwn(FIGHTERS, lobby.fighter)) {
+    selected = lobby.fighter;
+    careerMode = lobby.career === true;
+  }
+} catch {}
+
+function saveLobby() {
+  try {
+    localStorage.setItem(
+      CAREER_LOBBY_KEY,
+      JSON.stringify({ fighter: selected, career: careerMode }),
+    );
+  } catch {}
+}
+
+function careerFor(id) {
+  const saved = profiles[id] || {};
+  const number = (key, min, max) =>
+    Number.isSafeInteger(saved[key])
+      ? Math.max(min, Math.min(max, saved[key]))
+      : min;
+  const owned = Array.isArray(saved.owned)
+    ? saved.owned.filter((item) => item === "glacier" || item === "ember")
+    : [];
+  return {
+    floor: number("floor", 1, 200),
+    nen: saved.nen === true || number("floor", 1, 200) >= NEN_FLOOR,
+    jenny: number("jenny", 0, Number.MAX_SAFE_INTEGER),
+    prestige: number("prestige", 0, Number.MAX_SAFE_INTEGER),
+    wins: number("wins", 0, 10),
+    losses: number("losses", 0, 3),
+    bouts: number("bouts", 0, Number.MAX_SAFE_INTEGER),
+    training: number("training", 0, 3),
+    master: saved.master === true,
+    owned,
+    color: owned.includes(saved.color) ? saved.color : "original",
+  };
+}
+function saveCareer(profile) {
+  profiles[selected] = profile;
+  try {
+    localStorage.setItem(CAREER_KEY, JSON.stringify(profiles));
+  } catch {}
+}
+function prizeFor(floor) {
+  const upper = PRIZE_TIERS.findIndex(([level]) => level >= floor);
+  if (upper < 1) return PRIZE_TIERS[0][1];
+  const [from, low] = PRIZE_TIERS[upper - 1],
+    [to, high] = PRIZE_TIERS[upper];
+  return (
+    Math.round(
+      (low * Math.pow(high / low, (floor - from) / (to - from))) / 100,
+    ) * 100
+  );
+}
+function careerResult(profile, match, result, stats) {
+  const next = { ...profile, bouts: profile.bouts + 1 };
+  let message = "";
+  if (result === "draw")
+    return { next, message: "Draw. Your floor and record stay the same." };
+  const win = result === "win";
+  if (match.floor === 1) {
+    if (win) {
+      next.floor =
+        stats.seconds <= 20 && stats.health >= 80
+          ? 50
+          : stats.health >= 50
+            ? 30
+            : 10;
+    }
+    next.jenny += 152;
+    message = win
+      ? `Placed on floor ${next.floor}. Received 152 Jenny.`
+      : "Retry placement on floor 1. Received 152 Jenny.";
+  } else if (match.floor < 200) {
+    const prize = win ? prizeFor(match.floor) : 0;
+    next.jenny += prize;
+    next.floor = win ? match.floor + 10 : Math.max(1, match.floor - 10);
+    message = win
+      ? `Promoted to floor ${next.floor}. Earned ${prize.toLocaleString()} Jenny.`
+      : `Demoted to floor ${next.floor}.`;
+    if (next.floor >= NEN_FLOOR && !next.nen) {
+      next.nen = true;
+      message += " Nen unlocked. You keep it if you drop a floor.";
+    }
+    if (next.floor === 200)
+      message += " From here, wins earn prestige instead of Jenny.";
+  } else if (win) {
+    const prestige = match.challenge ? 5 : 1;
+    next.prestige += prestige;
+    if (match.challenge) next.master = true;
+    else next.wins = Math.min(10, next.wins + 1);
+    message =
+      `+${prestige} prestige. ` +
+      (match.challenge
+        ? "You earned the Floor Master title."
+        : next.master
+          ? "Floor Master title defended."
+          : next.wins === 10
+            ? "Floor Master challenge unlocked."
+            : `${next.wins}/10 qualifying wins.`);
+  } else if (match.challenge || next.master) {
+    message = match.challenge
+      ? "The Floor Master held their title. You can challenge them again."
+      : "You retain your Floor Master title.";
+  } else {
+    next.losses++;
+    if (next.losses === 4) {
+      next.floor = 190;
+      next.wins = next.losses = 0;
+      message =
+        "Four losses ended this qualifying run. Re-enter from floor 190.";
+    } else message = `${next.losses}/4 losses in this qualifying run.`;
+  }
+  return { next, message };
+}
+function pointLimit() {
+  return careerMatch && careerMatch.floor < 200 ? 5 : 10;
+}
+function techniqueCost(f, index) {
+  return FIGHTERS[f.id].moves[index][3] - f.discount;
+}
+function refreshCareer() {
+  const progress = careerFor(selected);
+  $("#career").hidden = !careerMode;
+  $("#career-toggle").textContent = careerMode
+    ? "Switch to exhibition"
+    : "Play tower career";
+  $("#career-fighter").textContent = FIGHTERS[selected].name;
+  $("#career-floor").textContent = `Floor ${progress.floor}`;
+  $("#career-jenny").textContent = `${progress.jenny.toLocaleString()} Jenny`;
+  $("#career-prestige").textContent = `${progress.prestige} prestige`;
+  $("#career-detail").textContent =
+    progress.floor === 1
+      ? "Win your placement bout. A clean, fast win can send you straight to floor 50."
+      : progress.floor < 200
+        ? `Win to climb 10 floors and earn ${prizeFor(progress.floor).toLocaleString()} Jenny. A loss drops you one class.`
+        : progress.master
+          ? "Floor Master. Keep fighting to build prestige."
+          : progress.wins === 10
+            ? "You qualify to challenge a Floor Master."
+            : `${progress.wins}/10 qualifying wins · ${progress.losses}/4 losses · Wins earn prestige.`;
+  $("#career-track").value = progress.floor;
+  $("#career-unlock").textContent = progress.nen
+    ? "Nen unlocked"
+    : `Nen unlocks on floor ${NEN_FLOOR}`;
+  $("#career-lesson").textContent =
+    progress.training === 3
+      ? "Nen training complete"
+      : `Nen lesson ${progress.training + 1} · ${lessonPrice(progress).toLocaleString()} Jenny`;
+  $("#career-lesson").disabled =
+    progress.training === 3 ||
+    !progress.nen ||
+    progress.jenny < lessonPrice(progress);
+  $("#career-color").value = progress.color;
+  const color = $("#career-color").value;
+  $("#career-buy").textContent =
+    color === "original" || progress.owned.includes(color)
+      ? "Equip aura"
+      : "Buy aura · 1,000 Jenny";
+}
+const lessonPrice = (profile) =>
+  [50000, 250000, 1000000][profile.training] || 0;
+const betweenBouts = () => mode === "ready" || mode === "over";
+function careerLobby() {
+  const profile = careerFor(selected);
+  if (careerMode && !practice) {
+    showOverlay(
+      profile.floor === 1
+        ? "Placement bout"
+        : `Heaven’s Arena · Floor ${profile.floor}`,
+      $("#career-detail").textContent,
+      profile.wins === 10 && !profile.master
+        ? "CHALLENGE FLOOR MASTER"
+        : "START RANKED BOUT",
+    );
+  } else {
+    showOverlay(
+      practice ? "Find your rhythm." : "Welcome to the 200th floor.",
+      practice
+        ? "Practice any Nen technique. Training does not affect your career."
+        : "Choose your Hunter below, then enter the arena.",
+      "ENTER THE ARENA",
+    );
+  }
+}
+
 function fighter(id, x, team) {
   return {
     id,
@@ -170,6 +376,10 @@ function fighter(id, x, team) {
     team,
     face: team === 0 ? 1 : -1,
     hp: 100,
+    maxHp: 100,
+    nen: true,
+    discount: 0,
+    auraColor: null,
     aura: 100,
     score: 0,
     stance: 0,
@@ -202,7 +412,23 @@ function reset() {
     860,
     1,
   );
-  time = 90;
+  if (careerMatch) {
+    const profile = careerFor(selected);
+    const rivals = Object.keys(FIGHTERS).filter((id) => id !== selected);
+    enemy = fighter(rivals[profile.bouts % rivals.length], 860, 1);
+    if (careerMatch.floor < 200) {
+      enemy.hp = enemy.maxHp =
+        careerMatch.floor === 1 ? 43 : 55 + Math.round(careerMatch.floor / 8);
+    }
+    player.nen = profile.nen;
+    enemy.nen = careerMatch.floor >= NEN_FLOOR;
+    player.aura = player.nen ? 100 : 0;
+    enemy.aura = enemy.nen ? 100 : 0;
+    if (careerMatch.challenge) enemy.hp = enemy.maxHp = 135;
+    player.discount = profile.training * 2;
+    player.auraColor = AURA_COLORS[profile.color];
+  }
+  time = careerMatch && careerMatch.floor < 200 ? 45 : 90;
   particles = [];
   projectiles = [];
   effects = [];
@@ -237,16 +463,16 @@ $("#roster").addEventListener("click", (e) => {
     return;
   }
   selected = b.dataset.fighter;
+  saveLobby();
+  $("#career-message").textContent = "";
+  careerMatch = null;
   round = 1;
   runWins = 0;
   mode = "ready";
   roster();
   reset();
-  showOverlay(
-    "Welcome to the 200th floor.",
-    "Choose your Hunter below, then enter the arena.",
-    "ENTER THE ARENA",
-  );
+  refreshCareer();
+  careerLobby();
 });
 function toast(text) {
   $("#toast").textContent = text;
@@ -263,7 +489,7 @@ $("#start").onclick = () => {
     togglePause();
     return;
   }
-  if (mode === "over") {
+  if (mode === "over" && !careerMode) {
     if (
       player.score >= 10 ||
       enemy.hp <= 0 ||
@@ -278,6 +504,22 @@ $("#start").onclick = () => {
       runWins = 0;
     }
   }
+  careerMatch = null;
+  if (careerMode && !practice) {
+    const profile = careerFor(selected);
+    careerMatch = {
+      floor: profile.floor,
+      challenge: profile.wins === 10 && !profile.master,
+    };
+    round =
+      profile.floor < 100
+        ? 1
+        : profile.floor < 200
+          ? 2
+          : careerMatch.challenge
+            ? 4
+            : 3;
+  }
   reset();
   mode = "playing";
   $("#overlay").hidden = true;
@@ -286,7 +528,9 @@ $("#start").onclick = () => {
   toast(
     practice
       ? "TRAINING · Your rival will not attack"
-      : "ROUND " + round + " · FIGHT",
+      : careerMatch
+        ? `FLOOR ${careerMatch.floor} · FIGHT`
+        : "ROUND " + round + " · FIGHT",
   );
 };
 function togglePause() {
@@ -303,32 +547,83 @@ function togglePause() {
 }
 $("#pause").onclick = togglePause;
 $("#reset").onclick = () => {
+  if (!betweenBouts() && careerMatch) {
+    finish("loss");
+    $("#pause").textContent = "Ⅱ Pause · P";
+    return;
+  }
   mode = "ready";
+  careerMatch = null;
   round = 1;
   runWins = 0;
   reset();
   $("#pause").textContent = "Ⅱ Pause · P";
-  showOverlay(
-    "Welcome to the 200th floor.",
-    "Choose your Hunter below, then enter the arena.",
-    "ENTER THE ARENA",
-  );
+  careerLobby();
 };
 $("#practice").onclick = () => {
-  if (mode === "playing" || mode === "paused") {
+  if (!betweenBouts()) {
     toast("Change training mode between matches.");
     return;
   }
+  mode = "ready";
+  careerMatch = null;
   practice = !practice;
   $("#practice").textContent = "Training: " + (practice ? "ON" : "OFF");
   reset();
-  showOverlay(
-    practice ? "Find your rhythm." : "Welcome to the 200th floor.",
-    practice
-      ? "An idle rival. Unlimited time. Master your abilities."
-      : "Choose your Hunter below, then enter the arena.",
-    "ENTER THE ARENA",
-  );
+  careerLobby();
+};
+$("#career-toggle").onclick = () => {
+  if (!betweenBouts()) return;
+  careerMode = !careerMode;
+  saveLobby();
+  careerMatch = null;
+  mode = "ready";
+  practice = false;
+  round = 1;
+  runWins = 0;
+  $("#practice").textContent = "Training: OFF";
+  refreshCareer();
+  reset();
+  careerLobby();
+};
+$("#career-lesson").onclick = () => {
+  if (!betweenBouts()) return;
+  const profile = careerFor(selected);
+  const price = lessonPrice(profile);
+  if (!profile.nen || !price || profile.jenny < price) return;
+  profile.jenny -= price;
+  profile.training++;
+  saveCareer(profile);
+  refreshCareer();
+  $("#career-message").textContent =
+    "Lesson complete. Each signature move now costs 2 fewer aura per lesson.";
+};
+$("#career-color").onchange = () => {
+  const color = $("#career-color").value;
+  const owned = careerFor(selected).owned;
+  $("#career-buy").textContent =
+    color === "original" || owned.includes(color)
+      ? "Equip aura"
+      : "Buy aura · 1,000 Jenny";
+};
+$("#career-buy").onclick = () => {
+  if (!betweenBouts()) return;
+  const profile = careerFor(selected);
+  const color = $("#career-color").value;
+  if (!Object.hasOwn(AURA_COLORS, color)) return;
+  if (color !== "original" && !profile.owned.includes(color)) {
+    if (profile.jenny < 1000) {
+      $("#career-message").textContent =
+        "You need 1,000 Jenny for this aura color.";
+      return;
+    }
+    profile.jenny -= 1000;
+    profile.owned.push(color);
+  }
+  profile.color = color;
+  saveCareer(profile);
+  refreshCareer();
+  $("#career-message").textContent = "Aura equipped for your Nen bouts.";
 };
 $("#help").onclick = () => {
   if (mode === "playing") togglePause();
@@ -404,6 +699,7 @@ function output(f) {
   return (f.stance === 1 ? 1.25 : 1) * (1 + bias(f));
 }
 function technique(f) {
+  if (!f.nen) return ["Hand-to-hand", `Nen unlocks at floor ${NEN_FLOOR}`];
   if (f.stance === 2) return ["Zetsu", "Suppressed"];
   const charge = f.attack?.kind === "ability";
   const i = charge
@@ -428,25 +724,40 @@ function technique(f) {
 }
 function readout(w, f) {
   const [tech, zone] = technique(f),
-    off = f.stance === 2,
+    off = !f.nen || f.stance === 2,
     pct = splits[f.focus];
-  $("#" + w + "-state").textContent =
-    stances[f.stance].toUpperCase() +
-    " · " +
-    Math.ceil(f.aura) +
-    " / 100 · " +
-    ["+4/s", "−7/s", "+19/s"][f.stance];
+  $("#" + w + "-state").textContent = f.nen
+    ? stances[f.stance].toUpperCase() +
+      " · " +
+      Math.ceil(f.aura) +
+      " / 100 · " +
+      ["+4/s", "−7/s", "+19/s"][f.stance]
+    : "NEN LOCKED";
   $("#" + w + "-tech").textContent = tech;
   $("#" + w + "-target").textContent = zone;
   $("#" + w + "-split").style.width = (off ? 0 : pct) + "%";
   $("#" + w + "-panel").classList[off ? "add" : "remove"]("sealed");
-  $("#" + w + "-out").textContent = off ? "Recovering" : "Attack " + pct + "%";
-  $("#" + w + "-guard").textContent = off
-    ? "Guard down"
-    : "Guard " + (100 - pct) + "%";
+  $("#" + w + "-out").textContent = !f.nen
+    ? "Strike and dodge"
+    : off
+      ? "Recovering"
+      : "Attack " + pct + "%";
+  $("#" + w + "-guard").textContent = !f.nen
+    ? ""
+    : off
+      ? "Guard down"
+      : "Guard " + (100 - pct) + "%";
 }
 function action(k) {
   if (player.pull || enemy.pull) return;
+  if (
+    mode === "playing" &&
+    !player.nen &&
+    ["q", "f", "k", "l", "i"].includes(k)
+  ) {
+    toast(`Nen unlocks at floor ${NEN_FLOOR}.`);
+    return;
+  }
   if (mode === "playing" && k === "f") {
     if (player.stance === 2) {
       toast("Leave Zetsu to shift aura");
@@ -484,8 +795,13 @@ function action(k) {
   if (k === "k") ability(player, 0);
   if (k === "l") ability(player, 1);
   if (k === "i") ability(player, 2);
-  if (k === " " && player.inv <= 0 && player.aura >= 12 && player.stun <= 0) {
-    player.aura -= 12;
+  if (
+    k === " " &&
+    player.inv <= 0 &&
+    (!player.nen || player.aura >= 12) &&
+    player.stun <= 0
+  ) {
+    if (player.nen) player.aura -= 12;
     player.dodge = 0.19;
     player.dodgeDir = keys.has("a") ? -1 : keys.has("d") ? 1 : player.face;
     player.inv = 0.38;
@@ -553,18 +869,20 @@ function strike(f) {
   f.pose = f.attack.t + 0.19;
 }
 function ability(f, i) {
+  if (!f.nen) return;
   const m = FIGHTERS[f.id].moves[i];
+  const cost = techniqueCost(f, i);
   if (f.pull || (f === player ? enemy : player).pull?.source === f) return;
   if (f.cool[i] > 0 || f.attack || f.stun > 0) return;
   if (f.stance === 2) {
     if (f.team === 0) toast("Leave Zetsu to use Nen.");
     return;
   }
-  if (f.aura < m[3]) {
+  if (f.aura < cost) {
     if (f.team === 0) toast("Not enough aura. Use Zetsu to recover.");
     return;
   }
-  f.aura -= m[3];
+  f.aura -= cost;
   f.cool[i] = m[7];
   f.attack = {
     kind: "ability",
@@ -595,7 +913,7 @@ function hit(a, b, damage, kind, power = output(a)) {
     damage *
     power *
     (1 + bias(b)) *
-    (b.stance === 0 ? 0.78 : b.stance === 2 ? 1.55 : 1);
+    (b.nen ? (b.stance === 0 ? 0.78 : b.stance === 2 ? 1.55 : 1) : 1);
   b.hp = Math.max(0, b.hp - amount);
   a.score += damage >= 20 ? 2 : 1;
   b.stun = kind === "electric" ? 0.72 : 0.22;
@@ -955,7 +1273,8 @@ function updateFighter(f, dt) {
     "landing",
   ])
     f[key] = Math.max(0, f[key] - dt);
-  if (f.stance === 1) {
+  if (!f.nen) f.aura = 0;
+  else if (f.stance === 1) {
     f.aura = Math.max(0, f.aura - dt * 7);
     if (f.aura === 0) f.stance = 0;
   } else f.aura = Math.min(100, f.aura + dt * (f.stance === 2 ? 19 : 4));
@@ -1038,8 +1357,20 @@ function tick(dt, renderHud = true) {
       enemySpeed = dir * enemy.face * speed * (enemy.god > 0 ? 1.38 : 1);
       enemy.x += enemySpeed * dt;
       if (aiTimer <= 0 && enemy.retreat <= 0) {
-        enemy.focus = enemy.hp < 35 ? 2 : round > 1 && d < 130 ? 1 : 0;
-        enemy.stance = enemy.aura < 18 ? 2 : Math.random() < 0.16 ? 1 : 0;
+        enemy.focus = enemy.nen
+          ? enemy.hp < 35
+            ? 2
+            : round > 1 && d < 130
+              ? 1
+              : 0
+          : 0;
+        enemy.stance = !enemy.nen
+          ? 0
+          : enemy.aura < 18
+            ? 2
+            : Math.random() < 0.16
+              ? 1
+              : 0;
         if (enemy.stance === 2) {
           enemy.god = 0;
           enemy.release = 0;
@@ -1049,6 +1380,7 @@ function tick(dt, renderHud = true) {
             .map((m, i) => ({ m, i }))
             .filter(
               ({ m, i }) =>
+                enemy.nen &&
                 enemy.cool[i] <= 0 &&
                 enemy.aura >= m[3] &&
                 (m[5] >= d || !m[5]),
@@ -1102,24 +1434,46 @@ function tick(dt, renderHud = true) {
   } else if (
     player.hp <= 0 ||
     enemy.hp <= 0 ||
-    player.score >= 10 ||
-    enemy.score >= 10 ||
+    player.score >= pointLimit() ||
+    enemy.score >= pointLimit() ||
     time <= 0
   )
     finish();
   if (renderHud) hud();
 }
-function finish() {
+function finish(forced) {
   mode = "over";
   keys.clear();
   const win =
-    enemy.hp <= 0 ||
-    player.score >= 10 ||
-    (time <= 0 &&
-      (player.score > enemy.score ||
-        (player.score === enemy.score && player.hp > enemy.hp)));
+    !forced &&
+    (enemy.hp <= 0 ||
+      player.score >= pointLimit() ||
+      (time <= 0 &&
+        (player.score > enemy.score ||
+          (player.score === enemy.score && player.hp > enemy.hp))));
   const draw =
-    time <= 0 && player.score === enemy.score && player.hp === enemy.hp;
+    !forced &&
+    time <= 0 &&
+    player.score === enemy.score &&
+    player.hp === enemy.hp;
+  if (careerMatch) {
+    const { next, message } = careerResult(
+      careerFor(selected),
+      careerMatch,
+      win ? "win" : draw ? "draw" : "loss",
+      { seconds: 45 - time, health: player.hp },
+    );
+    saveCareer(next);
+    refreshCareer();
+    $("#career-message").textContent = message;
+    showOverlay(
+      forced ? "Bout forfeited" : win ? "Victory" : draw ? "Draw" : "Defeat",
+      message,
+      next.wins === 10 && !next.master ? "CHALLENGE FLOOR MASTER" : "NEXT BOUT",
+    );
+    hud();
+    return;
+  }
   if (win) {
     wins++;
     runWins++;
@@ -1154,30 +1508,38 @@ function hud() {
     ["player", player],
     ["enemy", enemy],
   ]) {
-    $(`#${who}-hp`).style.width = obj.hp + "%";
+    $(`#${who}-hp`).style.width = (obj.hp / obj.maxHp) * 100 + "%";
     $(`#${who}-aura`).style.width = obj.aura + "%";
     $(`#${who}-score`).textContent = obj.score;
   }
 
   readout("player", player);
   readout("enemy", enemy);
-  $("#key-q small").textContent = "→ " + stances[(player.stance + 1) % 3];
-  $("#key-f small").textContent =
-    player.stance === 2 ? "Sealed" : "→ " + focusNames[(player.focus + 1) % 3];
-  $("#key-space small").textContent = "12 aura";
+  $("#key-q small").textContent = player.nen
+    ? "→ " + stances[(player.stance + 1) % 3]
+    : "Locked";
+  $("#key-f small").textContent = !player.nen
+    ? "Locked"
+    : player.stance === 2
+      ? "Sealed"
+      : "→ " + focusNames[(player.focus + 1) % 3];
+  $("#key-space small").textContent = player.nen ? "12 aura" : "Free";
   for (const [i, k] of ["k", "l", "i"].entries()) {
     const move = f.moves[i],
       cd = player.cool[i],
-      blocked = player.stance === 2 || player.aura < move[3] || cd > 0;
+      cost = techniqueCost(player, i),
+      blocked =
+        !player.nen || player.stance === 2 || player.aura < cost || cd > 0;
     $("#key-" + k + " span").textContent = move[0]
       .replace("Jajanken: ", "")
       .replace("Shu: ", "");
-    $("#key-" + k + " small").textContent =
-      player.stance === 2
+    $("#key-" + k + " small").textContent = !player.nen
+      ? `Floor ${NEN_FLOOR}`
+      : player.stance === 2
         ? "Sealed"
         : cd > 0
           ? cd.toFixed(1) + "s"
-          : move[3] + " aura";
+          : cost + " aura";
     $("#key-" + k).classList[blocked ? "add" : "remove"]("spent");
   }
   document
@@ -1186,7 +1548,18 @@ function hud() {
       b.classList[keys.has(b.dataset.key) ? "add" : "remove"]("held"),
     );
   $("#timer").textContent = practice ? "∞" : Math.ceil(time);
-  $("#round-label").textContent = "ROUND " + String(round).padStart(2, "0");
+  $("#round-label").textContent = careerMatch
+    ? `FLOOR ${careerMatch.floor}`
+    : "ROUND " + String(round).padStart(2, "0");
+  $("#match-kind").textContent = careerMatch
+    ? careerMatch.challenge
+      ? "FLOOR MASTER"
+      : "RANKED BOUT"
+    : "EXHIBITION MATCH";
+  $("#points-label").textContent = "FIRST TO " + pointLimit();
+  $("#win-label").textContent = pointLimit() + " POINTS OR KNOCKOUT";
+  $("#reset").textContent =
+    careerMatch && !betweenBouts() ? "FORFEIT" : "↺ RESET";
   $("#status").textContent =
     mode === "playing"
       ? practice
@@ -1195,7 +1568,9 @@ function hud() {
       : mode === "paused"
         ? "MATCH PAUSED"
         : "READY WHEN YOU ARE";
-  $("#record").textContent = wins + " WINS";
+  $("#record").textContent = careerMode
+    ? careerFor(selected).prestige + " PRESTIGE"
+    : wins + " WINS";
   document
     .querySelectorAll(".ability kbd")
     .forEach(
@@ -1722,7 +2097,7 @@ function drawGon(parts, f, stride, charge, hit, land) {
 }
 function drawFighter(f) {
   const a = art[f.id],
-    c = FIGHTERS[f.id].color;
+    c = f.auraColor || FIGHTERS[f.id].color;
   ctx.save();
   ctx.globalAlpha = 1 - Math.min(0.55, f.y / 250);
   ellipse(f.x, 472, 59 - Math.min(f.y / 7, 23), 9, "#14162b88");
@@ -1758,7 +2133,7 @@ function drawFighter(f) {
   ctx.save();
   ctx.translate(f.x, 470 - f.y);
   ctx.scale(f.face, 1);
-  if (f.stance !== 2) {
+  if (f.nen && f.stance !== 2) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     const guard = (100 - splits[f.focus]) / 100;
@@ -1842,7 +2217,14 @@ function drawFighter(f) {
     );
     ctx.restore();
   }
-  if (f.stance !== 2 && !charge && f.god <= 0 && !enemy.pull && !player.pull) {
+  if (
+    f.nen &&
+    f.stance !== 2 &&
+    !charge &&
+    f.god <= 0 &&
+    !enemy.pull &&
+    !player.pull
+  ) {
     const zone = technique(f)[1].split(" ")[0],
       attack = splits[f.focus] / 100;
     const px =
@@ -2020,6 +2402,8 @@ function loop(now) {
 }
 roster();
 reset();
+refreshCareer();
+if (careerMode) careerLobby();
 if (typeof Image !== "undefined") {
   const start = $("#start");
   start.disabled = true;

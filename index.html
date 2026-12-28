@@ -27,18 +27,62 @@
           <div class="eyebrow">HUNTER × HUNTER · AN UNOFFICIAL FAN GAME</div>
           <h1>Power is nothing.<br /><em>Control is everything.</em></h1>
           <p>
-            Step onto the 200th floor. Find your aura. Make every move count.
+            Climb from a placement bout to the Nen division, or jump into an
+            exhibition.
           </p>
+          <button class="career-toggle" id="career-toggle" type="button">
+            Play tower career
+          </button>
         </div>
         <div class="floor">
           <span>天空闘技場</span><strong>200<sup>F</sup></strong
           ><small>HEAVEN’S ARENA</small>
         </div>
       </section>
+      <section id="career" class="career" aria-label="Tower career" hidden>
+        <div class="career-progress">
+          <h2>
+            <span id="career-fighter"></span>
+            <strong id="career-floor"></strong>
+          </h2>
+          <p id="career-detail"></p>
+          <progress
+            id="career-track"
+            max="200"
+            value="1"
+            aria-label="Current floor"
+          ></progress>
+          <div class="career-wallet">
+            <span id="career-jenny">0 Jenny</span>
+            <span id="career-prestige">0 prestige</span>
+            <span id="career-unlock">Nen unlocks on floor 100</span>
+          </div>
+        </div>
+        <div class="career-shop">
+          <h3>Shop and training</h3>
+          <div class="career-shop-row">
+            <label for="career-color">Aura</label>
+            <select id="career-color">
+              <option value="original">Default</option>
+              <option value="glacier">Glacier</option>
+              <option value="ember">Ember</option>
+            </select>
+            <button id="career-buy" type="button">Equip aura</button>
+          </div>
+          <button id="career-lesson" type="button">Nen lesson</button>
+          <small
+            >Lessons open with Nen. Each lesson reduces signature move costs by
+            2 aura.</small
+          >
+          <p id="career-message" role="status"></p>
+        </div>
+      </section>
+
       <section class="game-shell">
         <div class="arena-top">
           <span
-            ><b class="live-dot"></b> EXHIBITION MATCH <i>/</i>
+            ><b class="live-dot"></b>
+            <span id="match-kind">EXHIBITION MATCH</span> <i>/</i>
             <span id="round-label">ROUND 01</span></span
           >
           <div>
@@ -67,7 +111,7 @@
               <strong id="timer">90</strong
               ><span
                 ><b id="player-score">0</b> : <b id="enemy-score">0</b></span
-              ><small>FIRST TO 10</small>
+              ><small id="points-label">FIRST TO 10</small>
             </div>
             <div class="fighter-hud enemy">
               <small><span id="enemy-type">TRANSMUTATION</span> RIVAL</small
@@ -137,7 +181,7 @@
         <div class="arena-bottom">
           <span><b></b> <span id="status">READY WHEN YOU ARE</span></span
           ><span
-            >WIN BY 10 POINTS OR KNOCKOUT <i>✧</i>
+            >WIN BY <span id="win-label">10 POINTS OR KNOCKOUT</span> <i>✧</i>
             <span id="record">0 WINS</span></span
           >
         </div>

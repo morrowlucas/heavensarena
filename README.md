@@ -32,3 +32,12 @@ The deployable site is in dist/. netlify.toml configures the build and publish d
 Push this directory as a repository, then connect that repository to Netlify. The configuration requires no secrets and no framework preset. A GitHub Actions workflow runs tests and builds the site.
 
 See RESEARCH.md for sources, canon distinctions, and intentional simplifications. Character art uses three supplied PNGs. No anime footage or audio is bundled.
+
+
+## Tower career
+
+Choose Play tower career to start on floor 1. A placement win skips to floor 10, 30 or 50 based on performance. Below floor 200, wins pay Jenny and move you up ten floors. Losses drop you one class. Reach floor 100 to unlock Nen permanently for that fighter. Rivals start using Nen at floor 100.
+
+At floor 200, wins earn prestige instead of Jenny and count toward qualification, with ten wins needed to challenge a Floor Master. A fourth qualifying loss sends you back to floor 190. A Floor Master win awards the title and five prestige. Tier prizes between the manga examples, placement thresholds, prestige and gear prices are game rules.
+
+Career progress saves after each completed bout and purchase, separately for each fighter on the current browser. Reopening the game returns you to your last selected mode and fighter. Jenny buys aura colors and three Nen lessons. Exhibition and training use the full move set and keep career progress separate.

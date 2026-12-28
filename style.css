@@ -1123,3 +1123,89 @@ h1,
     width: min(100%, max(410px, calc((100svh - 290px) * 2.14)));
   }
 }
+
+.career-toggle,
+.career button {
+  padding: 8px 12px;
+  border: 1px solid #718659;
+  border-radius: 4px;
+  background: #263523;
+  color: #e9f6d8;
+  font-weight: 600;
+}
+.career-toggle:hover,
+.career button:not(:disabled):hover {
+  background: #354b2b;
+}
+.career button:disabled {
+  opacity: 0.5;
+}
+.career[hidden] {
+  display: none;
+}
+.career {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 24px;
+  padding: 16px 22px;
+  margin: 0 auto 16px;
+  border: 1px solid #455749;
+  background: #172219;
+}
+.career h2,
+.career h3 {
+  margin: 0 0 8px;
+}
+.career h2 {
+  font-size: 1.2rem;
+}
+.career h2 strong {
+  padding-left: 8px;
+  color: #d5ef86;
+}
+.career p {
+  margin: 6px 0;
+  font-size: 0.88rem;
+}
+.career progress {
+  accent-color: #d5ef86;
+  width: 100%;
+}
+.career-wallet {
+  display: flex;
+  gap: 16px;
+  color: #f9da85;
+  font-weight: bold;
+  font-size: 0.85rem;
+}
+.career-wallet span + span {
+  color: #93dbff;
+}
+.career-shop-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+.career select {
+  padding: 7px;
+  color: #e9f6d8;
+  background: #223024;
+  border: 1px solid #718659;
+}
+.career small {
+  display: block;
+  margin-top: 5px;
+  color: #c4d1bd;
+}
+#career-message:empty {
+  display: none;
+}
+@media (max-width: 650px) {
+  .career {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 12px;
+  }
+}
