@@ -466,7 +466,45 @@ function auraColor(fighter) {
 const CAREER_KEY = "nen-arena-careers-v1";
 const CAREER_LOBBY_KEY = "nen-arena-lobby-v1";
 const NEN_FLOOR = 100;
-const AURA_COLORS = { original: null, glacier: "#84e5ff", ember: "#ffad70" };
+const SHOP_ITEMS = {
+  glacier: { name: "Glacier", slot: "color", color: "#84e5ff", price: 1000 },
+  ember: { name: "Ember", slot: "color", color: "#ffad70", price: 1000 },
+  wisteria: { name: "Wisteria", slot: "color", color: "#cbb1ff", price: 1800 },
+  jade: { name: "Jade", slot: "color", color: "#7df4ba", price: 2200 },
+  sunburst: { name: "Sunburst", slot: "color", color: "#ffcf60", price: 4500 },
+  breeze: { name: "Wind ribbons", slot: "trail", color: "#baf5ff", price: 800 },
+  sparks: {
+    name: "Amber sparks",
+    slot: "trail",
+    color: "#ffcd76",
+    price: 1500,
+  },
+  petals: { name: "Petal drift", slot: "trail", color: "#ff99c5", price: 2400 },
+  starlight: {
+    name: "Starlight",
+    slot: "trail",
+    color: "#bfa1ff",
+    price: 5000,
+    prestige: 3,
+  },
+};
+const SHOP_CONTROLS = [
+  {
+    slot: "color",
+    select: "#career-color",
+    button: "#career-buy",
+    free: "original",
+    label: "Default aura",
+  },
+  {
+    slot: "trail",
+    select: "#career-trail",
+    button: "#career-buy-trail",
+    free: "none",
+    label: "No trail",
+  },
+];
+const DODGE_LESSONS = [25000, 140000];
 const PRIZE_TIERS = [
   [10, 1000],
   [50, 50000],
@@ -474,9 +512,11 @@ const PRIZE_TIERS = [
   [150, 10000000],
   [190, 18000000],
 ];
-let careerMode = false;
+let careerMode = true;
 let careerMatch = null;
 let activeVenue = null;
+let hitPause = 0;
+const DODGE_TIME = 0.19;
 let boutRound = 1;
 let intermission = 0;
 let boutElapsed = 0;
@@ -491,7 +531,6 @@ try {
   const lobby = JSON.parse(localStorage.getItem(CAREER_LOBBY_KEY) || "null");
   if (lobby && Object.hasOwn(FIGHTERS, lobby.fighter)) {
     selected = lobby.fighter;
-    careerMode = lobby.career === true;
   }
 } catch {}
 
@@ -499,7 +538,7 @@ function saveLobby() {
   try {
     localStorage.setItem(
       CAREER_LOBBY_KEY,
-      JSON.stringify({ fighter: selected, career: careerMode }),
+      JSON.stringify({ fighter: selected }),
     );
   } catch {}
 }
@@ -511,7 +550,7 @@ function careerFor(id) {
       ? Math.max(min, Math.min(max, saved[key]))
       : min;
   const owned = Array.isArray(saved.owned)
-    ? saved.owned.filter((item) => item === "glacier" || item === "ember")
+    ? saved.owned.filter((item) => Object.hasOwn(SHOP_ITEMS, item))
     : [];
   return {
     floor: number("floor", 1, 200),
@@ -522,6 +561,7 @@ function careerFor(id) {
     losses: number("losses", 0, 3),
     bouts: number("bouts", 0, Number.MAX_SAFE_INTEGER),
     training: number("training", 0, 3),
+    footwork: number("footwork", 0, DODGE_LESSONS.length),
     master: saved.master === true,
     masterFloor: saved.master === true ? number("masterFloor", 230, 250) : 0,
     registered:
@@ -531,7 +571,14 @@ function careerFor(id) {
       saved.master === true,
     prepDay: number("prepDay", 0, PREP_DAYS - 1),
     owned,
-    color: owned.includes(saved.color) ? saved.color : "original",
+    color:
+      owned.includes(saved.color) && SHOP_ITEMS[saved.color]?.slot === "color"
+        ? saved.color
+        : "original",
+    trail:
+      owned.includes(saved.trail) && SHOP_ITEMS[saved.trail]?.slot === "trail"
+        ? saved.trail
+        : "none",
   };
 }
 function saveCareer(profile) {
@@ -709,12 +756,13 @@ function refreshCareer() {
     progress.training === 3 ||
     !progress.nen ||
     progress.jenny < lessonPrice(progress);
-  $("#career-color").value = progress.color;
-  const color = $("#career-color").value;
-  $("#career-buy").textContent =
-    color === "original" || progress.owned.includes(color)
-      ? "Equip aura"
-      : "Buy aura · 1,000 Jenny";
+  for (const control of SHOP_CONTROLS) populateShop(control, progress);
+  const footworkPrice = DODGE_LESSONS[progress.footwork];
+  $("#career-footwork").disabled =
+    !progress.nen || !footworkPrice || progress.jenny < footworkPrice;
+  $("#career-footwork").textContent = footworkPrice
+    ? `Dodge drill ${progress.footwork + 1} · ${footworkPrice.toLocaleString()} Jenny`
+    : "Dodge drills complete";
 }
 const lessonPrice = (profile) =>
   [50000, 250000, 1000000][profile.training] || 0;
@@ -758,7 +806,14 @@ function fighter(id, x, team) {
     discount: 0,
     weapons: true,
     knockdown: 0,
+    shove: null,
+    impact: 0,
+    impactDirection: 1,
+    lunge: 0,
+    lungeDistance: 0,
     auraColor: null,
+    footwork: 0,
+    trail: null,
     aura: 100,
     score: 0,
     stance: 0,
@@ -772,6 +827,8 @@ function fighter(id, x, team) {
     stun: 0,
     inv: 0,
     dodge: 0,
+    velocityX: 0,
+    trailClock: 0,
     god: 0,
     walk: 0,
     runBlend: 0,
@@ -784,7 +841,90 @@ function fighter(id, x, team) {
     pull: null,
   };
 }
+const CROWD_SOUNDS = { hit: "crowd-hit.wav", finish: "crowd-ko.wav" };
+const CROWD_SIZES = [0.19, 0.27, 0.38, 0.49, 0.62, 0.79, 1];
+let crowdReaction = null;
+let crowdAudio;
+let crowdSource;
+let crowdMuted = false;
+const crowdBuffers = {};
+try {
+  crowdMuted = localStorage.getItem("nen-crowd-muted") === "true";
+} catch {}
+
+function crowdTier() {
+  return activeVenue ? Math.max(0, TOWER_VENUES.indexOf(activeVenue)) : 5;
+}
+function stopCrowdSound() {
+  if (!crowdSource) return;
+  crowdSource.stop();
+  crowdSource = null;
+}
+function prepareCrowdSound() {
+  if (typeof AudioContext === "undefined") return;
+  if (!crowdAudio) {
+    crowdAudio = new AudioContext();
+    for (const [cue, url] of Object.entries(CROWD_SOUNDS)) {
+      fetch(url)
+        .then((response) => {
+          if (!response.ok) throw Error("Crowd clip unavailable");
+          return response.arrayBuffer();
+        })
+        .then((data) => crowdAudio.decodeAudioData(data))
+        .then((buffer) => {
+          crowdBuffers[cue] = buffer;
+        })
+        .catch(() => {});
+    }
+  }
+  if (crowdAudio.state === "suspended") crowdAudio.resume().catch(() => {});
+}
+function reactCrowd(cue, label) {
+  if (practice) return;
+  const finish = cue === "finish";
+  if (!finish && crowdReaction?.age < 0.85) return;
+  const tier = crowdTier();
+  crowdReaction = { finish, age: 0, duration: finish ? 3.5 : 1.6, tier };
+  const banner = $("#crowd-reaction");
+  banner.textContent = label;
+  banner.hidden = false;
+  if (!crowdMuted && crowdAudio?.state === "running" && crowdBuffers[cue]) {
+    stopCrowdSound();
+    const source = crowdAudio.createBufferSource();
+    const gain = crowdAudio.createGain();
+    gain.gain.value = CROWD_SIZES[tier] * (finish ? 0.82 : 0.58);
+    source.buffer = crowdBuffers[cue];
+    source.connect(gain).connect(crowdAudio.destination);
+    source.onended = () => {
+      if (crowdSource === source) crowdSource = null;
+    };
+    crowdSource = source;
+    source.start();
+  }
+}
+function updateCrowd(dt) {
+  if (!crowdReaction) return;
+  crowdReaction.age += dt;
+  if (crowdReaction.age >= crowdReaction.duration) {
+    crowdReaction = null;
+    $("#crowd-reaction").hidden = true;
+  }
+}
+$("#crowd-volume").textContent = crowdMuted ? "Crowd: muted" : "Crowd: on";
+$("#crowd-volume").onclick = () => {
+  crowdMuted = !crowdMuted;
+  if (crowdMuted) stopCrowdSound();
+  else prepareCrowdSound();
+  $("#crowd-volume").textContent = crowdMuted ? "Crowd: muted" : "Crowd: on";
+  try {
+    localStorage.setItem("nen-crowd-muted", String(crowdMuted));
+  } catch {}
+};
+
 function reset() {
+  stopCrowdSound();
+  crowdReaction = null;
+  $("#crowd-reaction").hidden = true;
   player = fighter(selected, 340, 0);
   enemy = fighter(
     ["hisoka", "killua", "gon"].filter((x) => x !== selected)[(round - 1) % 2],
@@ -807,12 +947,15 @@ function reset() {
     enemy.aura = enemy.nen ? 100 : 0;
     if (bout.challenge) enemy.hp = enemy.maxHp = 135;
     player.discount = profile.training * 2;
-    player.auraColor = AURA_COLORS[profile.color];
+    player.auraColor = SHOP_ITEMS[profile.color]?.color || null;
+    player.trail = profile.trail;
+    player.footwork = profile.footwork;
   }
   time = careerMatch ? ROUND_SECONDS : 90;
   boutRound = 1;
   boutElapsed = 0;
   intermission = 0;
+  hitPause = 0;
   particles = [];
   projectiles = [];
   effects = [];
@@ -863,12 +1006,16 @@ function toast(text) {
   toastTime = 2.2;
 }
 function showOverlay(title, sub, button) {
+  $("#overlay").classList[
+    mode === "over" && effects.some((e) => e.kind === "hit") ? "add" : "remove"
+  ]("after-impact");
   $("#overlay").hidden = false;
   $("#overlay h2").textContent = title;
   $("#overlay p").textContent = sub;
   $("#start").innerHTML = button + " <span>↗</span>";
 }
 $("#start").onclick = () => {
+  prepareCrowdSound();
   if (mode === "paused") {
     togglePause();
     return;
@@ -1034,32 +1181,81 @@ $("#career-lesson").onclick = () => {
   $("#career-message").textContent =
     "Lesson complete. Each signature move now costs 2 fewer aura per lesson.";
 };
-$("#career-color").onchange = () => {
-  const color = $("#career-color").value;
-  const owned = careerFor(selected).owned;
-  $("#career-buy").textContent =
-    color === "original" || owned.includes(color)
-      ? "Equip aura"
-      : "Buy aura · 1,000 Jenny";
-};
-$("#career-buy").onclick = () => {
+function shopButton(control, profile) {
+  const id = $(control.select).value;
+  const item = SHOP_ITEMS[id];
+  const button = $(control.button);
+  if (!item || profile.owned.includes(id)) {
+    button.textContent = `Equip ${control.slot === "color" ? "aura" : "trail"}`;
+  } else if (item.prestige && profile.prestige < item.prestige) {
+    button.textContent = `Requires ${item.prestige} prestige`;
+  } else {
+    button.textContent = `Buy · ${item.price.toLocaleString()} Jenny`;
+  }
+  button.disabled =
+    id === profile[control.slot] ||
+    (!!item &&
+      !profile.owned.includes(id) &&
+      (item.prestige || 0) > profile.prestige);
+}
+function populateShop(control, profile) {
+  const select = $(control.select);
+  const options = Object.entries(SHOP_ITEMS).filter(
+    ([, item]) => item.slot === control.slot,
+  );
+  select.innerHTML =
+    `<option value="${control.free}">${control.label}</option>` +
+    options
+      .map(([id, item]) => {
+        const owned = profile.owned.includes(id);
+        const detail = owned
+          ? "Owned"
+          : item.prestige > profile.prestige
+            ? `${item.prestige} prestige`
+            : `${item.price.toLocaleString()} Jenny`;
+        return `<option value="${id}">${item.name} · ${detail}</option>`;
+      })
+      .join("");
+  select.value = profile[control.slot];
+  shopButton(control, profile);
+}
+for (const control of SHOP_CONTROLS) {
+  $(control.select).onchange = () => shopButton(control, careerFor(selected));
+  $(control.button).onclick = () => {
+    if (!betweenBouts()) return;
+    const profile = careerFor(selected);
+    const id = $(control.select).value;
+    const item = SHOP_ITEMS[id];
+    if (id !== control.free && (!item || item.slot !== control.slot)) return;
+    if (item && !profile.owned.includes(id)) {
+      if ((item.prestige || 0) > profile.prestige) return;
+      if (profile.jenny < item.price) {
+        $("#career-message").textContent =
+          `You need ${item.price.toLocaleString()} Jenny for ${item.name}.`;
+        return;
+      }
+      profile.jenny -= item.price;
+      profile.owned.push(id);
+    }
+    profile[control.slot] = id;
+    saveCareer(profile);
+    refreshCareer();
+    $("#career-message").textContent = item
+      ? `${item.name} equipped.`
+      : `${control.label} equipped.`;
+  };
+}
+$("#career-footwork").onclick = () => {
   if (!betweenBouts()) return;
   const profile = careerFor(selected);
-  const color = $("#career-color").value;
-  if (!Object.hasOwn(AURA_COLORS, color)) return;
-  if (color !== "original" && !profile.owned.includes(color)) {
-    if (profile.jenny < 1000) {
-      $("#career-message").textContent =
-        "You need 1,000 Jenny for this aura color.";
-      return;
-    }
-    profile.jenny -= 1000;
-    profile.owned.push(color);
-  }
-  profile.color = color;
+  const price = DODGE_LESSONS[profile.footwork];
+  if (!profile.nen || !price || profile.jenny < price) return;
+  profile.jenny -= price;
+  profile.footwork++;
   saveCareer(profile);
   refreshCareer();
-  $("#career-message").textContent = "Aura equipped for your Nen bouts.";
+  $("#career-message").textContent =
+    `Dodge now costs ${12 - profile.footwork * 2} aura in your ranked bouts.`;
 };
 $("#help").onclick = () => {
   if (mode === "playing") togglePause();
@@ -1195,6 +1391,9 @@ function readout(w, f) {
       ? "Guard down"
       : "Guard " + (100 - pct) + "%";
 }
+function dodgeCost(f) {
+  return f.nen ? 12 - f.footwork * 2 : 0;
+}
 function action(k) {
   if (player.pull || enemy.pull || intermission > 0) return;
   if (
@@ -1245,11 +1444,12 @@ function action(k) {
   if (
     k === " " &&
     player.inv <= 0 &&
-    (!player.nen || player.aura >= 12) &&
+    (!player.nen || player.aura >= dodgeCost(player)) &&
     player.stun <= 0
   ) {
-    if (player.nen) player.aura -= 12;
-    player.dodge = 0.19;
+    player.aura -= dodgeCost(player);
+    player.dodge = DODGE_TIME;
+    player.velocityX = 0;
     player.dodgeDir = keys.has("a") ? -1 : keys.has("d") ? 1 : player.face;
     player.inv = 0.38;
     player.attack = null;
@@ -1358,7 +1558,7 @@ function burst(x, y, n, color) {
       color,
     });
 }
-function hit(a, b, damage, kind, power = output(a)) {
+function hit(a, b, damage, kind, power = output(a), contact) {
   if (b.inv > 0 || (kind !== "projectile" && Math.abs(a.y - b.y) > 110))
     return false;
   const amount =
@@ -1370,31 +1570,53 @@ function hit(a, b, damage, kind, power = output(a)) {
   const critical = damage >= 20;
   const down = careerMatch?.floor > 1 && b.hp > 0 && amount >= 23;
   a.score += (critical ? 2 : 1) + (down ? 1 : 0);
+  if ((critical || down) && b.hp > 0 && a.score < pointLimit())
+    reactCrowd(
+      "hit",
+      down ? "Crowd cheers · Knockdown" : "Crowd cheers · Critical hit",
+    );
   b.stun = down ? 0.65 : kind === "electric" ? 0.72 : 0.22;
   if (down) b.knockdown = 0.65;
   b.inv = b.team ? (a.god > 0 ? 0.39 : 0.92) : 1.18;
   if (!practice) enemy.retreat = Math.max(enemy.retreat, b.team ? 0.84 : 1.08);
   if (b.team) aiTimer = Math.max(aiTimer, 1.18);
   if (b.attack?.kind === "strike") b.attack = null;
-  b.x = Math.max(
-    85,
-    Math.min(
-      1115,
-      b.x + a.face * (kind === "gum" ? 0 : damage >= 20 ? 90 : 42),
-    ),
-  );
+  const direction = contact?.direction ?? a.face;
+  const x = contact?.x ?? b.x - direction * 20;
+  const y = contact?.y ?? 366 - b.y;
+  b.impact = 0.23;
+  b.impactDirection = direction;
+  b.dodge = 0;
+  if (kind !== "gum") {
+    const distance = critical ? 87 : 41;
+    b.shove = {
+      time: 0,
+      distance: Math.max(85, Math.min(1115, b.x + direction * distance)) - b.x,
+      duration: critical ? 0.23 : 0.16,
+    };
+  }
+  if (kind === "strike") {
+    a.punch = 0.176;
+    a.lunge = 0.17;
+    a.lungeDistance = Math.max(2, Math.min(47, Math.abs(b.x - a.x) - 61));
+  }
+  if (!reduced) hitPause = Math.max(hitPause, critical ? 0.055 : 0.031);
   b.pose = b.punch = 0;
   if (b.attack && b.attack.kind === "ability") {
     b.attack = null;
     if (b.team === 0) toast("CHARGE INTERRUPTED");
   }
-  burst(b.x, 410 - b.y, 22, auraColor(a));
-  shake = reduced ? 0 : 6;
+  burst(x, y, critical ? 19 : 11, auraColor(a));
+  shake = reduced ? 0 : critical ? 5 : 2;
   effects.push({
     kind: "hit",
-    x: b.x,
-    y: 405 - b.y,
-    life: 0.35,
+    x,
+    y,
+    direction,
+    critical,
+    damage: Math.round(amount),
+    duration: 0.53,
+    life: 0.53,
     color: auraColor(a),
     text: down
       ? `${critical ? "CRITICAL +2" : "CLEAN +1"} · DOWN +1`
@@ -1737,6 +1959,15 @@ function drawRelease(e) {
 }
 function updateFighter(f, dt) {
   f.retreat = Math.max(0, f.retreat - dt);
+  if (f.shove) {
+    const shove = f.shove;
+    const progress = (t) =>
+      1 - Math.pow(1 - Math.min(t / shove.duration, 1), 3);
+    const before = progress(shove.time);
+    shove.time += dt;
+    f.x += shove.distance * (progress(shove.time) - before);
+    if (shove.time >= shove.duration) f.shove = null;
+  }
   if (f.pull) {
     const p = f.pull;
     p.t += dt;
@@ -1756,6 +1987,7 @@ function updateFighter(f, dt) {
     (!f.ghosts.length || f.ghosts.at(-1).life < 0.19)
   )
     f.ghosts.push({ x: f.x, y: f.y, face: f.face, life: 0.23 });
+  const previousDodge = f.dodge;
   f.attackCool = Math.max(0, f.attackCool - dt);
   f.cool = f.cool.map((c) => Math.max(0, c - dt));
   for (const key of [
@@ -1768,6 +2000,8 @@ function updateFighter(f, dt) {
     "punch",
     "landing",
     "knockdown",
+    "impact",
+    "lunge",
   ])
     f[key] = Math.max(0, f[key] - dt);
   if (!f.nen) f.aura = 0;
@@ -1783,7 +2017,11 @@ function updateFighter(f, dt) {
       f.landing = 0.19;
     }
   }
-  if (f.dodge > 0) f.x += (f.dodgeDir || f.face) * 770 * dt;
+  if (previousDodge > 0) {
+    const glide = (left) => ease(1 - left / DODGE_TIME);
+    f.x +=
+      (f.dodgeDir || f.face) * 146 * (glide(f.dodge) - glide(previousDodge));
+  }
   if (f.attack) {
     f.attack.t -= dt;
     if (f.attack.t <= 0) {
@@ -1802,6 +2040,24 @@ function animateRun(f, velocity, dt) {
   f.runBlend += (target - f.runBlend) * blend;
   f.runDirection += (Math.sign(velocity) - f.runDirection) * blend;
   f.walk += (speed / 31 + f.runBlend * 4) * dt;
+  if (f.trail && f.trail !== "none" && (speed > 70 || f.dodge > 0)) {
+    f.trailClock -= dt;
+    if (f.trailClock <= 0) {
+      f.trailClock = reduced ? 0.13 : 0.045;
+      particles.push({
+        x:
+          f.x -
+          (Math.sign(velocity) || f.dodgeDir || f.face) *
+            (16 + (f.dodge > 0 ? 18 : 0)),
+        y: 453 - f.y,
+        vx: -(Math.sign(velocity) || f.face) * 39,
+        vy: -25,
+        life: 0.36,
+        trail: f.trail,
+        color: SHOP_ITEMS[f.trail].color,
+      });
+    }
+  } else f.trailClock = 0;
 }
 function tick(dt, renderHud = true) {
   if (mode === "paused") return;
@@ -1829,13 +2085,12 @@ function tick(dt, renderHud = true) {
   enemy.face = -player.face;
   let move = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
   if (player.stun <= 0 && !enemy.pull) {
-    if (move) {
+    if (player.dodge <= 0) {
       playerSpeed =
         move *
         FIGHTERS[player.id].speed *
         (player.god > 0 ? 1.75 : 1) *
         (player.attack?.kind === "ability" ? 0.28 : 1);
-      player.x += playerSpeed * dt;
     }
     if (keys.has("w") && player.y === 0 && !player.attack) {
       player.vy = 540;
@@ -1879,7 +2134,7 @@ function tick(dt, renderHud = true) {
         speed *
         (style?.speed ?? 1) *
         (enemy.god > 0 ? 1.38 : 1);
-      enemy.x += enemySpeed * dt;
+
       if (aiTimer <= 0 && enemy.retreat <= 0) {
         enemy.focus = enemy.nen
           ? rival?.style === "guard" || enemy.hp < 35
@@ -1929,8 +2184,25 @@ function tick(dt, renderHud = true) {
       }
     }
   }
-  animateRun(player, playerSpeed, dt);
-  animateRun(enemy, enemySpeed, dt);
+  for (const [f, speed] of [
+    [player, playerSpeed],
+    [enemy, enemySpeed],
+  ]) {
+    if (
+      f.stun > 0 ||
+      f.pull ||
+      f.dodge > 0 ||
+      (f === player && enemy.pull) ||
+      (f === enemy && player.pull)
+    ) {
+      f.velocityX = 0;
+    } else {
+      const response = speed === 0 ? 34 : 24;
+      f.velocityX += (speed - f.velocityX) * (1 - Math.exp(-dt * response));
+      f.x += f.velocityX * dt;
+    }
+    animateRun(f, f.velocityX, dt);
+  }
   player.x = Math.max(85, Math.min(1115, player.x));
   enemy.x = Math.max(85, Math.min(1115, enemy.x));
   if (Math.abs(player.x - enemy.x) < 53 && Math.abs(player.y - enemy.y) < 65) {
@@ -1939,11 +2211,21 @@ function tick(dt, renderHud = true) {
     enemy.x = mid + player.face * 27;
   }
   for (const p of projectiles) {
+    const previousX = p.x;
     p.x += p.dir * (p.speed ?? 560) * dt;
     p.life -= dt;
     const t = p.owner === player ? enemy : player;
-    if (Math.abs(p.x - t.x) < 35 && Math.abs(p.y - (365 - t.y)) < 76) {
-      hit(p.owner, t, p.damage, "projectile", p.power);
+    if (
+      Math.min(previousX, p.x) <= t.x + 35 &&
+      Math.max(previousX, p.x) >= t.x - 35 &&
+      Math.abs(p.y - (365 - t.y)) < 76
+    ) {
+      const contactX = t.x - p.dir * 22;
+      hit(p.owner, t, p.damage, "projectile", p.power, {
+        x: contactX,
+        y: p.y,
+        direction: p.dir,
+      });
       p.life = 0;
     }
   }
@@ -1975,7 +2257,8 @@ function tick(dt, renderHud = true) {
       f.x = f.team ? 860 : 340;
       f.face = f.team ? -1 : 1;
       f.y = f.vy = f.stun = f.knockdown = f.dodge = f.pose = f.inv = 0;
-      f.pull = f.attack = null;
+      f.pull = f.attack = f.shove = null;
+      f.lunge = f.impact = f.velocityX = 0;
     }
     projectiles = [];
     effects = [];
@@ -2014,6 +2297,17 @@ function finish(forced) {
     enemy.hp > 0 &&
     time <= 0 &&
     (placement || (player.score === enemy.score && player.hp === enemy.hp));
+  if (!forced && !draw) {
+    const knockout = player.hp <= 0 || enemy.hp <= 0;
+    reactCrowd(
+      "finish",
+      knockout
+        ? "Crowd erupts · Knockout"
+        : win
+          ? "Crowd celebrates · Victory"
+          : "Crowd applauds · Decision",
+    );
+  }
   if (careerMatch) {
     const { next, message } = careerResult(
       careerFor(selected),
@@ -2083,7 +2377,9 @@ function hud() {
     : player.stance === 2
       ? "Sealed"
       : "→ " + focusNames[(player.focus + 1) % 3];
-  $("#key-space small").textContent = player.nen ? "12 aura" : "Free";
+  $("#key-space small").textContent = player.nen
+    ? `${dodgeCost(player)} aura`
+    : "Free";
   for (const [i, k] of ["k", "l", "i"].entries()) {
     const move = f.moves[i],
       weaponLocked = !player.weapons && player.id === "hisoka" && i === 1,
@@ -2114,15 +2410,17 @@ function hud() {
     .forEach((b) =>
       b.classList[keys.has(b.dataset.key) ? "add" : "remove"]("held"),
     );
-  $("#round-label").textContent = careerMatch
-    ? `FLOOR ${careerMatch.arenaFloor}`
+  const lobbyFloor = careerMode && !practice ? careerFor(selected).floor : null;
+  const floor = careerMatch?.arenaFloor ?? lobbyFloor;
+  $("#round-label").textContent = floor
+    ? `FLOOR ${floor}`
     : "ROUND " + String(round).padStart(2, "0");
-  $("#match-kind").textContent = careerMatch
-    ? careerMatch.challenge
+  $("#match-kind").textContent = floor
+    ? careerMatch?.challenge
       ? "FLOOR MASTER"
       : "RANKED BOUT"
     : "EXHIBITION MATCH";
-  const placement = careerMatch?.floor === 1;
+  const placement = (careerMatch?.floor ?? lobbyFloor) === 1;
   $("#points-label").textContent = placement ? "KNOCKOUT" : "FIRST TO 10";
   $("#win-label").textContent = placement
     ? "KNOCKOUT"
@@ -2284,6 +2582,130 @@ function background() {
   ctx.fillRect(0, 0, 1200, 145);
 }
 // Source rectangles in the three supplied sheets. Cache each frame once at load.
+const arenaImages = new Map();
+const rivalHeads = new Map();
+const GRAPHICS = {
+  industrial: { light: "#c1e2f0", shade: "#23375e", dust: "#ffcc8e" },
+  gym: { light: "#ffd9aa", shade: "#432532", dust: "#ffc783" },
+  courtyard: { light: "#ffe1a4", shade: "#4d2949", dust: "#ffdda1" },
+  skyline: { light: "#afedff", shade: "#192f66", dust: "#98ddfc" },
+  prism: { light: "#f0b9ff", shade: "#452768", dust: "#d99cff" },
+  observatory: { light: "#c9dfff", shade: "#29244d", dust: "#d3c8ff" },
+  crown: { light: "#ffe0aa", shade: "#583947", dust: "#ffdf9e" },
+};
+const ART_URLS = Object.fromEntries(
+  Object.keys(GRAPHICS).map((key) => [key, "tower-" + key + ".jpg"]),
+);
+const RIVAL_HEAD_URL = "rival-heads.png";
+function readArtwork(source) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = source;
+  });
+}
+async function loadArenaPlate(key) {
+  try {
+    const image = await readArtwork(ART_URLS[key]);
+    arenaImages.set(key, image);
+    arenaBackdrops.clear();
+  } catch {
+    // Keep the existing drawn venue available if an image cannot load.
+  }
+}
+async function loadRivalHeads() {
+  try {
+    const atlas = await readArtwork(RIVAL_HEAD_URL);
+    const cellW = Math.floor(atlas.width / 3);
+    const cellH = Math.floor(atlas.height / 2);
+    ["wraps", "ponytail", "hood", "helmet", "mask", "crown"].forEach(
+      (cut, index) => {
+        const tile = document.createElement("canvas");
+        tile.width = cellW;
+        tile.height = cellH;
+        const g = tile.getContext("2d");
+        g.drawImage(
+          atlas,
+          (index % 3) * cellW,
+          Math.floor(index / 3) * cellH,
+          cellW,
+          cellH,
+          0,
+          0,
+          cellW,
+          cellH,
+        );
+        const image = g.getImageData(0, 0, cellW, cellH);
+        const pixels = image.data;
+        const marks = new Int32Array(cellW * cellH);
+        let bestId = 0,
+          bestCount = 0,
+          id = 0;
+        for (let p = 0; p < marks.length; p++) {
+          if (marks[p] || pixels[p * 4 + 3] < 65) continue;
+          const queue = [p];
+          marks[p] = ++id;
+          for (let k = 0; k < queue.length; k++) {
+            const n = queue[k];
+            const neighbors = [
+              n % cellW > 0 ? n - 1 : -1,
+              n % cellW < cellW - 1 ? n + 1 : -1,
+              n - cellW,
+              n + cellW,
+            ];
+            for (const next of neighbors) {
+              if (
+                next >= 0 &&
+                next < marks.length &&
+                !marks[next] &&
+                pixels[next * 4 + 3] >= 65
+              ) {
+                marks[next] = id;
+                queue.push(next);
+              }
+            }
+          }
+          if (queue.length > bestCount) {
+            bestCount = queue.length;
+            bestId = id;
+          }
+        }
+        let left = cellW,
+          right = -1,
+          top = cellH,
+          bottom = -1;
+        for (let p = 0; p < marks.length; p++) {
+          if (
+            !bestId ||
+            (marks[p] !== bestId &&
+              !(
+                pixels[p * 4 + 3] < 65 &&
+                [p - 1, p + 1, p - cellW, p + cellW].some(
+                  (n) => marks[n] === bestId,
+                )
+              ))
+          ) {
+            pixels[p * 4 + 3] = 0;
+            continue;
+          }
+          const x = p % cellW,
+            y = Math.floor(p / cellW);
+          left = Math.min(left, x);
+          right = Math.max(right, x);
+          top = Math.min(top, y);
+          bottom = Math.max(bottom, y);
+        }
+        const w = right - left + 1,
+          h = bottom - top + 1;
+        if (w < 25 || h < 25) return;
+        g.putImageData(image, 0, 0);
+        rivalHeads.set(cut, { image: tile, left, top, w, h });
+      },
+    );
+  } catch {}
+}
+
 const art = {};
 function sprite(sheet, x, y, w, h, key) {
   const frame = document.createElement("canvas");
@@ -2418,6 +2840,51 @@ function sprite(sheet, x, y, w, h, key) {
   g.putImageData(pixels, 0, 0);
   return frame;
 }
+// Edge-guided enlargement retains diagonals in the supplied low-resolution sheets.
+function upscaleSprite(source) {
+  if (source.height > 115) return source;
+  const { width: w, height: h } = source;
+  const bytes = source.getContext("2d").getImageData(0, 0, w, h).data;
+  const output = document.createElement("canvas");
+  output.width = w * 2;
+  output.height = h * 2;
+  const g = output.getContext("2d");
+  const image = g.createImageData(output.width, output.height);
+  const equal = (a, b) => {
+    if (bytes[a + 3] < 32 && bytes[b + 3] < 32) return true;
+    return (
+      Math.abs(bytes[a + 3] - bytes[b + 3]) < 32 &&
+      Math.abs(bytes[a] - bytes[b]) +
+        Math.abs(bytes[a + 1] - bytes[b + 1]) +
+        Math.abs(bytes[a + 2] - bytes[b + 2]) <
+        47
+    );
+  };
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const at = (y * w + x) * 4;
+      const top = y > 0 ? at - w * 4 : at;
+      const bottom = y < h - 1 ? at + w * 4 : at;
+      const left = x > 0 ? at - 4 : at;
+      const right = x < w - 1 ? at + 4 : at;
+      const corner =
+        !equal(top, bottom) && !equal(left, right)
+          ? [
+              equal(left, top) ? left : at,
+              equal(top, right) ? right : at,
+              equal(left, bottom) ? left : at,
+              equal(bottom, right) ? right : at,
+            ]
+          : [at, at, at, at];
+      for (let i = 0; i < 4; i++) {
+        const dest = ((y * 2 + (i >> 1)) * output.width + x * 2 + (i & 1)) * 4;
+        for (let channel = 0; channel < 4; channel++)
+          image.data[dest + channel] = bytes[corner[i] + channel];
+      }
+    }
+  g.putImageData(image, 0, 0);
+  return output;
+}
 function loadHunter(id) {
   const sheet = new Image();
   return new Promise((resolve, reject) => {
@@ -2426,7 +2893,9 @@ function loadHunter(id) {
       try {
         const cut = (...r) => sprite(sheet, ...r, id === "killua" ? null : id);
         const row = (xs, y, h) =>
-          xs.slice(1).map((end, i) => cut(xs[i], y, end - xs[i], h));
+          xs
+            .slice(1)
+            .map((end, i) => upscaleSprite(cut(xs[i], y, end - xs[i], h)));
         if (id === "hisoka") {
           const idle = row([9, 65, 126, 187, 248, 311, 370], 3, 63);
           art[id] = {
@@ -2434,7 +2903,7 @@ function loadHunter(id) {
             portrait: idle[0],
             run: row([2, 65, 126, 188, 249, 313, 378, 437, 501], 78, 56),
             attack: row([4, 62, 125, 188, 250, 315], 274, 64),
-            hurt: [cut(191, 343, 52, 62)],
+            hurt: [upscaleSprite(cut(191, 343, 52, 62))],
             jump: row([5, 63, 127, 188, 249], 482, 58),
           };
         } else if (id === "killua") {
@@ -2445,7 +2914,7 @@ function loadHunter(id) {
             run: row([11, 70, 121, 175], 164, 53),
             attack: row([14, 81, 154, 215, 277], 228, 59),
             bolt: row([17, 72, 119, 165, 212, 259, 305, 360], 299, 55),
-            hurt: [cut(18, 83, 46, 64)],
+            hurt: [upscaleSprite(cut(18, 83, 46, 64))],
             jump: [idle[2]],
           };
         } else {
@@ -2527,7 +2996,7 @@ function paintPortrait(el, id) {
   if (!src) return;
   const g = el.getContext("2d");
   g.imageSmoothingEnabled = true;
-  const scale = id === "hisoka" ? 6 : 220 / src.width;
+  const scale = id === "hisoka" ? 3 : 220 / src.width;
   g.drawImage(
     src,
     (220 - src.width * scale) / 2,
@@ -2673,12 +3142,64 @@ function drawGon(parts, f, stride, charge, hit, land) {
   });
   ctx.restore();
 }
+let fighterSurface;
+function renderFighterLighting(paint) {
+  if (!document.createElement) {
+    paint();
+    return;
+  }
+  if (!fighterSurface) {
+    fighterSurface = document.createElement("canvas");
+    fighterSurface.width = 460;
+    fighterSurface.height = 380;
+  }
+  const g = fighterSurface.getContext("2d");
+  const main = ctx;
+  const originX = 207,
+    originY = 299;
+  g.clearRect(0, 0, fighterSurface.width, fighterSurface.height);
+  g.save();
+  g.translate(originX, originY);
+  ctx = g;
+  try {
+    paint();
+  } finally {
+    ctx = main;
+    g.restore();
+  }
+  const lights = GRAPHICS[activeVenue?.motif || "observatory"];
+  const grade = g.createLinearGradient(90, 18, 300, 350);
+  grade.addColorStop(0, lights.light + "55");
+  grade.addColorStop(0.36, lights.light + "0a");
+  grade.addColorStop(1, lights.shade + "70");
+  g.save();
+  g.globalCompositeOperation = "source-atop";
+  g.fillStyle = grade;
+  g.fillRect(0, 0, fighterSurface.width, fighterSurface.height);
+  g.restore();
+  main.save();
+  main.shadowColor = lights.light + "80";
+  main.shadowBlur = 2.7;
+  main.shadowOffsetX = -1;
+  main.shadowOffsetY = -1;
+  main.drawImage(fighterSurface, -originX, -originY);
+  main.restore();
+}
 function drawFighter(f) {
   const a = art[f.id],
     c = auraColor(f);
   ctx.save();
   ctx.globalAlpha = 1 - Math.min(0.55, f.y / 250);
-  ellipse(f.x, 472, 59 - Math.min(f.y / 7, 23), 9, "#14162b88");
+  const spread = 53 + Math.min(f.y / 6, 24);
+  const shadow = ctx.createRadialGradient(f.x, 472, 1, f.x, 472, spread);
+  shadow.addColorStop(0, "#070e19c4");
+  shadow.addColorStop(1, "#070e1900");
+  ctx.save();
+  ctx.translate(f.x, 472);
+  ctx.scale(1, 0.22);
+  ctx.translate(-f.x, -472);
+  ellipse(f.x, 472, spread, spread, shadow);
+  ctx.restore();
   ctx.restore();
   if (!a && !f.rival) return;
   const charge = f.attack?.kind === "ability",
@@ -2709,8 +3230,14 @@ function drawFighter(f) {
     : Math.sin(clock * 4) * (1 - f.runBlend) * 1.8 - gait * 7;
   const rush = f.punch > 0 ? Math.sin((Math.PI * f.punch) / 0.23) : 0;
   ctx.save();
-  ctx.translate(f.x, 470 - f.y);
+  const spring = ease(f.lunge / 0.17);
+  const recoil = ease(f.impact / 0.23);
+  ctx.translate(
+    f.x + f.face * f.lungeDistance * spring + f.impactDirection * recoil * 11,
+    470 - f.y,
+  );
   ctx.scale(f.face, 1);
+  if (f.knockdown <= 0) ctx.rotate(recoil * f.impactDirection * f.face * 0.16);
   if (f.knockdown > 0) {
     const fall = Math.min(1, (0.65 - f.knockdown) * 13, f.knockdown * 7);
     ctx.rotate(-1.1 * fall);
@@ -2720,23 +3247,46 @@ function drawFighter(f) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     const guard = (100 - splits[f.focus]) / 100;
-    ctx.strokeStyle = "#68cfff";
-    ctx.lineWidth = 2 + guard * 5;
-    ctx.globalAlpha = 0.18 + guard * 0.5;
-    ctx.beginPath();
-    ctx.ellipse(0, -99, 62, 107, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    for (let i = 0; i < 26; i++) {
-      const r = (clock * 85 + i * 27) % 205,
-        u = Math.cos(i * 2.4) * (55 + 12 * Math.sin(clock * 6 + i));
-      ctx.globalAlpha =
-        (1 - r / 205) * (charge || f.stance === 1 || f.god ? 0.9 : 0.22);
+    const intense = charge || f.stance === 1 || f.god > 0;
+    const height = f.id === "hisoka" || f.rival ? 208 : 186;
+    const width = 46 + guard * 13;
+    const phase = reduced ? 0 : clock;
+    const halo = ctx.createRadialGradient(
+      0,
+      -height * 0.53,
+      14,
+      0,
+      -height * 0.53,
+      107,
+    );
+    halo.addColorStop(0, c + (intense ? "58" : "24"));
+    halo.addColorStop(1, c + "00");
+    ellipse(0, -height * 0.52, width * 1.22, height * 0.59, halo);
+    for (const side of [-1, 1]) {
+      const edge = [];
+      for (let i = 0; i <= 24; i++) {
+        const y = i / 24;
+        const crest = Math.pow(Math.sin(y * Math.PI), 0.68);
+        const ripple = Math.sin(y * 24 - phase * 9 + side) * (intense ? 8 : 3);
+        edge.push([side * (width * crest + ripple * crest), -y * height]);
+      }
+      ctx.beginPath();
+      edge.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.strokeStyle = f.focus === 2 ? "#a6e5ff" : c;
+      ctx.lineWidth = intense ? 2.5 : 1.3;
+      ctx.globalAlpha = intense ? 0.57 : 0.2 + guard * 0.2;
+      ctx.stroke();
+    }
+    for (let i = 0; i < (intense ? 19 : 9); i++) {
+      const rise = (phase * (intense ? 104 : 53) + i * 43) % height;
+      const x = Math.cos(i * 2.4 + phase * 2) * width * 0.93;
+      const length = intense ? 11 + (i % 3) * 5 : 5;
+      ctx.globalAlpha = (1 - rise / height) * (intense ? 0.62 : 0.25);
       path(
         [
-          [u, -r],
-          [u + 5, -r - 8],
-          [u * 1.16, -r - 32],
+          [x, -rise],
+          [x + 3.4, -rise + 5],
+          [x + 2, -rise - length],
         ],
         c,
         null,
@@ -2745,62 +3295,67 @@ function drawFighter(f) {
     ctx.restore();
   }
   ctx.translate(hit * 12 + rush * 7 - f.stun * 18, bob + (charge ? 8 : 0));
-  if (f.rival) drawTowerRival(f, stride, 0, rush, charge);
-  else if (f.id === "gon")
-    drawGon(a, f, stride, charge, f.punch > 0 ? 0 : hit, land);
-  else {
-    const seq = f.stun
-      ? a.hurt
-      : charge && a.bolt
-        ? a.bolt
-        : hit || charge || f.attack?.kind === "strike"
-          ? a.attack
-          : f.y
-            ? a.jump
-            : moving
-              ? a.run
-              : a.idle;
-    const idx = charge
-      ? Math.floor((1 - f.attack.t / f.attack.total) * seq.length)
-      : hit
-        ? Math.floor((1 - f.pose / 0.3) * seq.length)
-        : moving
-          ? Math.floor((f.walk * seq.length) / (2 * Math.PI))
-          : Math.floor(clock * 5);
-    let img = seq[Math.max(0, idx) % seq.length];
-    if (
-      f.id === "hisoka" &&
-      (charge || enemy.pull?.source === f || player.pull?.source === f)
-    ) {
-      img =
-        a.attack[
-          charge && f.attack.i !== 0 && f.attack.t > f.attack.total * 0.62
-            ? 0
-            : 2
-        ];
+  renderFighterLighting(() => {
+    if (f.rival) drawTowerRival(f, stride, 0, rush, charge);
+    else if (f.id === "gon")
+      drawGon(a, f, stride, charge, f.punch > 0 ? 0 : hit, land);
+    else {
+      const seq = f.stun
+        ? a.hurt
+        : charge && a.bolt
+          ? a.bolt
+          : hit || charge || f.attack?.kind === "strike"
+            ? a.attack
+            : f.y
+              ? a.jump
+              : moving
+                ? a.run
+                : a.idle;
+      const idx = charge
+        ? Math.floor((1 - f.attack.t / f.attack.total) * seq.length)
+        : hit
+          ? Math.floor((1 - f.pose / 0.3) * seq.length)
+          : moving
+            ? Math.floor((f.walk * seq.length) / (2 * Math.PI))
+            : Math.floor(clock * 5);
+      let img = seq[Math.max(0, idx) % seq.length];
+      if (
+        f.id === "hisoka" &&
+        (charge || enemy.pull?.source === f || player.pull?.source === f)
+      ) {
+        img =
+          a.attack[
+            charge && f.attack.i !== 0 && f.attack.t > f.attack.total * 0.62
+              ? 0
+              : 2
+          ];
+      }
+      if (f.id === "killua" && f.god > 0 && !charge && !hit && !f.stun)
+        img = moving
+          ? a.run[Math.floor(clock * 17) % 3]
+          : a.idle[Math.floor(clock * 7) % 4];
+      const scale = f.id === "hisoka" ? 1.74 : 1.535;
+      ctx.save();
+      ctx.rotate(
+        stride * 0.07 +
+          f.runDirection * f.face * f.runBlend * 0.09 +
+          rush * 0.08,
+      );
+      const stretch =
+        f.y > 0 ? Math.max(-0.045, Math.min(0.055, f.vy / 8500)) : 0;
+      ctx.scale(1 + land * 0.055 - stretch * 0.5, 1 - land * 0.086 + stretch);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(
+        img,
+        (-img.width * scale) / 2,
+        -img.height * scale,
+        img.width * scale,
+        img.height * scale,
+      );
+      ctx.restore();
     }
-    if (f.id === "killua" && f.god > 0 && !charge && !hit && !f.stun)
-      img = moving
-        ? a.run[Math.floor(clock * 17) % 3]
-        : a.idle[Math.floor(clock * 7) % 4];
-    const scale = f.id === "hisoka" ? 3.48 : 3.07;
-    ctx.save();
-    ctx.rotate(
-      stride * 0.07 + f.runDirection * f.face * f.runBlend * 0.09 + rush * 0.08,
-    );
-    const stretch =
-      f.y > 0 ? Math.max(-0.045, Math.min(0.055, f.vy / 8500)) : 0;
-    ctx.scale(1 + land * 0.055 - stretch * 0.5, 1 - land * 0.086 + stretch);
-    ctx.imageSmoothingEnabled = f.id === "hisoka";
-    ctx.drawImage(
-      img,
-      (-img.width * scale) / 2,
-      -img.height * scale,
-      img.width * scale,
-      img.height * scale,
-    );
-    ctx.restore();
-  }
+  });
   if (
     f.nen &&
     f.stance !== 2 &&
@@ -2841,6 +3396,12 @@ function drawFighter(f) {
           2,
         );
       }
+    ctx.restore();
+  }
+  if (f.impact > 0.13) {
+    ctx.save();
+    ctx.globalAlpha = (f.impact - 0.13) * 3.4;
+    ellipse(-f.impactDirection * f.face * 12, -102, 40, 52, "#fff7e16e");
     ctx.restore();
   }
   if (charge && !f.rival) drawCharge(f);
@@ -3118,8 +3679,15 @@ function drawTowerRival(f, stride, bob, rush, charge) {
   ctx.translate(0, bob * 0.65 + 9 * wind);
   ctx.scale(silhouette, build);
   const limb = (x, y, nx, ny, width, tint) => {
-    line(x, y, nx, ny, ink, width + 5);
+    line(x, y, nx, ny, ink, width + 4);
     line(x, y, nx, ny, tint, width);
+    const dx = nx - x,
+      dy = ny - y,
+      len = Math.hypot(dx, dy) || 1;
+    const ox = (dy / len) * width * 0.22,
+      oy = (-dx / len) * width * 0.22;
+    line(x + ox, y + oy, nx + ox, ny + oy, "#f1f4ff40", width * 0.28);
+    line(x - ox, y - oy, nx - ox, ny - oy, "#130e2a3d", width * 0.25);
   };
   for (const side of [-1, 1]) {
     const hip = 17 * side;
@@ -3135,6 +3703,18 @@ function drawTowerRival(f, stride, bob, rush, charge) {
       side < 0 ? "#25293c" : "#41455c",
     );
     limb(knee, -43 - lift * 0.5, foot, -13 - lift, 15, "#262f41");
+    path(
+      [
+        [knee - 8, -51 - lift * 0.5],
+        [knee + 8, -49 - lift * 0.5],
+        [knee + 5, -38 - lift * 0.5],
+        [knee - 5, -39 - lift * 0.5],
+      ],
+      side < 0 ? "#364050" : "#687487",
+      ink,
+      2,
+    );
+    line(foot + 1, -18 - lift, foot + 11, -18 - lift, color, 3);
     limb(
       foot - 5,
       -8 - lift,
@@ -3146,6 +3726,52 @@ function drawTowerRival(f, stride, bob, rush, charge) {
   }
   ctx.translate(0, -84);
   ctx.rotate(0.08 * stride - 0.22 * wind + 0.21 * rush - 0.6 * f.stun);
+  if (style === "lancer" || style === "master" || cut === "hood") {
+    const flutter = stride * 16 - wind * 11;
+    path(
+      [
+        [-16, -58],
+        [-6, -30],
+        [9, 17],
+        [-7, 46],
+        [-25, 32],
+        [-28 + flutter, 12],
+        [-45 + flutter, -6],
+      ],
+      color,
+      ink,
+      3,
+    );
+    path(
+      [
+        [-13, -44],
+        [-3, -3],
+        [-9, 28],
+        [-25 + flutter, 11],
+        [-30 + flutter, -5],
+      ],
+      "#1b223b96",
+      null,
+    );
+  }
+  if (style === "runner" || cut === "ponytail") {
+    const flutter = stride * 14;
+    path(
+      [
+        [-13, -68],
+        [-31, -65],
+        [-59 + flutter, -76],
+        [-72 + flutter, -82],
+        [-51 + flutter, -53],
+        [-20, -51],
+        [5, -63],
+      ],
+      color,
+      ink,
+      2.5,
+    );
+    line(-51 + flutter, -61, -22, -55, "#f2e9df75", 2);
+  }
   // The back arm sits behind the jacket and shoulders.
   limb(-24, -52, -40 - stride * 10, -29, 15, "#334052");
   limb(-40 - stride * 10, -29, -32 + guard, -17 - guard, 12, skin);
@@ -3184,6 +3810,69 @@ function drawTowerRival(f, stride, bob, rush, charge) {
     color + "cd",
     null,
   );
+  path(
+    [
+      [-28, -60],
+      [-15, -65],
+      [2, -46],
+      [-5, -37],
+      [-17, -48],
+      [-27, -47],
+    ],
+    "#f4eece8a",
+    null,
+  );
+  path(
+    [
+      [30, -49],
+      [25, -23],
+      [18, 3],
+      [8, -2],
+      [16, -27],
+      [17, -46],
+    ],
+    "#100b258a",
+    null,
+  );
+  line(-17, -25, -8, -19, "#d3dff96e", 1.8);
+  line(-17, -19, -10, -13, "#d3dff94a", 1.5);
+  if (style === "guard" || cut === "helmet") {
+    path(
+      [
+        [-27, -55],
+        [-8, -55],
+        [-5, -31],
+        [-22, -29],
+        [-32, -38],
+      ],
+      color,
+      ink,
+      2.2,
+    );
+    line(-24, -51, -10, -51, "#fff6d6", 2);
+  } else if (style === "emitter" || style === "master") {
+    path(
+      [
+        [3, -44],
+        [13, -35],
+        [4, -25],
+        [-5, -35],
+      ],
+      "#e1e7ec",
+      ink,
+      1.5,
+    );
+    path(
+      [
+        [3, -41],
+        [8, -35],
+        [4, -29],
+        [0, -35],
+      ],
+      color,
+      null,
+    );
+  }
   line(-22, -4, 20, -4, "#dce0dc", 5);
   line(6, -5, 12, -5, "#30343d", 6);
   const elbowX = 37 + attack * 0.5 - wind * 17;
@@ -3192,109 +3881,220 @@ function drawTowerRival(f, stride, bob, rush, charge) {
   const fistY = -21 - guard - attack * 0.75 - wind * 8;
   limb(22, -51, elbowX, elbowY, 17, color);
   limb(elbowX, elbowY, fistX, fistY, 13, skin);
-  ellipse(fistX, fistY, 11, 10, ink);
-  ellipse(fistX + 1, fistY - 1, 8, 7, cut === "wraps" ? "#f3ddcc" : color);
-  // Hair and gear change each rival's outline, not just their palette.
-  if (cut === "ponytail")
-    path(
-      [
-        [-19, -116],
-        [-38, -109],
-        [-55 - 7 * stride, -87],
-        [-58, -69],
-        [-37, -81],
-        [-22, -100],
-      ],
-      "#2c2638",
-      ink,
-      3,
-    );
-  ellipse(0, -83, 20, 27, ink);
-  ellipse(2, -84, 17, 23, skin);
   path(
     [
-      [-19, -85],
-      [-22, -103],
-      [-10, -115],
-      [7, -118],
-      [19, -105],
-      [21, -93],
-      [10, -97],
-      [7, -91],
-      [-6, -98],
-      [-11, -83],
+      [fistX - 10, fistY - 5],
+      [fistX - 2, fistY - 10],
+      [fistX + 8, fistY - 8],
+      [fistX + 12, fistY - 2],
+      [fistX + 9, fistY + 6],
+      [fistX, fistY + 9],
+      [fistX - 8, fistY + 5],
     ],
-    "#242638",
+    cut === "wraps" ? "#f2dcc7" : color,
     ink,
-    2,
+    2.5,
   );
-  if (cut === "helmet" || cut === "visor") {
-    path(
-      [
-        [-22, -95],
-        [-23, -109],
-        [-11, -119],
-        [11, -118],
-        [25, -107],
-        [25, -91],
-        [11, -91],
-        [3, -96],
-      ],
-      color,
-      ink,
-      3,
-    );
-    line(3, -96, 27, -96, "#defffa", 4);
-    if (cut === "helmet") line(-17, -101, -17, -78, "#becbd6", 8);
-  } else if (cut === "hood") {
-    path(
-      [
-        [-26, -80],
-        [-29, -102],
-        [-15, -119],
-        [4, -122],
-        [20, -109],
-        [24, -95],
-        [7, -102],
-        [-8, -90],
-        [-4, -73],
-      ],
-      color,
-      ink,
-      3,
+  line(fistX + 3, fistY - 5, fistX + 8, fistY - 4, "#fff1d799", 1.6);
+  line(fistX - 3, fistY + 3, fistX + 4, fistY + 5, "#30203799", 1.4);
+  const headArt = rivalHeads.get(cut === "visor" ? "helmet" : cut);
+  if (headArt) {
+    const height = cut === "crown" ? 69 : cut === "ponytail" ? 64 : 60;
+    const width = Math.min(63, (headArt.w / headArt.h) * height);
+    const { image, left, top, w, h } = headArt;
+    ctx.drawImage(
+      image,
+      left,
+      top,
+      w,
+      h,
+      -width / 2,
+      -54 - height,
+      width,
+      height,
     );
   } else {
-    line(8, -89, 17, -90, ink, 3);
+    // Hair and gear change each rival's outline, not just their palette.
+    if (cut === "ponytail")
+      path(
+        [
+          [-19, -116],
+          [-38, -109],
+          [-55 - 7 * stride, -87],
+          [-58, -69],
+          [-37, -81],
+          [-22, -100],
+        ],
+        "#2c2638",
+        ink,
+        3,
+      );
+    const head = ctx.createLinearGradient(-16, -94, 25, -73);
+    head.addColorStop(0, "#714553");
+    head.addColorStop(0.39, skin);
+    head.addColorStop(1, "#f6c49f");
+    path(
+      [
+        [-16, -96],
+        [0, -110],
+        [17, -102],
+        [20, -90],
+        [24, -78],
+        [19, -75],
+        [17, -65],
+        [9, -60],
+        [-4, -65],
+        [-14, -76],
+      ],
+      head,
+      ink,
+      2.7,
+    );
+    path(
+      [
+        [-14, -84],
+        [-8, -77],
+        [0, -74],
+        [5, -65],
+        [11, -61],
+        [2, -63],
+        [-10, -70],
+      ],
+      "#81495b",
+      null,
+    );
+    ellipse(-10, -83, 4.5, 6.5, skin);
+    line(-13, -83, -9, -78, "#8c525c", 1.3);
+    if (cut !== "helmet" && cut !== "visor") {
+      const hurt = f.impact > 0.05;
+      path(
+        [
+          [6, -90],
+          [16, -91],
+          [20, -88],
+          [15, -83],
+          [8, -85],
+        ],
+        hurt ? "#ab705e" : "#fff4de",
+        ink,
+        1.25,
+      );
+      if (!hurt) {
+        ellipse(15, -87, 2.8, 3.8, "#513d54");
+        ellipse(16, -88.4, 0.7, 1, "#ffffff");
+      }
+      line(5, -94, 17, -94, ink, 2.3);
+      line(18, -79, 21, -78, "#ad6c63", 1.3);
+      if (cut !== "mask")
+        line(13, -70, 18, -70, hurt ? "#6d313c" : "#754d55", 1.5);
+    }
+    const hair =
+      cut === "wraps" || cut === "hood"
+        ? "#42303c"
+        : cut === "ponytail"
+          ? "#271f38"
+          : "#1d3045";
+    path(
+      [
+        [-20, -79],
+        [-24, -99],
+        [-19, -114],
+        [-7, -122],
+        [5, -120],
+        [14, -115],
+        [25, -103],
+        [22, -94],
+        [15, -100],
+        [9, -93],
+        [0, -103],
+        [-5, -90],
+        [-10, -97],
+        [-12, -79],
+      ],
+      hair,
+      ink,
+      2.8,
+    );
+    path(
+      [
+        [-18, -109],
+        [-7, -117],
+        [4, -115],
+        [11, -110],
+        [0, -112],
+        [-8, -107],
+        [-13, -98],
+      ],
+      "#abb0e455",
+      null,
+    );
+    line(-13, -112, -5, -116, "#d9a5c272", 1.6);
+    if (cut === "helmet" || cut === "visor") {
+      path(
+        [
+          [-22, -95],
+          [-23, -109],
+          [-11, -119],
+          [11, -118],
+          [25, -107],
+          [25, -91],
+          [11, -91],
+          [3, -96],
+        ],
+        color,
+        ink,
+        3,
+      );
+      line(3, -96, 27, -96, "#defffa", 4);
+      if (cut === "helmet") line(-17, -101, -17, -78, "#becbd6", 8);
+    } else if (cut === "hood") {
+      path(
+        [
+          [-26, -80],
+          [-29, -102],
+          [-15, -119],
+          [4, -122],
+          [20, -109],
+          [24, -95],
+          [7, -102],
+          [-8, -90],
+          [-4, -73],
+        ],
+        color,
+        ink,
+        3,
+      );
+    }
+    if (cut === "mask")
+      path(
+        [
+          [-14, -86],
+          [15, -86],
+          [21, -79],
+          [6, -63],
+          [-9, -69],
+        ],
+        color,
+        ink,
+        3,
+      );
+    if (cut === "wraps") line(-21, -100, 19, -100, color, 6);
+    if (cut === "crown")
+      path(
+        [
+          [-21, -103],
+          [-28, -121],
+          [-9, -112],
+          [0, -132],
+          [13, -114],
+          [26, -124],
+          [20, -104],
+        ],
+        color,
+        ink,
+        3,
+      );
   }
-  if (cut === "mask")
-    path(
-      [
-        [-14, -86],
-        [15, -86],
-        [21, -79],
-        [6, -63],
-        [-9, -69],
-      ],
-      color,
-      ink,
-      3,
-    );
-  if (cut === "wraps") line(-21, -100, 19, -100, color, 6);
-  if (cut === "crown")
-    path(
-      [
-        [-21, -103],
-        [-28, -121],
-        [-9, -112],
-        [0, -132],
-        [13, -114],
-        [26, -124],
-        [20, -104],
-      ],
-      color,
-      ink,
-      3,
-    );
   if (charge) {
     const size = 15 + 23 * wind;
     glow(fistX, fistY, size, color);
@@ -3326,22 +4126,114 @@ function drawRivalRelease(e) {
   ctx.restore();
 }
 
+function drawCrowdReaction() {
+  const reaction = crowdReaction;
+  if (!reaction || reduced) return;
+  const { age, duration, finish, tier } = reaction;
+  const count = (finish ? 12 : 5) + tier * (finish ? 6 : 3);
+  ctx.save();
+  for (let i = 0; i < count; i++) {
+    const x = 32 + ((i * 153.7) % 1136);
+    const y = 363 - ((i * 47) % (25 + tier * 17));
+    const t = age - (x / 1200) * 0.23 - (i % 5) * 0.055;
+    if (t < 0 || t > duration - 0.48) continue;
+    ctx.globalAlpha = Math.min(0.85, (duration - age) * 0.72, t * 8);
+    const lift = Math.max(0, Math.sin(t * 12 + i * 0.7)) * (finish ? 10 : 6);
+    const size = 3.2 + (i % 4);
+    ellipse(x, y - lift, size, size * 1.1, "#2a303f");
+    path(
+      [
+        [x - size * 1.5, y + 9],
+        [x - size, y - lift + 3],
+        [x + size, y - lift + 3],
+        [x + size * 1.5, y + 9],
+      ],
+      "#353f55",
+      null,
+    );
+    line(
+      x - size,
+      y - lift + 4,
+      x - size * 2,
+      y - lift - 4 - size,
+      "#313848",
+      size * 0.65,
+    );
+    line(
+      x + size,
+      y - lift + 4,
+      x + size * 2,
+      y - lift - 5 - size,
+      "#313848",
+      size * 0.65,
+    );
+    if (finish && i % 5 === 0 && t % 0.47 < 0.14) {
+      glow(x + size, y - lift - 8, 8 + size, "#d2ecff");
+    }
+  }
+  ctx.restore();
+}
+
 function drawArenaBackdrop(venue) {
-  if (venue) {
-    towerBackground(venue);
+  const key = venue?.motif || "observatory";
+  const plate = arenaImages.get(key);
+  if (!plate) {
+    if (venue) towerBackground(venue);
+    else background();
     return;
   }
-  background();
-  ctx.fillStyle = "#14132e55";
-  for (let j = 0; j < 16; j++)
-    for (let i = 0; i < 100; i++)
-      ellipse(
-        12 * i + (j % 2) * 6,
-        215 + j * 9,
-        1 + j * 0.11,
-        1 + j * 0.11,
-        ctx.fillStyle,
-      );
+  ctx.drawImage(plate, -6, -4, 1212, 568);
+  const top = ctx.createLinearGradient(0, 0, 0, 180);
+  top.addColorStop(0, "#070e1ac9");
+  top.addColorStop(0.6, "#070e1a52");
+  top.addColorStop(1, "#070e1a00");
+  ctx.fillStyle = top;
+  ctx.fillRect(0, 0, 1200, 180);
+  const floor = ctx.createLinearGradient(0, 380, 0, 560);
+  floor.addColorStop(0, "#10182700");
+  floor.addColorStop(1, "#10182780");
+  ctx.fillStyle = floor;
+  ctx.fillRect(0, 380, 1200, 180);
+  ctx.font = "600 12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = GRAPHICS[key].light + "ac";
+  ctx.fillText((venue?.name || "Exhibition").toUpperCase(), 600, 375);
+}
+
+function drawArenaAtmosphere() {
+  if (reduced) return;
+  const key = activeVenue?.motif || "observatory";
+  const light = GRAPHICS[key];
+  for (let n = 0; n < 38; n++) {
+    const y = 154 + ((n * 43.8 + clock * ((n % 3) + 1) * 4) % 300);
+    const x = (n * 151 + clock * 12 + Math.sin(n + clock) * 12) % 1200;
+    const opacity = 0.16 + 0.13 * Math.sin(clock * 2 + n);
+    ctx.globalAlpha = opacity;
+    ellipse(x, y, n % 5 === 0 ? 2.1 : 1, 1, light.dust);
+  }
+  const scale = Math.max(
+    0,
+    TOWER_VENUES.findIndex((venue) => venue.motif === key),
+  );
+  const arenaIsLive = mode === "playing" && !practice;
+  const flashPower = effects.some((effect) => effect.kind === "hit") ? 1.4 : 1;
+  if (arenaIsLive) {
+    for (let n = 0; n < 5 + scale * 5; n++) {
+      const pulse = (clock * (0.79 + (n % 4) * 0.17) + n * 0.3819) % 1;
+      if (pulse > 0.14) continue;
+      const x =
+        53 +
+        ((n * 137.5 +
+          Math.floor(clock * (0.79 + (n % 4) * 0.17) + n * 0.3819) * 103) %
+          1094);
+      const y = 332 - ((n * 53) % (38 + scale * 23));
+      const alpha = (0.14 - pulse) * 4.25 * flashPower;
+      ctx.globalAlpha = Math.min(0.8, alpha);
+      line(x - 3, y, x + 3, y, "#ecf7ff", 1.25);
+      line(x, y - 4, x, y + 4, "#ecf7ff", 1);
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 const arenaBackdrops = new Map();
@@ -3370,10 +4262,12 @@ function draw() {
   if (shake > 0)
     ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
   paintBackdrop(activeVenue);
+  drawArenaAtmosphere();
+  drawCrowdReaction();
   ctx.save();
   if (
     !reduced &&
-    (effects.length ||
+    (effects.some((effect) => effect.kind !== "hit") ||
       player.attack?.kind === "ability" ||
       enemy.attack?.kind === "ability")
   ) {
@@ -3441,37 +4335,128 @@ function draw() {
   for (const p of particles) {
     ctx.globalAlpha = Math.max(0, p.life);
     ctx.fillStyle = p.color;
-    ctx.fillRect(p.x, p.y, 4, 4);
+    if (p.trail) drawTrailParticle(p);
+    else ctx.fillRect(p.x, p.y, 4, 4);
   }
   ctx.globalAlpha = 1;
   for (const e of effects) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, e.life * 3);
-    if (e.kind === "hit") {
-      ctx.fillStyle = e.color;
-      ctx.textAlign = "center";
-      ctx.font = "bold 16px sans-serif";
-      ctx.fillText(e.text, e.x, e.y - 80 - (0.35 - e.life) * 80);
-    } else drawRelease(e);
+    if (e.kind === "hit") drawContact(e);
+    else drawRelease(e);
     ctx.restore();
   }
   ctx.restore();
 }
+function drawTrailParticle(p) {
+  const t = 1 - p.life / 0.36;
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, 0.78 * (1 - t));
+  if (p.trail === "breeze") {
+    ctx.beginPath();
+    ctx.moveTo(p.x - 28, p.y - 10);
+    ctx.quadraticCurveTo(p.x - 14, p.y + 12, p.x + 9, p.y - 19);
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  } else if (p.trail === "petals") {
+    ctx.translate(p.x, p.y);
+    ctx.rotate(clock * 4 + p.x);
+    ellipse(0, 0, 4, 8, p.color);
+  } else {
+    const size = p.trail === "starlight" ? 9 : 5;
+    path(
+      [
+        [p.x - size, p.y],
+        [p.x, p.y - size],
+        [p.x + size, p.y],
+        [p.x, p.y + size],
+      ],
+      p.color,
+      null,
+    );
+  }
+  ctx.restore();
+}
+function drawContact(effect) {
+  const { x, y, color, critical, direction, damage } = effect;
+  const age = effect.duration - effect.life;
+  const flash = Math.max(0, 1 - age / 0.19);
+  if (flash > 0) {
+    const radius = critical ? 43 : 30;
+    const shape = Array.from({ length: 16 }, (_, i) => {
+      const angle = (i * Math.PI) / 8 + 0.14;
+      const reach = i % 2 ? radius * 0.25 : radius * (1 + age * 2.6);
+      return [x + Math.cos(angle) * reach, y + Math.sin(angle) * reach];
+    });
+    ctx.save();
+    ctx.globalAlpha = flash;
+    path(shape, "#fff8d4", "#19212c", 4);
+    ring(
+      x,
+      y,
+      radius * (0.52 + age * 4),
+      radius * (0.42 + age * 3),
+      color,
+      critical ? 5 : 3,
+    );
+    for (let i = 0; i < 5; i++) {
+      const start = 18 + age * 120;
+      const offset = (i - 2) * 8;
+      line(
+        x + direction * start,
+        y + offset,
+        x + direction * (start + 22),
+        y + offset * 1.7,
+        "#fff5c6",
+        2.5,
+      );
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha = Math.min(1, effect.life * 6);
+  ctx.textAlign = "center";
+  ctx.font = critical ? "bold 33px sans-serif" : "bold 26px sans-serif";
+  const labelY = Math.max(143, y - 56 - age * 75) - (critical ? 10 : 0);
+  ctx.strokeStyle = "#121923";
+  ctx.lineWidth = 5;
+  ctx.strokeText(String(damage), x, labelY);
+  ctx.fillStyle = critical ? "#ffd37b" : "#fff9eb";
+  ctx.fillText(String(damage), x, labelY);
+  ctx.font = "bold 12px sans-serif";
+  ctx.lineWidth = 3;
+  ctx.strokeText(effect.text, x, labelY + 19);
+  ctx.fillText(effect.text, x, labelY + 19);
+}
 function loop(now) {
   const elapsed = Math.min((now - (last || now)) / 1000, 0.08);
   last = now;
-  const steps = Math.max(1, Math.ceil(elapsed / (1 / 120)));
-  for (let i = 0; i < steps; i++) tick(elapsed / steps, i === steps - 1);
+  if (mode !== "paused") updateCrowd(elapsed);
+  if (hitPause > 0 && mode !== "paused") {
+    hitPause = Math.max(0, hitPause - elapsed);
+    hud();
+  } else {
+    const steps = Math.max(1, Math.ceil(elapsed / (1 / 120)));
+    for (let i = 0; i < steps; i++) {
+      tick(elapsed / steps, i === steps - 1);
+      if (hitPause > 0) {
+        hud();
+        break;
+      }
+    }
+  }
   draw();
   requestAnimationFrame(loop);
 }
 roster();
 reset();
 refreshCareer();
-if (careerMode) careerLobby();
+careerLobby();
 if (typeof Image !== "undefined") {
   const start = $("#start");
   start.disabled = true;
+  Object.keys(ART_URLS).forEach(loadArenaPlate);
+  loadRivalHeads();
   Promise.all(Object.keys(FIGHTERS).map(loadHunter))
     .then(() => {
       roster();

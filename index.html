@@ -19,19 +19,19 @@
           02 <span>NEN CODEX</span>
         </button>
       </nav>
-      <span class="edition"><b></b> EXHIBITION EDITION</span>
+      <span class="edition"><b></b> HEAVEN’S ARENA</span>
     </header>
     <main id="arena-view">
       <section class="intro">
         <div>
           <div class="eyebrow">HUNTER × HUNTER · AN UNOFFICIAL FAN GAME</div>
-          <h1>Power is nothing.<br /><em>Control is everything.</em></h1>
+          <h1>Heaven’s <em>Arena</em></h1>
           <p>
             Climb from a placement bout to the Nen division, or jump into an
             exhibition.
           </p>
           <button class="career-toggle" id="career-toggle" type="button">
-            Play tower career
+            Switch to exhibition
           </button>
         </div>
         <div class="floor">
@@ -88,17 +88,21 @@
           <h3>Shop and training</h3>
           <div class="career-shop-row">
             <label for="career-color">Aura</label>
-            <select id="career-color">
-              <option value="original">Default</option>
-              <option value="glacier">Glacier</option>
-              <option value="ember">Ember</option>
-            </select>
+            <select id="career-color"></select>
             <button id="career-buy" type="button">Equip aura</button>
           </div>
-          <button id="career-lesson" type="button">Nen lesson</button>
+          <div class="career-shop-row">
+            <label for="career-trail">Trail</label>
+            <select id="career-trail"></select>
+            <button id="career-buy-trail" type="button">Equip trail</button>
+          </div>
+          <div class="career-shop-row">
+            <button id="career-lesson" type="button">Nen lesson</button>
+            <button id="career-footwork" type="button">Dodge drill</button>
+          </div>
           <small
-            >Lessons open with Nen. Each lesson reduces signature move costs by
-            2 aura.</small
+            >After unlocking Nen, each lesson saves 2 aura on signature moves.
+            Each dodge drill saves 2 aura on dodges.</small
           >
           <p id="career-message" role="status"></p>
         </div>
@@ -112,13 +116,15 @@
             <span id="round-label">ROUND 01</span></span
           >
           <div>
-            <button id="practice">Training: OFF</button
+            <button id="crowd-volume" type="button">Crowd: on</button
+            ><button id="practice">Training: OFF</button
             ><button id="pause" aria-label="Pause match">Ⅱ Pause · P</button
             ><button id="help">? CONTROLS</button
             ><button id="reset">↺ RESET</button>
           </div>
         </div>
         <div class="stage">
+          <div id="crowd-reaction" role="status" hidden></div>
           <canvas
             id="game"
             width="1200"

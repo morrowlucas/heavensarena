@@ -1249,3 +1249,126 @@ h1,
   border: 1px solid #718659;
   background: #223024;
 }
+
+.career-shop-row select {
+  min-width: 12em;
+  flex: 1 1 12em;
+}
+.career-shop-row label {
+  min-width: 2.2em;
+}
+.overlay.after-impact {
+  animation: result-in 260ms ease-out both;
+}
+@keyframes result-in {
+  0%,
+  25% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .overlay.after-impact {
+    animation: none;
+  }
+}
+
+/* Keep the interface quiet so the painted arena and fighters own the frame. */
+body {
+  background: radial-gradient(
+    ellipse at 48% 14%,
+    #20302c 0,
+    #121f1d 42%,
+    #101916 69%
+  );
+}
+.intro h1 {
+  margin-bottom: 9px;
+  letter-spacing: -0.045em;
+  font-size: clamp(44px, 6vw, 86px);
+}
+.game-shell {
+  border: 1px solid #8a98815e;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow:
+    0 20px 72px #050b10bb,
+    0 1px 0 #a9b7a835 inset;
+}
+.stage canvas {
+  image-rendering: auto;
+}
+.arena-top {
+  background: linear-gradient(100deg, #283d37, #172922 65%);
+  border-bottom: 1px solid #b2b29b33;
+}
+.hud .fighter-hud,
+.timer {
+  text-shadow: 0 2px 5px #050711;
+}
+.hud .bar {
+  box-shadow:
+    0 0 0 1px #090d17a6,
+    0 3px 10px #060a12b8;
+}
+.hud .bar i {
+  background: linear-gradient(#f7ffcc, #b1d765);
+}
+.enemy .bar i {
+  background: linear-gradient(#ffe1c8, #d28d6d);
+}
+.overlay {
+  background: radial-gradient(
+    ellipse at 50% 49%,
+    #102129c7 0,
+    #101a249a 45%,
+    #09131b69 100%
+  );
+}
+.career {
+  border-radius: 7px;
+  background: linear-gradient(144deg, #263b32, #172722 64%);
+  border-color: #708f7557;
+}
+.roster .hunter {
+  border-radius: 5px;
+  isolation: isolate;
+  background: radial-gradient(ellipse at right, #415c48, #172720 70%);
+}
+.roster .hunter.selected {
+  background: radial-gradient(ellipse at right, #7f9252, #293824 70%);
+}
+.roster .hunter .portrait {
+  width: min(70%, 220px);
+  opacity: 0.92;
+  z-index: -1;
+  filter: drop-shadow(-3px 4px 5px #09161b60);
+}
+.roster .hunter .num,
+.roster .hunter strong,
+.roster .hunter .type {
+  text-shadow: 0 2px 5px #070f12;
+}
+.roster .hunter strong,
+.roster .hunter .type {
+  background: #14201bcc;
+}
+
+#crowd-reaction {
+  position: absolute;
+  z-index: 4;
+  top: 30%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 10px;
+  border: 1px solid #ffe3a875;
+  border-radius: 4px;
+  color: #ffe7b5;
+  background: #151a22e8;
+  font-weight: 700;
+  font-size: clamp(9px, 1.3vw, 13px);
+  white-space: nowrap;
+  pointer-events: none;
+}

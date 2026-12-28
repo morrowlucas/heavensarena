@@ -10,6 +10,19 @@ for (const file of [
   "gon.png",
   "hisoka.png",
   "killua.png",
+  "ARTWORK.md",
+  "rival-heads.png",
+  "crowd-hit.wav",
+  "crowd-ko.wav",
+  ...[
+    "industrial",
+    "gym",
+    "courtyard",
+    "skyline",
+    "prism",
+    "observatory",
+    "crown",
+  ].map((key) => "tower-" + key + ".jpg"),
 ])
   fs.copyFileSync(path.join(__dirname, file), path.join(dest, file));
 console.log("Static site built in dist/");
