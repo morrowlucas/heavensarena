@@ -185,6 +185,11 @@ function fighter(id, x, team) {
     dodge: 0,
     god: 0,
     walk: 0,
+    runBlend: 0,
+    runDirection: 0,
+    landing: 0,
+    punch: 0,
+    windup: 0,
     retreat: 0,
     ghosts: [],
     pull: null,
@@ -537,9 +542,11 @@ function strike(f) {
   if (f.pull || (f === player ? enemy : player).pull?.source === f) return;
   if (f.attackCool > 0 || f.attack || f.stun > 0) return;
   f.attackCool = f.god > 0 ? 0.42 : 0.76;
+  f.windup = f.team ? 0.44 : 0.13;
+  f.punch = 0;
   f.attack = {
     kind: "strike",
-    t: f.team ? 0.44 : 0.13,
+    t: f.windup,
     range: 105,
     damage: f.god > 0 ? 10 : 8,
   };
@@ -603,7 +610,7 @@ function hit(a, b, damage, kind, power = output(a)) {
       b.x + a.face * (kind === "gum" ? 0 : damage >= 20 ? 90 : 42),
     ),
   );
-  b.pose = 0;
+  b.pose = b.punch = 0;
   if (b.attack && b.attack.kind === "ability") {
     b.attack = null;
     if (b.team === 0) toast("CHARGE INTERRUPTED");
@@ -625,6 +632,7 @@ function resolve(f, a) {
   const dist = Math.abs(f.x - target.x);
   const forward = (target.x - f.x) * f.face > 0;
   if (a.kind === "strike") {
+    f.punch = 0.23;
     if (dist < a.range && forward) hit(f, target, a.damage, "strike");
     return;
   }
@@ -936,7 +944,16 @@ function updateFighter(f, dt) {
     f.ghosts.push({ x: f.x, y: f.y, face: f.face, life: 0.23 });
   f.attackCool = Math.max(0, f.attackCool - dt);
   f.cool = f.cool.map((c) => Math.max(0, c - dt));
-  for (const key of ["stun", "inv", "pose", "dodge", "god", "release"])
+  for (const key of [
+    "stun",
+    "inv",
+    "pose",
+    "dodge",
+    "god",
+    "release",
+    "punch",
+    "landing",
+  ])
     f[key] = Math.max(0, f[key] - dt);
   if (f.stance === 1) {
     f.aura = Math.max(0, f.aura - dt * 7);
@@ -945,7 +962,10 @@ function updateFighter(f, dt) {
   if (f.y > 0 || f.vy > 0) {
     f.vy -= 1250 * dt;
     f.y = Math.max(0, f.y + f.vy * dt);
-    if (f.y === 0) f.vy = 0;
+    if (f.y === 0) {
+      f.vy = 0;
+      f.landing = 0.19;
+    }
   }
   if (f.dodge > 0) f.x += (f.dodgeDir || f.face) * 770 * dt;
   if (f.attack) {
@@ -958,7 +978,16 @@ function updateFighter(f, dt) {
   }
   f.x = Math.max(85, Math.min(1115, f.x));
 }
-function tick(dt) {
+// Advance the run cycle by distance and ease the pose into and out of it.
+function animateRun(f, velocity, dt) {
+  const speed = Math.abs(velocity);
+  const target = Math.min(1, speed / 190) * (f.y > 0 ? 0.22 : 1);
+  const blend = 1 - Math.exp(-dt * (target > f.runBlend ? 16 : 20));
+  f.runBlend += (target - f.runBlend) * blend;
+  f.runDirection += (Math.sign(velocity) - f.runDirection) * blend;
+  f.walk += (speed / 31 + f.runBlend * 4) * dt;
+}
+function tick(dt, renderHud = true) {
   if (mode === "paused") return;
   clock += dt;
   if (toastTime > 0) {
@@ -967,7 +996,8 @@ function tick(dt) {
   }
   if (mode !== "playing") return;
   if (!practice) time = Math.max(0, time - dt);
-  player.moving = enemy.moving = false;
+  let playerSpeed = 0;
+  let enemySpeed = 0;
   updateFighter(player, dt);
   updateFighter(enemy, dt);
   player.face = enemy.x >= player.x ? 1 : -1;
@@ -975,14 +1005,12 @@ function tick(dt) {
   let move = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
   if (player.stun <= 0 && !enemy.pull) {
     if (move) {
-      player.x +=
+      playerSpeed =
         move *
         FIGHTERS[player.id].speed *
-        dt *
         (player.god > 0 ? 1.75 : 1) *
         (player.attack?.kind === "ability" ? 0.28 : 1);
-      player.moving = true;
-      player.walk += dt * 15;
+      player.x += playerSpeed * dt;
     }
     if (keys.has("w") && player.y === 0 && !player.attack) {
       player.vy = 540;
@@ -1007,9 +1035,8 @@ function tick(dt) {
             ? -1
             : 0;
       const speed = recovery ? 166 : time > 88.5 ? 54 : 94 + round * 10;
-      enemy.x += dir * enemy.face * speed * dt * (enemy.god > 0 ? 1.38 : 1);
-      enemy.moving = !!dir;
-      if (dir) enemy.walk += dt * 9;
+      enemySpeed = dir * enemy.face * speed * (enemy.god > 0 ? 1.38 : 1);
+      enemy.x += enemySpeed * dt;
       if (aiTimer <= 0 && enemy.retreat <= 0) {
         enemy.focus = enemy.hp < 35 ? 2 : round > 1 && d < 130 ? 1 : 0;
         enemy.stance = enemy.aura < 18 ? 2 : Math.random() < 0.16 ? 1 : 0;
@@ -1040,6 +1067,8 @@ function tick(dt) {
       }
     }
   }
+  animateRun(player, playerSpeed, dt);
+  animateRun(enemy, enemySpeed, dt);
   player.x = Math.max(85, Math.min(1115, player.x));
   enemy.x = Math.max(85, Math.min(1115, enemy.x));
   if (Math.abs(player.x - enemy.x) < 53 && Math.abs(player.y - enemy.y) < 65) {
@@ -1078,7 +1107,7 @@ function tick(dt) {
     time <= 0
   )
     finish();
-  hud();
+  if (renderHud) hud();
 }
 function finish() {
   mode = "over";
@@ -1554,56 +1583,150 @@ function paintPortrait(el, id) {
     src.height * scale,
   );
 }
-function drawGon(parts, f, stride, charge, hit) {
+function ease(value) {
+  const t = Math.max(0, Math.min(1, value));
+  return t * t * (3 - 2 * t);
+}
+
+function drawGon(parts, f, stride, charge, hit, land) {
+  const progress = charge ? ease(1 - f.attack.t / f.attack.total) : 0;
+  const airborne = f.y > 0;
+  const tuck = airborne
+    ? ease(f.y / 66) * (0.74 + 0.26 * ease((f.vy + 300) / 600))
+    : 0;
+  const descent = airborne ? ease(-f.vy / 490) : 0;
+  const windup =
+    f.attack?.kind === "strike" ? ease(1 - f.attack.t / f.windup) : 0;
+  const punchTime = 0.23 - f.punch;
+  const follow =
+    f.punch > 0 ? ease(punchTime / 0.052) * ease(f.punch / 0.15) : 0;
+  const cock = f.punch > 0 ? 1 - ease(punchTime / 0.052) : windup;
+  const run = f.runBlend * (1 - tuck);
+  const lean = run * f.runDirection * f.face;
+  const rearSwing = Math.max(0, -stride);
+  const nearSwing = Math.max(0, stride);
+
   ctx.save();
-  const q = charge ? 1 - f.attack.t / f.attack.total : 0;
-  if (charge) {
-    ctx.translate(-q * 12, 0);
-    ctx.scale(1, 1 - 0.12 * q);
-  }
+  ctx.translate(-progress * 12 + follow * 13, 0);
+  ctx.scale(
+    1 + 0.038 * land,
+    1 - 0.12 * progress - 0.1 * land + 0.05 * descent * tuck,
+  );
   ctx.scale(0.43, 0.43);
   ctx.translate(-70, -425);
-  function joint(layer, x, y, angle) {
+
+  function joint(x, y, angle, paint) {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
-    ctx.drawImage(layer, -x, -y);
+    ctx.translate(-x, -y);
+    paint();
     ctx.restore();
   }
-  joint(parts.back, 73, 243, f.y ? 0.6 : 0.16 + stride * 0.34 + q * 0.27);
-  joint(parts.leg, 69, 243, f.y ? -0.55 : -0.18 - stride * 0.34 - q * 0.29);
-  ctx.translate(68, 245);
-  ctx.rotate(
-    f.stun ? -0.32 : charge ? -0.04 - 0.28 * q : hit * 0.32 + stride * 0.045,
+
+  // Split at each knee with overlap so the boot follows the lower leg.
+  function leg(layer, hipX, kneeX, kneeY, thigh, shin) {
+    joint(hipX, 243, thigh, () => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 225, 149, kneeY - 221);
+      ctx.clip();
+      ctx.drawImage(layer, 0, 0);
+      ctx.restore();
+      joint(kneeX, kneeY, shin, () => {
+        ctx.beginPath();
+        ctx.rect(0, kneeY - 4, 149, 425 - kneeY + 4);
+        ctx.clip();
+        ctx.drawImage(layer, 0, 0);
+      });
+    });
+  }
+
+  leg(
+    parts.back,
+    73,
+    83,
+    324,
+    0.13 +
+      stride * 0.54 +
+      progress * 0.27 +
+      tuck * (0.62 - descent * 0.4) +
+      land * 0.24,
+    rearSwing * 0.48 + tuck * 0.46 + land * 0.36,
   );
-  ctx.translate(-68, -245);
-  // Fill the shoulder under the articulated arm as it rotates away.
-  path(
-    [
-      [63, 158],
-      [94, 164],
-      [94, 206],
-      [87, 221],
-      [98, 238],
-      [66, 239],
-    ],
-    "#34823b",
-    "#152b20",
-    3,
+  leg(
+    parts.leg,
+    69,
+    64,
+    326,
+    -0.14 -
+      stride * 0.57 -
+      progress * 0.29 -
+      tuck * (0.56 + descent * 0.18) -
+      land * 0.33,
+    nearSwing * 0.49 + tuck * (0.52 - descent * 0.3) + land * 0.42,
   );
-  ctx.drawImage(parts.torso, 0, 0);
-  joint(
-    parts.arm,
-    91,
-    182,
-    charge ? 0.46 + q * 0.78 : -0.38 - hit * 1.36 - stride * 0.24,
-  );
+
+  const torsoAngle = f.stun
+    ? -0.3
+    : -0.31 * progress +
+      lean * 0.17 +
+      0.12 * tuck -
+      0.12 * cock +
+      0.29 * follow +
+      hit * 0.15 +
+      0.21 * land;
+  joint(68, 245, torsoAngle, () => {
+    // Cover the seam beneath the pivot when the sleeve swings away from the jacket.
+    path(
+      [
+        [63, 158],
+        [94, 164],
+        [94, 206],
+        [87, 221],
+        [98, 238],
+        [66, 239],
+      ],
+      "#34823b",
+      "#152b20",
+      3,
+    );
+    ctx.drawImage(parts.torso, 0, 0);
+    const shoulder = charge
+      ? 0.46 + progress * 0.78
+      : -0.35 -
+        stride * 0.54 -
+        hit * 1.06 -
+        tuck * 0.51 +
+        cock * 0.66 -
+        follow * 1.29;
+    joint(91, 182, shoulder, () => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 147, 149, 70);
+      ctx.clip();
+      ctx.drawImage(parts.arm, 0, 0);
+      ctx.restore();
+      const bend = charge
+        ? 0.08 * progress
+        : -0.24 * run - 0.48 * cock - 0.41 * tuck + 0.12 * follow;
+      joint(106, 215, bend, () => {
+        ctx.beginPath();
+        ctx.rect(0, 211, 149, 60);
+        ctx.clip();
+        ctx.drawImage(parts.arm, 0, 0);
+      });
+    });
+  });
   ctx.restore();
 }
 function drawFighter(f) {
   const a = art[f.id],
     c = FIGHTERS[f.id].color;
-  ellipse(f.x, 472, 59, 9, "#14162b88");
+  ctx.save();
+  ctx.globalAlpha = 1 - Math.min(0.55, f.y / 250);
+  ellipse(f.x, 472, 59 - Math.min(f.y / 7, 23), 9, "#14162b88");
+  ctx.restore();
   if (!a) return;
   const charge = f.attack?.kind === "ability",
     hit =
@@ -1624,9 +1747,14 @@ function drawFighter(f) {
       ctx.restore();
     }
   }
-  const moving = f.moving || f.dodge > 0,
-    stride = moving ? Math.sin(f.walk) : 0;
-  const bob = reduced ? 0 : Math.sin(clock * 5) * 2;
+  const moving = f.runBlend > 0.17 || f.dodge > 0;
+  const stride = Math.sin(f.walk) * f.runBlend * f.runDirection * f.face;
+  const land = f.landing > 0 ? Math.sin((Math.PI * f.landing) / 0.19) : 0;
+  const gait = (1 - Math.cos(2 * f.walk)) * 0.5 * f.runBlend;
+  const bob = reduced
+    ? 0
+    : Math.sin(clock * 4) * (1 - f.runBlend) * 1.8 - gait * 7;
+  const rush = f.punch > 0 ? Math.sin((Math.PI * f.punch) / 0.23) : 0;
   ctx.save();
   ctx.translate(f.x, 470 - f.y);
   ctx.scale(f.face, 1);
@@ -1658,17 +1786,15 @@ function drawFighter(f) {
     }
     ctx.restore();
   }
-  ctx.translate(
-    hit * 19 - f.stun * 18,
-    bob + Math.abs(stride) * 5 + (charge ? 8 : 0),
-  );
-  if (f.id === "gon") drawGon(a, f, stride, charge, hit);
+  ctx.translate(hit * 12 + rush * 7 - f.stun * 18, bob + (charge ? 8 : 0));
+  if (f.id === "gon")
+    drawGon(a, f, stride, charge, f.punch > 0 ? 0 : hit, land);
   else {
     const seq = f.stun
       ? a.hurt
       : charge && a.bolt
         ? a.bolt
-        : hit || charge
+        : hit || charge || f.attack?.kind === "strike"
           ? a.attack
           : f.y
             ? a.jump
@@ -1679,7 +1805,9 @@ function drawFighter(f) {
       ? Math.floor((1 - f.attack.t / f.attack.total) * seq.length)
       : hit
         ? Math.floor((1 - f.pose / 0.3) * seq.length)
-        : Math.floor(clock * (moving ? 12 : 5));
+        : moving
+          ? Math.floor((f.walk * seq.length) / (2 * Math.PI))
+          : Math.floor(clock * 5);
     let img = seq[Math.max(0, idx) % seq.length];
     if (
       f.id === "hisoka" &&
@@ -1697,6 +1825,13 @@ function drawFighter(f) {
         ? a.run[Math.floor(clock * 17) % 3]
         : a.idle[Math.floor(clock * 7) % 4];
     const scale = f.id === "hisoka" ? 3.48 : 3.07;
+    ctx.save();
+    ctx.rotate(
+      stride * 0.07 + f.runDirection * f.face * f.runBlend * 0.09 + rush * 0.08,
+    );
+    const stretch =
+      f.y > 0 ? Math.max(-0.045, Math.min(0.055, f.vy / 8500)) : 0;
+    ctx.scale(1 + land * 0.055 - stretch * 0.5, 1 - land * 0.086 + stretch);
     ctx.imageSmoothingEnabled = f.id === "hisoka";
     ctx.drawImage(
       img,
@@ -1705,6 +1840,7 @@ function drawFighter(f) {
       img.width * scale,
       img.height * scale,
     );
+    ctx.restore();
   }
   if (f.stance !== 2 && !charge && f.god <= 0 && !enemy.pull && !player.pull) {
     const zone = technique(f)[1].split(" ")[0],
@@ -1770,13 +1906,8 @@ function drawFighter(f) {
     ctx.fillText("!", f.x, 240 - f.y);
   }
 }
-function draw() {
-  ctx.save();
-  ctx.clearRect(0, 0, 1200, 560);
-  if (shake > 0)
-    ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+function drawArenaBackdrop() {
   background();
-  ctx.save();
   ctx.fillStyle = "#14132e55";
   for (let j = 0; j < 16; j++)
     for (let i = 0; i < 100; i++)
@@ -1787,6 +1918,27 @@ function draw() {
         1 + j * 0.11,
         ctx.fillStyle,
       );
+}
+
+let arenaBackdrop;
+if (document.createElement) {
+  arenaBackdrop = document.createElement("canvas");
+  arenaBackdrop.width = canvas.width;
+  arenaBackdrop.height = canvas.height;
+  const foreground = ctx;
+  ctx = arenaBackdrop.getContext("2d");
+  drawArenaBackdrop();
+  ctx = foreground;
+}
+
+function draw() {
+  ctx.save();
+  ctx.clearRect(0, 0, 1200, 560);
+  if (shake > 0)
+    ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+  if (arenaBackdrop) ctx.drawImage(arenaBackdrop, 0, 0);
+  else drawArenaBackdrop();
+  ctx.save();
   if (
     !reduced &&
     (effects.length ||
@@ -1859,9 +2011,10 @@ function draw() {
   ctx.restore();
 }
 function loop(now) {
-  const dt = Math.min((now - last) / 1000 || 0, 0.035);
+  const elapsed = Math.min((now - (last || now)) / 1000, 0.08);
   last = now;
-  tick(dt);
+  const steps = Math.max(1, Math.ceil(elapsed / (1 / 120)));
+  for (let i = 0; i < steps; i++) tick(elapsed / steps, i === steps - 1);
   draw();
   requestAnimationFrame(loop);
 }
