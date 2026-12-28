@@ -46,6 +46,32 @@
             <strong id="career-floor"></strong>
           </h2>
           <p id="career-detail"></p>
+          <div class="career-matchup">
+            <span
+              ><small>Next arena</small
+              ><strong id="career-venue">Registration Hall</strong></span
+            >
+            <span
+              ><small>Next rival</small><strong id="career-rival"></strong
+            ></span>
+          </div>
+          <div class="career-rule-row" id="prep-controls" hidden>
+            <span id="prep-status"></span>
+            <button id="prep-register" type="button">Register</button>
+            <label id="prep-days-label" hidden>
+              Rest days
+              <input id="prep-days" type="number" min="1" max="90" value="7" />
+            </label>
+            <button id="prep-wait" type="button">Advance days</button>
+          </div>
+          <label class="career-rule-row" id="master-select" hidden>
+            Challenge a Floor Master
+            <select id="master-floor"></select>
+          </label>
+          <div id="private-room" class="career-rule-row" hidden>
+            <span>Private room</span>
+            <button id="private-training" type="button">Train</button>
+          </div>
           <progress
             id="career-track"
             max="200"
@@ -111,7 +137,8 @@
               <strong id="timer">90</strong
               ><span
                 ><b id="player-score">0</b> : <b id="enemy-score">0</b></span
-              ><small id="points-label">FIRST TO 10</small>
+              ><small id="points-label">FIRST TO 10</small
+              ><small id="bout-round"></small>
             </div>
             <div class="fighter-hud enemy">
               <small><span id="enemy-type">TRANSMUTATION</span> RIVAL</small

@@ -161,6 +161,308 @@ let mode = "ready",
   shake = 0,
   aiTimer = 0.8;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Each tier has its own roster. A clean run through the 200s never repeats a rival.
+function towerRival(name, style, color, cut, build = 1) {
+  return { name, style, color, cut, build };
+}
+const TOWER_VENUES = [
+  {
+    name: "Registration Hall",
+    motif: "industrial",
+    sky: "#2a3840",
+    wall: "#465059",
+    rim: "#ecad68",
+    floor: ["#4d5c61", "#859298"],
+    rivals: [
+      towerRival("Mara Flint", "boxer", "#bd7e45", "wraps", 1.05),
+      towerRival("Pax Mercer", "runner", "#dd6248", "visor", 0.9),
+    ],
+  },
+  {
+    name: "Foundry Gym",
+    motif: "gym",
+    sky: "#352720",
+    wall: "#694439",
+    rim: "#ebc285",
+    floor: ["#76513b", "#c29668"],
+    rivals: [
+      towerRival("Iona Pike", "runner", "#50aea8", "ponytail", 0.89),
+      towerRival("Bram Slate", "guard", "#8da4c7", "helmet", 1.18),
+      towerRival("Soren Dusk", "boxer", "#da8d66", "hood", 1.03),
+    ],
+  },
+  {
+    name: "Sun Court",
+    motif: "courtyard",
+    sky: "#753d35",
+    wall: "#a86549",
+    rim: "#fce1a0",
+    floor: ["#8d563e", "#d7ac7a"],
+    rivals: [
+      towerRival("Tala Keene", "counter", "#d76884", "wraps"),
+      towerRival("Vale Iri", "runner", "#586cb0", "ponytail", 0.87),
+      towerRival("Neri Ash", "boxer", "#e5a646", "mask", 1.08),
+      towerRival("Oren Tarn", "guard", "#498579", "hood", 1.17),
+      towerRival("Sable Wren", "counter", "#9669af", "visor", 0.96),
+    ],
+  },
+  {
+    name: "Skyline Gallery",
+    motif: "skyline",
+    sky: "#204875",
+    wall: "#182e54",
+    rim: "#79e8fc",
+    floor: ["#31566f", "#6e95ad"],
+    rivals: [
+      towerRival("Cato Lune", "emitter", "#63d6ff", "visor"),
+      towerRival("Nyra Sol", "lancer", "#f5ad61", "ponytail", 0.92),
+      towerRival("Kestrel Moss", "breaker", "#8ad58a", "hood", 1.14),
+      towerRival("Asha Rook", "counter", "#ea78bf", "mask", 0.94),
+      towerRival("Dara Holt", "guard", "#a0aee8", "helmet", 1.15),
+    ],
+  },
+  {
+    name: "Prism Ring",
+    motif: "prism",
+    sky: "#21183a",
+    wall: "#35244a",
+    rim: "#de85ff",
+    floor: ["#443257", "#8561a2"],
+    rivals: [
+      towerRival("Vesper Quill", "lancer", "#bf77e9", "mask"),
+      towerRival("Ivo Brass", "breaker", "#ebaa55", "helmet", 1.2),
+      towerRival("Lio Rift", "emitter", "#4ed3ce", "visor", 0.88),
+      towerRival("Sena Crow", "counter", "#ff627e", "ponytail", 0.94),
+      towerRival("Ossa Vale", "runner", "#acd957", "wraps", 0.86),
+    ],
+  },
+  {
+    name: "Nen Observatory",
+    motif: "observatory",
+    sky: "#101c41",
+    wall: "#262e64",
+    rim: "#a9baff",
+    floor: ["#36345d", "#6b72ad"],
+    rivals: [
+      towerRival("Risa Gale", "lancer", "#f5ac63", "visor", 0.92),
+      towerRival("Thane Glass", "emitter", "#93e8ff", "mask"),
+      towerRival("Juno Crest", "guard", "#f9d67e", "helmet", 1.13),
+      towerRival("Nox Venn", "counter", "#df88ff", "hood"),
+      towerRival("Miko Dawn", "runner", "#6cedc0", "ponytail", 0.87),
+      towerRival("Rook Fen", "breaker", "#ff8476", "wraps", 1.19),
+      towerRival("Lyra Shard", "emitter", "#f69fcf", "visor", 0.94),
+      towerRival("Sol Basin", "lancer", "#89aaff", "mask", 1.04),
+      towerRival("Veda Roan", "counter", "#e6b372", "wraps", 0.92),
+      towerRival("Arlo Meridian", "breaker", "#81d2ab", "hood", 1.09),
+      towerRival("Nessa Coil", "emitter", "#d9df88", "ponytail", 0.9),
+      towerRival("Cass Umber", "guard", "#a8acff", "helmet", 1.21),
+      towerRival("Teo Silt", "lancer", "#ff957f", "mask", 1.07),
+    ],
+  },
+  {
+    name: "Crown Chamber",
+    motif: "crown",
+    sky: "#4c343f",
+    wall: "#684450",
+    rim: "#ffdc93",
+    floor: ["#684a54", "#bc8b71"],
+    rivals: [
+      towerRival("Master Astra Vale", "master", "#ffdc85", "crown", 1.13),
+    ],
+  },
+];
+const RIVAL_STYLE = {
+  boxer: {
+    label: "Boxer",
+    speed: 1,
+    range: 104,
+    windup: 0.42,
+    rest: 2.1,
+    damage: 8,
+  },
+  guard: {
+    label: "Defensive",
+    speed: 0.78,
+    range: 91,
+    windup: 0.57,
+    rest: 2.4,
+    damage: 12,
+  },
+  runner: {
+    label: "Footwork",
+    speed: 1.26,
+    range: 87,
+    windup: 0.37,
+    rest: 1.85,
+    damage: 7,
+  },
+  counter: {
+    label: "Counterfighter",
+    speed: 0.94,
+    range: 118,
+    windup: 0.49,
+    rest: 1.9,
+    damage: 10,
+  },
+  emitter: {
+    label: "Emission",
+    speed: 0.89,
+    range: 92,
+    windup: 0.47,
+    rest: 2.2,
+    damage: 8,
+  },
+  breaker: {
+    label: "Enhancement",
+    speed: 0.88,
+    range: 107,
+    windup: 0.55,
+    rest: 2.3,
+    damage: 12,
+  },
+  lancer: {
+    label: "Transmutation",
+    speed: 1.16,
+    range: 108,
+    windup: 0.4,
+    rest: 1.9,
+    damage: 9,
+  },
+  master: {
+    label: "Floor Master",
+    speed: 1.1,
+    range: 110,
+    windup: 0.46,
+    rest: 1.7,
+    damage: 10,
+  },
+};
+const RIVAL_MOVES = {
+  cannon: [
+    "Comet Shot",
+    "EMISSION",
+    "Slow aura projectile",
+    22,
+    0.68,
+    640,
+    18,
+    3.9,
+  ],
+  ram: [
+    "Iron Drive",
+    "ENHANCEMENT",
+    "Telegraphed charge",
+    25,
+    0.79,
+    300,
+    23,
+    4.6,
+  ],
+  lance: [
+    "Prism Lance",
+    "TRANSMUTATION",
+    "Midrange aura thrust",
+    25,
+    0.64,
+    290,
+    20,
+    4.1,
+  ],
+};
+const RIVAL_KITS = {
+  boxer: ["ram"],
+  guard: ["ram"],
+  runner: ["lance"],
+  counter: ["lance"],
+  emitter: ["cannon"],
+  breaker: ["ram"],
+  lancer: ["lance"],
+  master: ["cannon", "ram", "lance"],
+};
+// Every canon Floor Master seat is available. The occupants are original rivals.
+const MASTER_NAMES = [
+  "Astra Vale",
+  "Edda Rune",
+  "Iris Thorn",
+  "Rhett Sable",
+  "Nima Cross",
+  "Galen Holt",
+  "Ora Voss",
+  "Ilya Fen",
+  "Sera Linn",
+  "Dax Flint",
+  "Kira Morrow",
+  "Fen Ember",
+  "Arden Reed",
+  "Mira Venn",
+  "Rian Snow",
+  "Tova Kel",
+  "Perrin Dusk",
+  "Nell Wren",
+  "Dorian Pike",
+  "Yuna Garth",
+  "Lys Calder",
+];
+const FLOOR_MASTERS = MASTER_NAMES.map((name, i) =>
+  towerRival(
+    name,
+    "master",
+    ["#ffdc85", "#e79ade", "#adbcff", "#8edcca", "#ffa58e"][i % 5],
+    "crown",
+    1.05 + 0.012 * (i % 10),
+  ),
+);
+
+function towerBout(profile, seat = 230) {
+  const { floor } = profile;
+  const challenge = profile.wins === 10 && !profile.master;
+  const venue =
+    TOWER_VENUES[
+      challenge
+        ? 6
+        : floor === 200
+          ? 5
+          : floor >= 150
+            ? 4
+            : floor >= 100
+              ? 3
+              : floor >= 50
+                ? 2
+                : floor >= 10
+                  ? 1
+                  : 0
+    ];
+  const slot =
+    floor === 200 && !challenge && !profile.master
+      ? profile.wins + profile.losses
+      : profile.bouts;
+  return {
+    floor,
+    challenge,
+    venue,
+    seat: challenge ? seat : null,
+    arenaFloor: challenge
+      ? seat
+      : profile.master
+        ? profile.masterFloor
+        : floor === 200
+          ? 200 + ((25 + slot * 7) % 30)
+          : floor,
+    rival: challenge
+      ? FLOOR_MASTERS[seat - 230]
+      : venue.rivals[slot % venue.rivals.length],
+  };
+}
+function movesFor(fighter) {
+  if (!fighter.rival) return FIGHTERS[fighter.id].moves;
+  return RIVAL_KITS[fighter.rival.style].map((move) => RIVAL_MOVES[move]);
+}
+function auraColor(fighter) {
+  return (
+    fighter.auraColor || fighter.rival?.color || FIGHTERS[fighter.id].color
+  );
+}
+
 const CAREER_KEY = "nen-arena-careers-v1";
 const CAREER_LOBBY_KEY = "nen-arena-lobby-v1";
 const NEN_FLOOR = 100;
@@ -174,6 +476,13 @@ const PRIZE_TIERS = [
 ];
 let careerMode = false;
 let careerMatch = null;
+let activeVenue = null;
+let boutRound = 1;
+let intermission = 0;
+let boutElapsed = 0;
+let masterSeat = 230;
+const PREP_DAYS = 90;
+const ROUND_SECONDS = 180;
 let profiles = {};
 try {
   const saved = JSON.parse(localStorage.getItem(CAREER_KEY) || "{}");
@@ -214,6 +523,13 @@ function careerFor(id) {
     bouts: number("bouts", 0, Number.MAX_SAFE_INTEGER),
     training: number("training", 0, 3),
     master: saved.master === true,
+    masterFloor: saved.master === true ? number("masterFloor", 230, 250) : 0,
+    registered:
+      saved.registered === true ||
+      number("wins", 0, 10) > 0 ||
+      number("losses", 0, 3) > 0 ||
+      saved.master === true,
+    prepDay: number("prepDay", 0, PREP_DAYS - 1),
     owned,
     color: owned.includes(saved.color) ? saved.color : "original",
   };
@@ -235,11 +551,45 @@ function prizeFor(floor) {
     ) * 100
   );
 }
+function disqualify(profile) {
+  return {
+    ...profile,
+    floor: 1,
+    wins: 0,
+    losses: 0,
+    registered: false,
+    prepDay: 0,
+  };
+}
+
+function advancePreparation(profile, days) {
+  const limit = profile.registered ? PREP_DAYS : 1;
+  const nextDay = profile.prepDay + days;
+  return nextDay >= limit
+    ? {
+        next: disqualify(profile),
+        message: "Registration deadline missed. Start again on floor 1.",
+      }
+    : {
+        next: { ...profile, prepDay: nextDay },
+        message: `Rested ${days} in-game days.`,
+      };
+}
+
 function careerResult(profile, match, result, stats) {
   const next = { ...profile, bouts: profile.bouts + 1 };
   let message = "";
-  if (result === "draw")
-    return { next, message: "Draw. Your floor and record stay the same." };
+  if (match.floor === 200) next.prepDay = 0;
+  if (result === "draw") {
+    if (match.floor === 1) next.jenny += 152;
+    return {
+      next,
+      message:
+        match.floor === 1
+          ? "Placement time expired. Received 152 Jenny."
+          : "Draw. Your floor and record stay the same.",
+    };
+  }
   const win = result === "win";
   if (match.floor === 1) {
     if (win) {
@@ -265,17 +615,22 @@ function careerResult(profile, match, result, stats) {
       next.nen = true;
       message += " Nen unlocked. You keep it if you drop a floor.";
     }
-    if (next.floor === 200)
-      message += " From here, wins earn prestige instead of Jenny.";
+    if (next.floor === 200) {
+      next.registered = false;
+      next.prepDay = 0;
+      message += " Register before the end of the in-game day.";
+    }
   } else if (win) {
     const prestige = match.challenge ? 5 : 1;
     next.prestige += prestige;
-    if (match.challenge) next.master = true;
-    else next.wins = Math.min(10, next.wins + 1);
+    if (match.challenge) {
+      next.master = true;
+      next.masterFloor = match.seat;
+    } else next.wins = Math.min(10, next.wins + 1);
     message =
       `+${prestige} prestige. ` +
       (match.challenge
-        ? "You earned the Floor Master title."
+        ? `You claimed floor ${match.seat} and qualified for Battle Olympia.`
         : next.master
           ? "Floor Master title defended."
           : next.wins === 10
@@ -288,19 +643,18 @@ function careerResult(profile, match, result, stats) {
   } else {
     next.losses++;
     if (next.losses === 4) {
-      next.floor = 190;
-      next.wins = next.losses = 0;
+      Object.assign(next, disqualify(next));
       message =
-        "Four losses ended this qualifying run. Re-enter from floor 190.";
+        "Four losses ended this qualifying run. Start again on floor 1.";
     } else message = `${next.losses}/4 losses in this qualifying run.`;
   }
   return { next, message };
 }
 function pointLimit() {
-  return careerMatch && careerMatch.floor < 200 ? 5 : 10;
+  return careerMatch?.floor === 1 ? Infinity : 10;
 }
 function techniqueCost(f, index) {
-  return FIGHTERS[f.id].moves[index][3] - f.discount;
+  return movesFor(f)[index][3] - f.discount;
 }
 function refreshCareer() {
   const progress = careerFor(selected);
@@ -309,7 +663,9 @@ function refreshCareer() {
     ? "Switch to exhibition"
     : "Play tower career";
   $("#career-fighter").textContent = FIGHTERS[selected].name;
-  $("#career-floor").textContent = `Floor ${progress.floor}`;
+  $("#career-floor").textContent = progress.master
+    ? `Floor Master · ${progress.masterFloor}`
+    : `Floor ${progress.floor}`;
   $("#career-jenny").textContent = `${progress.jenny.toLocaleString()} Jenny`;
   $("#career-prestige").textContent = `${progress.prestige} prestige`;
   $("#career-detail").textContent =
@@ -318,10 +674,29 @@ function refreshCareer() {
       : progress.floor < 200
         ? `Win to climb 10 floors and earn ${prizeFor(progress.floor).toLocaleString()} Jenny. A loss drops you one class.`
         : progress.master
-          ? "Floor Master. Keep fighting to build prestige."
+          ? `Floor Master of floor ${progress.masterFloor} · Eligible for Battle Olympia.`
           : progress.wins === 10
             ? "You qualify to challenge a Floor Master."
             : `${progress.wins}/10 qualifying wins · ${progress.losses}/4 losses · Wins earn prestige.`;
+  const next = towerBout(progress, masterSeat);
+  $("#private-room").hidden = progress.floor < 100;
+  $("#master-select").hidden = !next.challenge;
+  $("#prep-controls").hidden =
+    progress.floor !== 200 || progress.wins === 10 || progress.master;
+  $("#prep-status").textContent = progress.registered
+    ? `${PREP_DAYS - progress.prepDay} in-game days to fight`
+    : "Register today to enter the 200s";
+  $("#prep-register").hidden = progress.registered;
+  $("#prep-days-label").hidden = !progress.registered;
+  $("#prep-wait").textContent = progress.registered
+    ? "Advance days"
+    : "Skip registration and withdraw";
+  $("#career-venue").textContent =
+    progress.floor === 200
+      ? `${next.venue.name} · Floor ${next.arenaFloor}`
+      : next.venue.name;
+  $("#career-rival").textContent =
+    next.rival.name + " · " + RIVAL_STYLE[next.rival.style].label;
   $("#career-track").value = progress.floor;
   $("#career-unlock").textContent = progress.nen
     ? "Nen unlocked"
@@ -354,7 +729,9 @@ function careerLobby() {
       $("#career-detail").textContent,
       profile.wins === 10 && !profile.master
         ? "CHALLENGE FLOOR MASTER"
-        : "START RANKED BOUT",
+        : profile.floor === 200 && !profile.registered
+          ? "REGISTER & FIGHT"
+          : "START RANKED BOUT",
     );
   } else {
     showOverlay(
@@ -379,6 +756,8 @@ function fighter(id, x, team) {
     maxHp: 100,
     nen: true,
     discount: 0,
+    weapons: true,
+    knockdown: 0,
     auraColor: null,
     aura: 100,
     score: 0,
@@ -412,23 +791,28 @@ function reset() {
     860,
     1,
   );
-  if (careerMatch) {
-    const profile = careerFor(selected);
-    const rivals = Object.keys(FIGHTERS).filter((id) => id !== selected);
-    enemy = fighter(rivals[profile.bouts % rivals.length], 860, 1);
-    if (careerMatch.floor < 200) {
+  const profile = careerMode && !practice ? careerFor(selected) : null;
+  const bout = careerMatch || (profile ? towerBout(profile) : null);
+  activeVenue = bout?.venue || null;
+  if (bout) {
+    enemy.rival = bout.rival;
+    if (bout.floor < 200) {
       enemy.hp = enemy.maxHp =
-        careerMatch.floor === 1 ? 43 : 55 + Math.round(careerMatch.floor / 8);
+        bout.floor === 1 ? 43 : 55 + Math.round(bout.floor / 8);
     }
+    player.weapons = enemy.weapons = bout.floor === 200;
     player.nen = profile.nen;
-    enemy.nen = careerMatch.floor >= NEN_FLOOR;
+    enemy.nen = bout.floor >= NEN_FLOOR;
     player.aura = player.nen ? 100 : 0;
     enemy.aura = enemy.nen ? 100 : 0;
-    if (careerMatch.challenge) enemy.hp = enemy.maxHp = 135;
+    if (bout.challenge) enemy.hp = enemy.maxHp = 135;
     player.discount = profile.training * 2;
     player.auraColor = AURA_COLORS[profile.color];
   }
-  time = careerMatch && careerMatch.floor < 200 ? 45 : 90;
+  time = careerMatch ? ROUND_SECONDS : 90;
+  boutRound = 1;
+  boutElapsed = 0;
+  intermission = 0;
   particles = [];
   projectiles = [];
   effects = [];
@@ -507,10 +891,13 @@ $("#start").onclick = () => {
   careerMatch = null;
   if (careerMode && !practice) {
     const profile = careerFor(selected);
-    careerMatch = {
-      floor: profile.floor,
-      challenge: profile.wins === 10 && !profile.master,
-    };
+    if (profile.floor === 200 && !profile.registered) {
+      profile.registered = true;
+      profile.prepDay = 0;
+      saveCareer(profile);
+      refreshCareer();
+    }
+    careerMatch = towerBout(profile, masterSeat);
     round =
       profile.floor < 100
         ? 1
@@ -529,7 +916,7 @@ $("#start").onclick = () => {
     practice
       ? "TRAINING · Your rival will not attack"
       : careerMatch
-        ? `FLOOR ${careerMatch.floor} · FIGHT`
+        ? `FLOOR ${careerMatch.arenaFloor} · FIGHT`
         : "ROUND " + round + " · FIGHT",
   );
 };
@@ -585,6 +972,55 @@ $("#career-toggle").onclick = () => {
   refreshCareer();
   reset();
   careerLobby();
+};
+$("#master-floor").innerHTML = FLOOR_MASTERS.map(
+  (master, i) =>
+    `<option value="${230 + i}">${230 + i} · ${master.name}</option>`,
+).join("");
+$("#master-floor").onchange = () => {
+  if (!betweenBouts()) return;
+  const chosen = Number($("#master-floor").value);
+  if (!Number.isInteger(chosen) || chosen < 230 || chosen > 250) return;
+  masterSeat = chosen;
+  if (mode === "over") {
+    careerMatch = null;
+    mode = "ready";
+  }
+  reset();
+  refreshCareer();
+  careerLobby();
+};
+$("#prep-register").onclick = () => {
+  if (!betweenBouts() || !careerMode) return;
+  const profile = careerFor(selected);
+  if (profile.floor !== 200 || profile.registered) return;
+  saveCareer({ ...profile, registered: true, prepDay: 0 });
+  refreshCareer();
+  careerLobby();
+  $("#career-message").textContent =
+    "Registered for the 200s. You have 90 in-game days to fight.";
+};
+$("#prep-wait").onclick = () => {
+  if (!betweenBouts() || !careerMode) return;
+  const profile = careerFor(selected);
+  if (profile.floor !== 200 || profile.wins === 10 || profile.master) return;
+  const days = profile.registered ? Number($("#prep-days").value) : 1;
+  if (!Number.isInteger(days) || days < 1 || days > PREP_DAYS) {
+    $("#career-message").textContent = "Choose between 1 and 90 in-game days.";
+    return;
+  }
+  const { next, message } = advancePreparation(profile, days);
+  saveCareer(next);
+  careerMatch = null;
+  mode = "ready";
+  reset();
+  refreshCareer();
+  careerLobby();
+  $("#career-message").textContent = message;
+};
+$("#private-training").onclick = () => {
+  if (betweenBouts() && !practice) $("#practice").onclick();
+  if (betweenBouts()) $(".game-shell").scrollIntoView?.({ block: "center" });
 };
 $("#career-lesson").onclick = () => {
   if (!betweenBouts()) return;
@@ -699,7 +1135,13 @@ function output(f) {
   return (f.stance === 1 ? 1.25 : 1) * (1 + bias(f));
 }
 function technique(f) {
-  if (!f.nen) return ["Hand-to-hand", `Nen unlocks at floor ${NEN_FLOOR}`];
+  if (!f.nen)
+    return [
+      "Hand-to-hand",
+      f.rival
+        ? RIVAL_STYLE[f.rival.style].label
+        : `Nen unlocks at floor ${NEN_FLOOR}`,
+    ];
   if (f.stance === 2) return ["Zetsu", "Suppressed"];
   const charge = f.attack?.kind === "ability";
   const i = charge
@@ -715,7 +1157,12 @@ function technique(f) {
       : f.god > 0 && i === 2
         ? f.god.toFixed(1) + "s"
         : "";
-    return [FIGHTERS[f.id].moves[i][0], targets[f.id][i] + " " + phase];
+    const zone = f.rival
+      ? RIVAL_KITS[f.rival.style][i] === "ram"
+        ? "Shoulder"
+        : "Palm"
+      : targets[f.id][i];
+    return [movesFor(f)[i][0], zone + " " + phase];
   }
   return [
     stances[f.stance] + " · " + focusNames[f.focus],
@@ -749,7 +1196,7 @@ function readout(w, f) {
       : "Guard " + (100 - pct) + "%";
 }
 function action(k) {
-  if (player.pull || enemy.pull) return;
+  if (player.pull || enemy.pull || intermission > 0) return;
   if (
     mode === "playing" &&
     !player.nen &&
@@ -774,7 +1221,7 @@ function action(k) {
     return;
   }
 
-  if (mode !== "playing") return;
+  if (mode !== "playing" || intermission > 0) return;
   if (k === "q") {
     player.stance = (player.stance + 1) % 3;
     if (player.stance === 2) {
@@ -858,19 +1305,24 @@ function strike(f) {
   if (f.pull || (f === player ? enemy : player).pull?.source === f) return;
   if (f.attackCool > 0 || f.attack || f.stun > 0) return;
   f.attackCool = f.god > 0 ? 0.42 : 0.76;
-  f.windup = f.team ? 0.44 : 0.13;
+  const style = f.rival && RIVAL_STYLE[f.rival.style];
+  f.windup = style?.windup ?? (f.team ? 0.44 : 0.13);
   f.punch = 0;
   f.attack = {
     kind: "strike",
     t: f.windup,
-    range: 105,
-    damage: f.god > 0 ? 10 : 8,
+    range: style?.range ?? 105,
+    damage: style?.damage ?? (f.god > 0 ? 10 : 8),
   };
   f.pose = f.attack.t + 0.19;
 }
 function ability(f, i) {
   if (!f.nen) return;
-  const m = FIGHTERS[f.id].moves[i];
+  if (!f.weapons && f.id === "hisoka" && !f.rival && i === 1) {
+    toast("Weapons are permitted from floor 200.");
+    return;
+  }
+  const m = movesFor(f)[i];
   const cost = techniqueCost(f, i);
   if (f.pull || (f === player ? enemy : player).pull?.source === f) return;
   if (f.cool[i] > 0 || f.attack || f.stun > 0) return;
@@ -915,8 +1367,11 @@ function hit(a, b, damage, kind, power = output(a)) {
     (1 + bias(b)) *
     (b.nen ? (b.stance === 0 ? 0.78 : b.stance === 2 ? 1.55 : 1) : 1);
   b.hp = Math.max(0, b.hp - amount);
-  a.score += damage >= 20 ? 2 : 1;
-  b.stun = kind === "electric" ? 0.72 : 0.22;
+  const critical = damage >= 20;
+  const down = careerMatch?.floor > 1 && b.hp > 0 && amount >= 23;
+  a.score += (critical ? 2 : 1) + (down ? 1 : 0);
+  b.stun = down ? 0.65 : kind === "electric" ? 0.72 : 0.22;
+  if (down) b.knockdown = 0.65;
   b.inv = b.team ? (a.god > 0 ? 0.39 : 0.92) : 1.18;
   if (!practice) enemy.retreat = Math.max(enemy.retreat, b.team ? 0.84 : 1.08);
   if (b.team) aiTimer = Math.max(aiTimer, 1.18);
@@ -933,15 +1388,19 @@ function hit(a, b, damage, kind, power = output(a)) {
     b.attack = null;
     if (b.team === 0) toast("CHARGE INTERRUPTED");
   }
-  burst(b.x, 410 - b.y, 22, FIGHTERS[a.id].color);
+  burst(b.x, 410 - b.y, 22, auraColor(a));
   shake = reduced ? 0 : 6;
   effects.push({
     kind: "hit",
     x: b.x,
     y: 405 - b.y,
     life: 0.35,
-    color: FIGHTERS[a.id].color,
-    text: damage >= 20 ? "CRITICAL HIT +2" : "CLEAN HIT +1",
+    color: auraColor(a),
+    text: down
+      ? `${critical ? "CRITICAL +2" : "CLEAN +1"} · DOWN +1`
+      : critical
+        ? "CRITICAL HIT +2"
+        : "CLEAN HIT +1",
   });
   return true;
 }
@@ -956,6 +1415,10 @@ function resolve(f, a) {
   }
   f.release = 1;
   f.lastMove = a.i;
+  if (f.rival) {
+    resolveRivalMove(f, target, a, dist, forward);
+    return;
+  }
   const id = f.id,
     i = a.i;
   colorEffect(
@@ -1001,6 +1464,35 @@ function resolve(f, a) {
       }
     } else hit(f, target, a.damage, id === "killua" ? "electric" : "nen");
   }
+}
+function resolveRivalMove(f, target, attack, dist, forward) {
+  const move = RIVAL_KITS[f.rival.style][attack.i];
+  effects.push({
+    kind: "rival-" + move,
+    from: f,
+    x: f.x,
+    y: 367 - f.y,
+    face: f.face,
+    duration: 0.42,
+    life: 0.42,
+  });
+  if (move === "cannon") {
+    projectiles.push({
+      x: f.x + f.face * 46,
+      y: 365 - f.y,
+      dir: f.face,
+      owner: f,
+      power: output(f),
+      damage: attack.damage,
+      life: 1.5,
+      speed: 450,
+    });
+    return;
+  }
+  if (!forward || dist >= attack.range) return;
+  if (move === "ram" && Math.abs(f.y - target.y) <= 110)
+    f.x += f.face * Math.min(150, Math.max(0, dist - 80));
+  hit(f, target, attack.damage, "nen");
 }
 // Effect positions are in arena space. Projectiles and the gum tether use live combat positions.
 function colorEffect(f, a, target, connected) {
@@ -1159,6 +1651,10 @@ function drawCharge(f) {
 function drawRelease(e) {
   const q = Math.min(1, 1 - e.life / e.duration),
     k = e.kind;
+  if (k.startsWith("rival-")) {
+    drawRivalRelease(e);
+    return;
+  }
   ctx.save();
   if (k === "gum") {
     const x =
@@ -1271,6 +1767,7 @@ function updateFighter(f, dt) {
     "release",
     "punch",
     "landing",
+    "knockdown",
   ])
     f[key] = Math.max(0, f[key] - dt);
   if (!f.nen) f.aura = 0;
@@ -1314,7 +1811,16 @@ function tick(dt, renderHud = true) {
     if (toastTime <= 0) $("#toast").textContent = "";
   }
   if (mode !== "playing") return;
-  if (!practice) time = Math.max(0, time - dt);
+  if (intermission > 0) {
+    intermission = Math.max(0, intermission - dt);
+    if (intermission === 0) toast(`ROUND ${boutRound} · FIGHT`);
+    if (renderHud) hud();
+    return;
+  }
+  if (!practice) {
+    time = Math.max(0, time - dt);
+    boutElapsed += dt;
+  }
   let playerSpeed = 0;
   let enemySpeed = 0;
   updateFighter(player, dt);
@@ -1340,10 +1846,23 @@ function tick(dt, renderHud = true) {
   if (!practice) {
     aiTimer -= dt;
     const d = Math.abs(player.x - enemy.x);
+    const rival = enemy.rival;
+    const style = rival && RIVAL_STYLE[rival.style];
+    const rawRange = style?.range ?? 104;
+    const ranged = rival?.style === "emitter" || rival?.style === "master";
     if (enemy.stun <= 0 && !enemy.attack && !player.pull) {
       // Open at walking speed, hold space between exchanges, then commit.
       const recovery = enemy.retreat > 0 || enemy.stance === 2;
-      const spacing = aiTimer > 0.85 ? 205 : 92;
+      const spacing =
+        ranged && enemy.aura >= 22
+          ? 310
+          : rival?.style === "counter" && player.attack
+            ? rawRange - 8
+            : aiTimer > 0.85
+              ? rival?.style === "guard"
+                ? 165
+                : 205
+              : rawRange - 12;
       const dir = recovery
         ? d < 305
           ? -1
@@ -1353,12 +1872,17 @@ function tick(dt, renderHud = true) {
           : d < spacing - 50
             ? -1
             : 0;
-      const speed = recovery ? 166 : time > 88.5 ? 54 : 94 + round * 10;
-      enemySpeed = dir * enemy.face * speed * (enemy.god > 0 ? 1.38 : 1);
+      const speed = recovery ? 166 : boutElapsed < 1.5 ? 54 : 94 + round * 10;
+      enemySpeed =
+        dir *
+        enemy.face *
+        speed *
+        (style?.speed ?? 1) *
+        (enemy.god > 0 ? 1.38 : 1);
       enemy.x += enemySpeed * dt;
       if (aiTimer <= 0 && enemy.retreat <= 0) {
         enemy.focus = enemy.nen
-          ? enemy.hp < 35
+          ? rival?.style === "guard" || enemy.hp < 35
             ? 2
             : round > 1 && d < 130
               ? 1
@@ -1376,7 +1900,7 @@ function tick(dt, renderHud = true) {
           enemy.release = 0;
           aiTimer = 1.4;
         } else {
-          const options = FIGHTERS[enemy.id].moves
+          const options = movesFor(enemy)
             .map((m, i) => ({ m, i }))
             .filter(
               ({ m, i }) =>
@@ -1385,7 +1909,10 @@ function tick(dt, renderHud = true) {
                 enemy.aura >= m[3] &&
                 (m[5] >= d || !m[5]),
             );
-          if (d < 104 && (!options.length || Math.random() < 0.62))
+          if (
+            d < rawRange &&
+            (!options.length || Math.random() < (ranged ? 0.32 : 0.62))
+          )
             strike(enemy);
           else if (options.length && d < 410)
             ability(
@@ -1393,7 +1920,10 @@ function tick(dt, renderHud = true) {
               options[Math.floor(Math.random() * options.length)].i,
             );
           aiTimer = enemy.attack
-            ? enemy.attack.t + 1.95 + Math.random() * 0.7 - (round - 1) * 0.18
+            ? enemy.attack.t +
+              (style?.rest ?? 1.95) +
+              Math.random() * 0.7 -
+              (round - 1) * 0.18
             : 0.22;
         }
       }
@@ -1409,7 +1939,7 @@ function tick(dt, renderHud = true) {
     enemy.x = mid + player.face * 27;
   }
   for (const p of projectiles) {
-    p.x += p.dir * 560 * dt;
+    p.x += p.dir * (p.speed ?? 560) * dt;
     p.life -= dt;
     const t = p.owner === player ? enemy : player;
     if (Math.abs(p.x - t.x) < 35 && Math.abs(p.y - (365 - t.y)) < 76) {
@@ -1428,6 +1958,30 @@ function tick(dt, renderHud = true) {
   effects.forEach((e) => (e.life -= dt));
   effects = effects.filter((e) => e.life > 0);
   shake = Math.max(0, shake - dt * 35);
+  if (
+    careerMatch?.floor > 1 &&
+    careerMatch.floor < 200 &&
+    time <= 0 &&
+    boutRound < 3 &&
+    player.hp > 0 &&
+    enemy.hp > 0 &&
+    player.score < pointLimit() &&
+    enemy.score < pointLimit()
+  ) {
+    boutRound++;
+    intermission = 1.6;
+    time = ROUND_SECONDS;
+    for (const f of [player, enemy]) {
+      f.x = f.team ? 860 : 340;
+      f.face = f.team ? -1 : 1;
+      f.y = f.vy = f.stun = f.knockdown = f.dodge = f.pose = f.inv = 0;
+      f.pull = f.attack = null;
+    }
+    projectiles = [];
+    effects = [];
+    aiTimer = 2.1;
+    toast(`ROUND ${boutRound - 1} COMPLETE`);
+  }
   if (practice) {
     if (enemy.hp <= 0) enemy.hp = 100;
     player.score = enemy.score = 0;
@@ -1444,24 +1998,28 @@ function tick(dt, renderHud = true) {
 function finish(forced) {
   mode = "over";
   keys.clear();
+  const placement = careerMatch?.floor === 1;
   const win =
     !forced &&
     (enemy.hp <= 0 ||
       player.score >= pointLimit() ||
       (time <= 0 &&
+        !placement &&
         (player.score > enemy.score ||
           (player.score === enemy.score && player.hp > enemy.hp))));
   const draw =
     !forced &&
+    !win &&
+    player.hp > 0 &&
+    enemy.hp > 0 &&
     time <= 0 &&
-    player.score === enemy.score &&
-    player.hp === enemy.hp;
+    (placement || (player.score === enemy.score && player.hp === enemy.hp));
   if (careerMatch) {
     const { next, message } = careerResult(
       careerFor(selected),
       careerMatch,
       win ? "win" : draw ? "draw" : "loss",
-      { seconds: 45 - time, health: player.hp },
+      { seconds: boutElapsed, health: player.hp },
     );
     saveCareer(next);
     refreshCareer();
@@ -1501,9 +2059,11 @@ function hud() {
   const f = FIGHTERS[player.id],
     e = FIGHTERS[enemy.id];
   $("#player-name").textContent = f.name.toUpperCase();
-  $("#enemy-name").textContent = e.name.toUpperCase();
+  $("#enemy-name").textContent = (enemy.rival?.name ?? e.name).toUpperCase();
   $("#player-type").textContent = f.type.toUpperCase();
-  $("#enemy-type").textContent = e.type.toUpperCase();
+  $("#enemy-type").textContent = (
+    enemy.rival ? RIVAL_STYLE[enemy.rival.style].label : e.type
+  ).toUpperCase();
   for (const [who, obj] of [
     ["player", player],
     ["enemy", enemy],
@@ -1526,20 +2086,27 @@ function hud() {
   $("#key-space small").textContent = player.nen ? "12 aura" : "Free";
   for (const [i, k] of ["k", "l", "i"].entries()) {
     const move = f.moves[i],
+      weaponLocked = !player.weapons && player.id === "hisoka" && i === 1,
       cd = player.cool[i],
       cost = techniqueCost(player, i),
       blocked =
-        !player.nen || player.stance === 2 || player.aura < cost || cd > 0;
+        !player.nen ||
+        weaponLocked ||
+        player.stance === 2 ||
+        player.aura < cost ||
+        cd > 0;
     $("#key-" + k + " span").textContent = move[0]
       .replace("Jajanken: ", "")
       .replace("Shu: ", "");
     $("#key-" + k + " small").textContent = !player.nen
       ? `Floor ${NEN_FLOOR}`
-      : player.stance === 2
-        ? "Sealed"
-        : cd > 0
-          ? cd.toFixed(1) + "s"
-          : cost + " aura";
+      : weaponLocked
+        ? "Weapon · 200"
+        : player.stance === 2
+          ? "Sealed"
+          : cd > 0
+            ? cd.toFixed(1) + "s"
+            : cost + " aura";
     $("#key-" + k).classList[blocked ? "add" : "remove"]("spent");
   }
   document
@@ -1547,17 +2114,28 @@ function hud() {
     .forEach((b) =>
       b.classList[keys.has(b.dataset.key) ? "add" : "remove"]("held"),
     );
-  $("#timer").textContent = practice ? "∞" : Math.ceil(time);
   $("#round-label").textContent = careerMatch
-    ? `FLOOR ${careerMatch.floor}`
+    ? `FLOOR ${careerMatch.arenaFloor}`
     : "ROUND " + String(round).padStart(2, "0");
   $("#match-kind").textContent = careerMatch
     ? careerMatch.challenge
       ? "FLOOR MASTER"
       : "RANKED BOUT"
     : "EXHIBITION MATCH";
-  $("#points-label").textContent = "FIRST TO " + pointLimit();
-  $("#win-label").textContent = pointLimit() + " POINTS OR KNOCKOUT";
+  const placement = careerMatch?.floor === 1;
+  $("#points-label").textContent = placement ? "KNOCKOUT" : "FIRST TO 10";
+  $("#win-label").textContent = placement
+    ? "KNOCKOUT"
+    : "10 POINTS OR KNOCKOUT";
+  $("#bout-round").textContent =
+    careerMatch?.floor > 1 && careerMatch.floor < 200
+      ? `ROUND ${boutRound}/3`
+      : "";
+  $("#timer").textContent = practice
+    ? "∞"
+    : careerMatch
+      ? `${Math.floor(Math.ceil(time) / 60)}:${String(Math.ceil(time) % 60).padStart(2, "0")}`
+      : Math.ceil(time);
   $("#reset").textContent =
     careerMatch && !betweenBouts() ? "FORFEIT" : "↺ RESET";
   $("#status").textContent =
@@ -2097,12 +2675,12 @@ function drawGon(parts, f, stride, charge, hit, land) {
 }
 function drawFighter(f) {
   const a = art[f.id],
-    c = f.auraColor || FIGHTERS[f.id].color;
+    c = auraColor(f);
   ctx.save();
   ctx.globalAlpha = 1 - Math.min(0.55, f.y / 250);
   ellipse(f.x, 472, 59 - Math.min(f.y / 7, 23), 9, "#14162b88");
   ctx.restore();
-  if (!a) return;
+  if (!a && !f.rival) return;
   const charge = f.attack?.kind === "ability",
     hit =
       f.pose > 0 && !f.attack
@@ -2133,6 +2711,11 @@ function drawFighter(f) {
   ctx.save();
   ctx.translate(f.x, 470 - f.y);
   ctx.scale(f.face, 1);
+  if (f.knockdown > 0) {
+    const fall = Math.min(1, (0.65 - f.knockdown) * 13, f.knockdown * 7);
+    ctx.rotate(-1.1 * fall);
+    ctx.scale(1, 1 - 0.36 * fall);
+  }
   if (f.nen && f.stance !== 2) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -2162,7 +2745,8 @@ function drawFighter(f) {
     ctx.restore();
   }
   ctx.translate(hit * 12 + rush * 7 - f.stun * 18, bob + (charge ? 8 : 0));
-  if (f.id === "gon")
+  if (f.rival) drawTowerRival(f, stride, 0, rush, charge);
+  else if (f.id === "gon")
     drawGon(a, f, stride, charge, f.punch > 0 ? 0 : hit, land);
   else {
     const seq = f.stun
@@ -2259,7 +2843,7 @@ function drawFighter(f) {
       }
     ctx.restore();
   }
-  if (charge) drawCharge(f);
+  if (charge && !f.rival) drawCharge(f);
   if (f.god > 0) {
     const scale = 1 + Math.sin(clock * 10) * 0.09;
     ctx.save();
@@ -2288,7 +2872,465 @@ function drawFighter(f) {
     ctx.fillText("!", f.x, 240 - f.y);
   }
 }
-function drawArenaBackdrop() {
+function towerBackground(venue) {
+  const { motif, sky, wall, rim, floor } = venue;
+  const wash = ctx.createLinearGradient(0, 0, 0, 382);
+  wash.addColorStop(0, "#0d1824");
+  wash.addColorStop(0.57, sky);
+  wash.addColorStop(1, wall);
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, 1200, 560);
+
+  if (motif === "industrial") {
+    for (let i = 0; i < 10; i++) {
+      const x = 120 * i;
+      ctx.fillStyle = i % 2 ? "#39434b" : "#48525b";
+      ctx.fillRect(x, 65, 114, 263);
+      line(x + 5, 65, x + 5, 328, "#1b292f", 3);
+    }
+    for (const y of [110, 135, 246]) {
+      line(-20, y, 1220, y, "#181e24", 17);
+      line(-20, y - 3, 1220, y - 3, "#6f685d", 4);
+    }
+    for (const x of [152, 600, 1034]) {
+      line(x - 45, 181, x + 45, 181, "#302c25", 16);
+      line(x - 39, 180, x + 39, 180, rim, 4);
+      for (let i = 0; i < 11; i++)
+        line(x - 54 + i * 10, 313, x - 47 + i * 10, 293, "#d39f58", 4);
+    }
+  } else if (motif === "gym") {
+    for (let i = 0; i < 13; i++) {
+      const x = 100 * i;
+      line(x, 95, x, 338, "#241b18", 15);
+      line(x + 5, 95, x + 5, 338, "#a47848", 3);
+    }
+    for (const y of [105, 151, 313]) line(0, y, 1200, y, "#30211e", 12);
+    for (const x of [166, 432, 768, 1034]) {
+      path(
+        [
+          [x - 41, 118],
+          [x + 41, 118],
+          [x + 41, 258],
+          [x, 281],
+          [x - 41, 258],
+        ],
+        "#8d483a",
+        rim,
+        2,
+      );
+      path(
+        [
+          [x, 153],
+          [x + 19, 180],
+          [x, 207],
+          [x - 19, 180],
+        ],
+        "#eed198",
+        null,
+      );
+    }
+  } else if (motif === "courtyard") {
+    ellipse(600, 212, 104, 104, "#efac73");
+    for (let i = 0; i < 9; i++) {
+      const x = -55 + i * 155;
+      path(
+        [
+          [x, 312],
+          [x + 80, 170 + (i % 3) * 28],
+          [x + 177, 312],
+        ],
+        "#644957",
+        null,
+      );
+    }
+    for (const x of [25, 190, 1010, 1175]) {
+      line(x, 143, x, 378, "#b57b58", 44);
+      line(x - 16, 143, x - 16, 378, "#edb683", 5);
+      line(x - 29, 144, x + 29, 144, "#e9ad72", 8);
+    }
+    line(0, 328, 1200, 328, "#d89166", 11);
+    for (let x = 15; x < 1200; x += 34) line(x, 330, x, 365, "#be835d", 4);
+  } else if (motif === "skyline") {
+    for (let i = 0; i < 39; i++) {
+      const x = 31 * i;
+      const roof = 164 + ((i * 117) % 159);
+      ctx.fillStyle = i % 2 ? "#152843" : "#253957";
+      ctx.fillRect(x, roof, 28, 377 - roof);
+      ctx.fillStyle = i % 3 ? "#71bfc7" : "#ffdc9c";
+      for (let y = roof + 10; y < 344; y += 15)
+        if ((i + y) % 4) ctx.fillRect(x + 6, y, 11, 3);
+    }
+    for (let i = 0; i < 8; i++) {
+      const x = i * 172;
+      line(x - 22, 44, x + 14, 374, "#152a47", 18);
+      line(x - 14, 44, x + 21, 374, "#79a8c8", 2);
+    }
+    line(0, 138, 1200, 138, "#41688b", 4);
+    line(0, 353, 1200, 353, rim, 4);
+  } else if (motif === "prism") {
+    for (let i = 0; i < 9; i++) {
+      const x = -40 + i * 160;
+      path(
+        [
+          [x, 93],
+          [x + 99, 153],
+          [x + 99, 281],
+          [x, 332],
+          [x - 99, 281],
+          [x - 99, 153],
+        ],
+        i % 2 ? "#442953" : "#302744",
+        "#794284",
+        2,
+      );
+      const accent = i % 2 ? "#d47ded" : "#7e88ef";
+      line(x - 50, 214, x, 164, accent, 3);
+      line(x, 164, x + 50, 214, accent, 3);
+      line(x + 50, 214, x, 264, accent, 3);
+      line(x, 264, x - 50, 214, accent, 3);
+    }
+  } else if (motif === "observatory") {
+    for (let i = 0; i < 92; i++)
+      ellipse(
+        (i * 137.5) % 1200,
+        12 + ((i * 71) % 314),
+        i % 6 ? 1 : 2.4,
+        i % 6 ? 1 : 2.4,
+        i % 2 ? "#848fc0" : "#e9ddff",
+      );
+    ellipse(600, 198, 168, 168, "#242e5f");
+    ellipse(600, 185, 102, 102, "#535d93");
+    ellipse(608, 176, 87, 86, "#6876a9");
+    ring(600, 208, 338, 77, "#8491bf", 3);
+    ring(600, 208, 395, 128, "#465688", 2);
+    for (const x of [0, 240, 960, 1200]) line(x, 73, x, 382, "#232a52", 16);
+  } else {
+    ellipse(600, 204, 120, 120, "#e5b977");
+    ring(600, 204, 151, 151, rim, 3);
+    for (const x of [63, 232, 968, 1137]) {
+      line(x, 96, x, 382, "#866658", 47);
+      line(x - 18, 96, x - 18, 382, "#ceac7b", 3);
+      line(x - 36, 100, x + 36, 100, rim, 6);
+    }
+    for (const x of [350, 850])
+      path(
+        [
+          [x - 34, 98],
+          [x + 34, 98],
+          [x + 34, 316],
+          [x, 339],
+          [x - 34, 316],
+        ],
+        "#852f45",
+        "#cf9d78",
+        3,
+      );
+  }
+  ctx.fillStyle = "#10172299";
+  ctx.fillRect(0, 0, 1200, 143);
+  ctx.fillRect(0, 341, 1200, 46);
+  line(0, 343, 1200, 343, rim + "85", 2);
+  ctx.fillStyle = rim;
+  ctx.font = "700 13px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(venue.name.toUpperCase(), 600, 369);
+
+  const surface = ctx.createLinearGradient(0, 382, 0, 560);
+  surface.addColorStop(0, floor[0]);
+  surface.addColorStop(1, floor[1]);
+  const corners = [
+    [148, 385],
+    [1052, 385],
+    [1250, 560],
+    [-50, 560],
+  ];
+  path(corners, surface, rim, 3);
+  ctx.save();
+  ctx.beginPath();
+  for (const corner of corners) ctx.lineTo(...corner);
+  ctx.closePath();
+  ctx.clip();
+  for (let i = -9; i <= 9; i++)
+    line(
+      600 + i * 61,
+      385,
+      600 + i * (motif === "gym" ? 90 : 128),
+      560,
+      "#191c2c48",
+      motif === "gym" ? 3 : 2,
+    );
+  for (const y of [402, 427, 463, 505, 553])
+    line(0, y, 1200, y, "#191c2c45", 2);
+  ring(600, 473, motif === "industrial" ? 95 : 166, 37, rim + "7a", 3);
+  if (motif === "industrial") {
+    for (let i = -2; i <= 2; i++)
+      line(600 + i * 32 - 10, 484, 600 + i * 32 + 10, 464, rim, 5);
+  } else if (motif === "gym" || motif === "courtyard") {
+    path(
+      [
+        [600, 447],
+        [684, 473],
+        [600, 499],
+        [516, 473],
+      ],
+      rim + "55",
+      rim,
+      2,
+    );
+  } else {
+    ring(600, 473, 119, 25, rim + "d0", 2);
+    path(
+      [
+        [600, 445],
+        [667, 487],
+        [533, 487],
+      ],
+      rim + "45",
+      rim,
+      2,
+    );
+  }
+  ctx.restore();
+}
+
+function drawTowerRival(f, stride, bob, rush, charge) {
+  const { cut, build, color, style } = f.rival;
+  const ink = "#101a28";
+  const skin = {
+    wraps: "#dca67e",
+    ponytail: "#b9785c",
+    hood: "#deae86",
+    mask: "#c5866b",
+    visor: "#c18e6a",
+    helmet: "#ac7359",
+    crown: "#c49977",
+  }[cut];
+  const silhouette = build > 1.1 ? 1.18 : build < 0.94 ? 0.92 : 1;
+  const wind = charge
+    ? ease(1 - f.attack.t / f.attack.total)
+    : f.attack?.kind === "strike"
+      ? ease(1 - f.attack.t / f.windup)
+      : 0;
+  const attack = rush * 32 + (f.release > 0.77 ? (f.release - 0.77) * 180 : 0);
+  const tuck = f.y > 0 ? 17 : 0;
+  const guard = style === "guard" ? 17 : 0;
+  ctx.save();
+  ctx.translate(0, bob * 0.65 + 9 * wind);
+  ctx.scale(silhouette, build);
+  const limb = (x, y, nx, ny, width, tint) => {
+    line(x, y, nx, ny, ink, width + 5);
+    line(x, y, nx, ny, tint, width);
+  };
+  for (const side of [-1, 1]) {
+    const hip = 17 * side;
+    const knee = hip + stride * 28 * side;
+    const foot = hip * 1.28 + stride * 49 * side;
+    const lift = Math.max(0, stride * side) * 22 + tuck;
+    limb(
+      hip,
+      -78,
+      knee,
+      -43 - lift * 0.5,
+      24,
+      side < 0 ? "#25293c" : "#41455c",
+    );
+    limb(knee, -43 - lift * 0.5, foot, -13 - lift, 15, "#262f41");
+    limb(
+      foot - 5,
+      -8 - lift,
+      foot + 13,
+      -8 - lift,
+      11,
+      side < 0 ? "#384255" : color,
+    );
+  }
+  ctx.translate(0, -84);
+  ctx.rotate(0.08 * stride - 0.22 * wind + 0.21 * rush - 0.6 * f.stun);
+  // The back arm sits behind the jacket and shoulders.
+  limb(-24, -52, -40 - stride * 10, -29, 15, "#334052");
+  limb(-40 - stride * 10, -29, -32 + guard, -17 - guard, 12, skin);
+  path(
+    [
+      [-31, -63],
+      [17, -66],
+      [33, -48],
+      [25, -24],
+      [18, 4],
+      [-19, 4],
+      [-30, -23],
+    ],
+    color,
+    ink,
+    4,
+  );
+  path(
+    [
+      [-26, -55],
+      [16, -50],
+      [13, 0],
+      [-17, 0],
+      [-24, -26],
+    ],
+    "#1a253a",
+    null,
+  );
+  path(
+    [
+      [-29, -55],
+      [-12, -62],
+      [15, -17],
+      [10, -8],
+    ],
+    color + "cd",
+    null,
+  );
+  line(-22, -4, 20, -4, "#dce0dc", 5);
+  line(6, -5, 12, -5, "#30343d", 6);
+  const elbowX = 37 + attack * 0.5 - wind * 17;
+  const elbowY = -34 - attack * 0.43;
+  const fistX = 51 + attack - wind * 37 + stride * 11;
+  const fistY = -21 - guard - attack * 0.75 - wind * 8;
+  limb(22, -51, elbowX, elbowY, 17, color);
+  limb(elbowX, elbowY, fistX, fistY, 13, skin);
+  ellipse(fistX, fistY, 11, 10, ink);
+  ellipse(fistX + 1, fistY - 1, 8, 7, cut === "wraps" ? "#f3ddcc" : color);
+  // Hair and gear change each rival's outline, not just their palette.
+  if (cut === "ponytail")
+    path(
+      [
+        [-19, -116],
+        [-38, -109],
+        [-55 - 7 * stride, -87],
+        [-58, -69],
+        [-37, -81],
+        [-22, -100],
+      ],
+      "#2c2638",
+      ink,
+      3,
+    );
+  ellipse(0, -83, 20, 27, ink);
+  ellipse(2, -84, 17, 23, skin);
+  path(
+    [
+      [-19, -85],
+      [-22, -103],
+      [-10, -115],
+      [7, -118],
+      [19, -105],
+      [21, -93],
+      [10, -97],
+      [7, -91],
+      [-6, -98],
+      [-11, -83],
+    ],
+    "#242638",
+    ink,
+    2,
+  );
+  if (cut === "helmet" || cut === "visor") {
+    path(
+      [
+        [-22, -95],
+        [-23, -109],
+        [-11, -119],
+        [11, -118],
+        [25, -107],
+        [25, -91],
+        [11, -91],
+        [3, -96],
+      ],
+      color,
+      ink,
+      3,
+    );
+    line(3, -96, 27, -96, "#defffa", 4);
+    if (cut === "helmet") line(-17, -101, -17, -78, "#becbd6", 8);
+  } else if (cut === "hood") {
+    path(
+      [
+        [-26, -80],
+        [-29, -102],
+        [-15, -119],
+        [4, -122],
+        [20, -109],
+        [24, -95],
+        [7, -102],
+        [-8, -90],
+        [-4, -73],
+      ],
+      color,
+      ink,
+      3,
+    );
+  } else {
+    line(8, -89, 17, -90, ink, 3);
+  }
+  if (cut === "mask")
+    path(
+      [
+        [-14, -86],
+        [15, -86],
+        [21, -79],
+        [6, -63],
+        [-9, -69],
+      ],
+      color,
+      ink,
+      3,
+    );
+  if (cut === "wraps") line(-21, -100, 19, -100, color, 6);
+  if (cut === "crown")
+    path(
+      [
+        [-21, -103],
+        [-28, -121],
+        [-9, -112],
+        [0, -132],
+        [13, -114],
+        [26, -124],
+        [20, -104],
+      ],
+      color,
+      ink,
+      3,
+    );
+  if (charge) {
+    const size = 15 + 23 * wind;
+    glow(fistX, fistY, size, color);
+    ring(fistX, fistY, size * 0.75, size * 0.58, color, 3);
+  }
+  ctx.restore();
+}
+
+function drawRivalRelease(e) {
+  const t = 1 - e.life / e.duration;
+  const color = auraColor(e.from);
+  ctx.save();
+  ctx.translate(e.x, e.y);
+  ctx.scale(e.face, 1);
+  const reach =
+    e.kind === "rival-ram" ? 145 : e.kind === "rival-lance" ? 230 : 43;
+  path(
+    [
+      [10, 7],
+      [reach * (0.6 + t * 0.4), 0],
+      [26, -9],
+      [13, -18],
+    ],
+    color + "b0",
+    color,
+    2,
+  );
+  ring(20 + reach * t, 7, 14 + 23 * t, 24 + 28 * t, color, 3);
+  ctx.restore();
+}
+
+function drawArenaBackdrop(venue) {
+  if (venue) {
+    towerBackground(venue);
+    return;
+  }
   background();
   ctx.fillStyle = "#14132e55";
   for (let j = 0; j < 16; j++)
@@ -2302,15 +3344,24 @@ function drawArenaBackdrop() {
       );
 }
 
-let arenaBackdrop;
-if (document.createElement) {
-  arenaBackdrop = document.createElement("canvas");
-  arenaBackdrop.width = canvas.width;
-  arenaBackdrop.height = canvas.height;
-  const foreground = ctx;
-  ctx = arenaBackdrop.getContext("2d");
-  drawArenaBackdrop();
-  ctx = foreground;
+const arenaBackdrops = new Map();
+function paintBackdrop(venue) {
+  if (!document.createElement) {
+    drawArenaBackdrop(venue);
+    return;
+  }
+  const key = venue?.name || "exhibition";
+  if (!arenaBackdrops.has(key)) {
+    const backdrop = document.createElement("canvas");
+    backdrop.width = canvas.width;
+    backdrop.height = canvas.height;
+    const foreground = ctx;
+    ctx = backdrop.getContext("2d");
+    drawArenaBackdrop(venue);
+    ctx = foreground;
+    arenaBackdrops.set(key, backdrop);
+  }
+  ctx.drawImage(arenaBackdrops.get(key), 0, 0);
 }
 
 function draw() {
@@ -2318,8 +3369,7 @@ function draw() {
   ctx.clearRect(0, 0, 1200, 560);
   if (shake > 0)
     ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-  if (arenaBackdrop) ctx.drawImage(arenaBackdrop, 0, 0);
-  else drawArenaBackdrop();
+  paintBackdrop(activeVenue);
   ctx.save();
   if (
     !reduced &&
@@ -2362,6 +3412,21 @@ function draw() {
       ctx.fillStyle = "#bc568d";
       ctx.font = "16px serif";
       ctx.fillText("♦", 0, 6);
+    } else if (p.owner.rival) {
+      const color = auraColor(p.owner);
+      line(-p.dir * 48, 0, 0, 0, color + "9f", 8);
+      glow(0, 0, 26, color);
+      path(
+        [
+          [-14, 0],
+          [0, -11],
+          [14, 0],
+          [0, 11],
+        ],
+        "#faffff",
+        color,
+        3,
+      );
     } else {
       for (let j = 5; j > 0; j--)
         glow(-j * 14 * p.dir, 0, 28 - j * 3, "#ffb628");

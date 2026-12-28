@@ -1209,3 +1209,43 @@ h1,
     padding: 12px;
   }
 }
+
+.career-matchup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding: 9px 0;
+}
+.career-matchup small {
+  color: #b5c8ac;
+  margin: 0 0 2px;
+}
+.career-matchup strong {
+  color: #edf4e7;
+  font-size: 0.9rem;
+}
+
+.career-rule-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px 0;
+  color: #d9e4d5;
+  font-size: 0.82rem;
+}
+.career-rule-row[hidden],
+#bout-round:empty {
+  display: none;
+}
+#bout-round {
+  display: block;
+  margin-top: 4px;
+}
+#prep-days {
+  width: 4.4em;
+  padding: 6px;
+  color: #edf4e7;
+  border: 1px solid #718659;
+  background: #223024;
+}
