@@ -85,7 +85,18 @@
           </div>
         </div>
         <div class="career-shop">
-          <h3>Shop and training</h3>
+          <details class="skills">
+            <summary>Nen skill tree</summary>
+            <div id="skill-root"></div>
+            <div class="branches">
+              <button id="career-lesson"></button>
+              <button id="career-footwork"></button>
+              <button id="career-flow"></button>
+              <button id="career-breath"></button>
+            </div>
+            <button id="career-mastery"></button>
+          </details>
+          <h3>Cosmetics</h3>
           <div class="career-shop-row">
             <label for="career-color">Aura</label>
             <select id="career-color"></select>
@@ -96,14 +107,7 @@
             <select id="career-trail"></select>
             <button id="career-buy-trail" type="button">Equip trail</button>
           </div>
-          <div class="career-shop-row">
-            <button id="career-lesson" type="button">Nen lesson</button>
-            <button id="career-footwork" type="button">Dodge drill</button>
-          </div>
-          <small
-            >After unlocking Nen, each lesson saves 2 aura on signature moves.
-            Each dodge drill saves 2 aura on dodges.</small
-          >
+
           <p id="career-message" role="status"></p>
         </div>
       </section>

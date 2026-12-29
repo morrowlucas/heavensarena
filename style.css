@@ -1181,6 +1181,56 @@ h1,
 .career-wallet span + span {
   color: #93dbff;
 }
+.skills {
+  margin-bottom: 12px;
+  color: #daf89a;
+  text-align: center;
+}
+.skills summary {
+  cursor: pointer;
+  text-align: left;
+  font-weight: 750;
+  padding: 9px 12px;
+  background: #253727;
+  border: 1px solid #698455;
+  border-radius: 6px;
+}
+#skill-root { margin: 12px auto 0; }
+.branches {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  position: relative;
+  padding: 14px 0;
+  background: linear-gradient(#799b66, #799b66) center / 50% 1px no-repeat;
+  background-position: center top;
+  margin-top: 9px;
+}
+.branches::before {
+  content: "";
+  position: absolute;
+  inset: 0 25%;
+  border: 1px solid #799b66;
+  pointer-events: none;
+}
+.career .skills button {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  background: #17251f;
+  color: #f1f7ea;
+  border: 1px solid #9ac771;
+  white-space: normal;
+  text-transform: none;
+  letter-spacing: normal;
+  padding: 9px 5px;
+  font-size: 13px;
+}
+.skills button span { font-size: 12px; color: #ccd9d0; }
+.skills button span:last-child { color: #ffd784; }
+.career .skills button:disabled { opacity: 1; border-color: #526455; }
+.career .skills button.learned { background: #324f32; color: #c9ff96; }
+#career-mastery { margin: 9px auto; width: 75%; }
 .career-shop-row {
   display: flex;
   align-items: center;

@@ -467,6 +467,14 @@ const CAREER_KEY = "nen-arena-careers-v1";
 const CAREER_LOBBY_KEY = "nen-arena-lobby-v1";
 const NEN_FLOOR = 100;
 const SHOP_ITEMS = {
+  rose: { name: "Rose quartz", slot: "color", color: "#ff6194", price: 12000 },
+  cobalt: { name: "Deep cobalt", slot: "color", color: "#547aff", price: 35000 },
+  pearl: { name: "Moon pearl", slot: "color", color: "#fffaf0", price: 85000 },
+  plasma: { name: "Plasma", slot: "color", color: "#d4ff38", price: 160000 },
+  rings: { name: "Echo rings", slot: "trail", color: "#55f6df", price: 9000 },
+  lightning: { name: "Chain lightning", slot: "trail", color: "#88baff", price: 48000 },
+  orbit: { name: "Solar eclipse", slot: "trail", color: "#ffbd47", price: 120000 },
+  frost: { name: "Snow crystals", slot: "trail", color: "#c7faff", price: 200000 },
   glacier: { name: "Glacier", slot: "color", color: "#84e5ff", price: 1000 },
   ember: { name: "Ember", slot: "color", color: "#ffad70", price: 1000 },
   wisteria: { name: "Wisteria", slot: "color", color: "#cbb1ff", price: 1800 },
@@ -504,13 +512,19 @@ const SHOP_CONTROLS = [
     label: "No trail",
   },
 ];
-const DODGE_LESSONS = [25000, 140000];
+const SKILLS = {
+  training: { id: "lesson", name: "Aura efficiency", effect: "−2 aura per technique", costs: [50000, 120000, 220000] },
+  footwork: { id: "footwork", name: "Footwork", effect: "−2 aura per dodge", costs: [25000, 95000] },
+  flow: { id: "flow", name: "Steady Ten", effect: "+1 aura/sec in Ten", costs: [135000], requires: { training: 2 } },
+  breath: { id: "breath", name: "Quiet breath", effect: "+4 aura/sec in Zetsu", costs: [110000], requires: { footwork: 2 } },
+  mastery: { id: "mastery", name: "Ren mastery", effect: "Ren drains 1 less aura/sec", costs: [300000], requires: { flow: 1, breath: 1 } },
+};
 const PRIZE_TIERS = [
-  [10, 1000],
+  [10, 8000],
   [50, 50000],
-  [100, 1000000],
-  [150, 10000000],
-  [190, 18000000],
+  [100, 85000],
+  [150, 145000],
+  [190, 220000],
 ];
 let careerMode = true;
 let careerMatch = null;
@@ -561,7 +575,10 @@ function careerFor(id) {
     losses: number("losses", 0, 3),
     bouts: number("bouts", 0, Number.MAX_SAFE_INTEGER),
     training: number("training", 0, 3),
-    footwork: number("footwork", 0, DODGE_LESSONS.length),
+    footwork: number("footwork", 0, 2),
+    flow: number("flow", 0, 1),
+    breath: number("breath", 0, 1),
+    mastery: number("mastery", 0, 1),
     master: saved.master === true,
     masterFloor: saved.master === true ? number("masterFloor", 230, 250) : 0,
     registered:
@@ -588,6 +605,7 @@ function saveCareer(profile) {
   } catch {}
 }
 function prizeFor(floor) {
+  if (floor >= 200) return 0;
   const upper = PRIZE_TIERS.findIndex(([level]) => level >= floor);
   if (upper < 1) return PRIZE_TIERS[0][1];
   const [from, low] = PRIZE_TIERS[upper - 1],
@@ -748,24 +766,26 @@ function refreshCareer() {
   $("#career-unlock").textContent = progress.nen
     ? "Nen unlocked"
     : `Nen unlocks on floor ${NEN_FLOOR}`;
-  $("#career-lesson").textContent =
-    progress.training === 3
-      ? "Nen training complete"
-      : `Nen lesson ${progress.training + 1} · ${lessonPrice(progress).toLocaleString()} Jenny`;
-  $("#career-lesson").disabled =
-    progress.training === 3 ||
-    !progress.nen ||
-    progress.jenny < lessonPrice(progress);
+  $("#skill-root").textContent = progress.nen ? "Nen awakened" : "Unlock Nen on floor 100";
+  for (const [key, skill] of Object.entries(SKILLS)) {
+    const button = $("#career-" + skill.id);
+    const rank = progress[key];
+    const price = skill.costs[rank];
+    const lock = skillLock(skill, progress);
+    const status = !price ? "Mastered" : lock || price.toLocaleString() + " Jenny";
+    button.innerHTML = `<strong>${skill.name} · ${rank}/${skill.costs.length}</strong><span>${skill.effect}</span><span>${status}</span>`;
+    button.className = !price ? "learned" : lock ? "locked" : "";
+    button.disabled = !price || !!lock || progress.jenny < price;
+  }
   for (const control of SHOP_CONTROLS) populateShop(control, progress);
-  const footworkPrice = DODGE_LESSONS[progress.footwork];
-  $("#career-footwork").disabled =
-    !progress.nen || !footworkPrice || progress.jenny < footworkPrice;
-  $("#career-footwork").textContent = footworkPrice
-    ? `Dodge drill ${progress.footwork + 1} · ${footworkPrice.toLocaleString()} Jenny`
-    : "Dodge drills complete";
 }
-const lessonPrice = (profile) =>
-  [50000, 250000, 1000000][profile.training] || 0;
+function skillLock(skill, profile) {
+  if (!profile.nen) return "Requires Nen";
+  const missing = Object.entries(skill.requires || {})
+    .filter(([key, rank]) => profile[key] < rank)
+    .map(([key, rank]) => SKILLS[key].name + " " + rank);
+  return missing.length ? "Requires " + missing.join(" + ") : "";
+}
 const betweenBouts = () => mode === "ready" || mode === "over";
 function careerLobby() {
   const profile = careerFor(selected);
@@ -848,6 +868,7 @@ let crowdAudio;
 let crowdSource;
 let crowdMuted = false;
 const crowdBuffers = {};
+let sfxMuted = false;
 try {
   crowdMuted = localStorage.getItem("nen-crowd-muted") === "true";
 } catch {}
@@ -878,6 +899,24 @@ function prepareCrowdSound() {
     }
   }
   if (crowdAudio.state === "suspended") crowdAudio.resume().catch(() => {});
+}
+function playSfx(name) {
+  if (sfxMuted || !crowdAudio || crowdAudio.state !== "running") return;
+  const now = crowdAudio.currentTime;
+  const gain = crowdAudio.createGain();
+  const osc = crowdAudio.createOscillator();
+  const filter = crowdAudio.createBiquadFilter();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(name === "punch" ? 0.24 : 0.18, now + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + (name === "godspeed" ? 0.24 : 0.18));
+  filter.type = name === "gum" ? "lowpass" : "bandpass";
+  filter.frequency.value = name === "jajanken" ? 480 : name === "godspeed" ? 1800 : 720;
+  osc.type = name === "godspeed" ? "sawtooth" : "triangle";
+  osc.frequency.setValueAtTime(name === "jajanken" ? 120 : name === "gum" ? 280 : name === "godspeed" ? 900 : 95, now);
+  osc.frequency.exponentialRampToValueAtTime(name === "godspeed" ? 220 : name === "gum" ? 110 : 48, now + 0.18);
+  osc.connect(filter).connect(gain).connect(crowdAudio.destination);
+  osc.start(now);
+  osc.stop(now + 0.26);
 }
 function reactCrowd(cue, label) {
   if (practice) return;
@@ -950,6 +989,9 @@ function reset() {
     player.auraColor = SHOP_ITEMS[profile.color]?.color || null;
     player.trail = profile.trail;
     player.footwork = profile.footwork;
+    player.flow = profile.flow;
+    player.breath = profile.breath;
+    player.mastery = profile.mastery;
   }
   time = careerMatch ? ROUND_SECONDS : 90;
   boutRound = 1;
@@ -1169,18 +1211,19 @@ $("#private-training").onclick = () => {
   if (betweenBouts() && !practice) $("#practice").onclick();
   if (betweenBouts()) $(".game-shell").scrollIntoView?.({ block: "center" });
 };
-$("#career-lesson").onclick = () => {
-  if (!betweenBouts()) return;
-  const profile = careerFor(selected);
-  const price = lessonPrice(profile);
-  if (!profile.nen || !price || profile.jenny < price) return;
-  profile.jenny -= price;
-  profile.training++;
-  saveCareer(profile);
-  refreshCareer();
-  $("#career-message").textContent =
-    "Lesson complete. Each signature move now costs 2 fewer aura per lesson.";
-};
+for (const [key, skill] of Object.entries(SKILLS)) {
+  $("#career-" + skill.id).onclick = () => {
+    if (!betweenBouts()) return;
+    const profile = careerFor(selected);
+    const price = skill.costs[profile[key]];
+    if (!price || skillLock(skill, profile) || profile.jenny < price) return;
+    profile.jenny -= price;
+    profile[key]++;
+    saveCareer(profile);
+    refreshCareer();
+    $("#career-message").textContent = skill.name + " learned. " + skill.effect + " in ranked bouts.";
+  };
+}
 function shopButton(control, profile) {
   const id = $(control.select).value;
   const item = SHOP_ITEMS[id];
@@ -1245,18 +1288,7 @@ for (const control of SHOP_CONTROLS) {
       : `${control.label} equipped.`;
   };
 }
-$("#career-footwork").onclick = () => {
-  if (!betweenBouts()) return;
-  const profile = careerFor(selected);
-  const price = DODGE_LESSONS[profile.footwork];
-  if (!profile.nen || !price || profile.jenny < price) return;
-  profile.jenny -= price;
-  profile.footwork++;
-  saveCareer(profile);
-  refreshCareer();
-  $("#career-message").textContent =
-    `Dodge now costs ${12 - profile.footwork * 2} aura in your ranked bouts.`;
-};
+
 $("#help").onclick = () => {
   if (mode === "playing") togglePause();
   $("#help-dialog").showModal();
@@ -1545,6 +1577,9 @@ function ability(f, i) {
     total: m[4] + (f.team ? 0.28 : 0),
   };
   f.pose = f.attack.total + 0.3;
+  if (f.team === 0) {
+    playSfx(f.id === "gon" && i === 0 ? "jajanken" : f.id === "killua" && i === 0 ? "godspeed" : f.id === "hisoka" && i === 0 ? "gum" : "nen");
+  }
   if (f.team === 0) toast(m[0].toUpperCase());
 }
 function burst(x, y, n, color) {
@@ -1596,6 +1631,7 @@ function hit(a, b, damage, kind, power = output(a), contact) {
     };
   }
   if (kind === "strike") {
+    if (a.team === 0) playSfx("punch");
     a.punch = 0.176;
     a.lunge = 0.17;
     a.lungeDistance = Math.max(2, Math.min(47, Math.abs(b.x - a.x) - 61));
@@ -2006,9 +2042,12 @@ function updateFighter(f, dt) {
     f[key] = Math.max(0, f[key] - dt);
   if (!f.nen) f.aura = 0;
   else if (f.stance === 1) {
-    f.aura = Math.max(0, f.aura - dt * 7);
+    f.aura = Math.max(0, f.aura - dt * (7 - (f.mastery || 0)));
     if (f.aura === 0) f.stance = 0;
-  } else f.aura = Math.min(100, f.aura + dt * (f.stance === 2 ? 19 : 4));
+  } else {
+    const rate = f.stance === 2 ? 19 + 4 * (f.breath || 0) : 4 + (f.flow || 0);
+    f.aura = Math.min(100, f.aura + dt * rate);
+  }
   if (f.y > 0 || f.vy > 0) {
     f.vy -= 1250 * dt;
     f.y = Math.max(0, f.y + f.vy * dt);
@@ -3334,7 +3373,11 @@ function drawFighter(f) {
         img = moving
           ? a.run[Math.floor(clock * 17) % 3]
           : a.idle[Math.floor(clock * 7) % 4];
-      const scale = f.id === "hisoka" ? 1.74 : 1.535;
+      // Keep the supplied sheets on the same visual baseline. Their source
+      // crops have different amounts of headroom, so a shared scale makes
+      // Hisoka's head float above his shoulders and Killua's sit too low.
+      const scale = f.id === "hisoka" ? 1.62 : f.id === "killua" ? 1.49 : 1.535;
+      const spriteLift = f.id === "hisoka" ? 7 : f.id === "killua" ? 3 : 0;
       ctx.save();
       ctx.rotate(
         stride * 0.07 +
@@ -3349,7 +3392,7 @@ function drawFighter(f) {
       ctx.drawImage(
         img,
         (-img.width * scale) / 2,
-        -img.height * scale,
+        -img.height * scale + spriteLift,
         img.width * scale,
         img.height * scale,
       );
@@ -4352,7 +4395,25 @@ function drawTrailParticle(p) {
   const t = 1 - p.life / 0.36;
   ctx.save();
   ctx.globalAlpha = Math.max(0, 0.78 * (1 - t));
-  if (p.trail === "breeze") {
+  if (p.trail === "rings" || p.trail === "orbit") {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4 + t * 13, 0, Math.PI * 2);
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    if (p.trail === "orbit") ellipse(p.x, p.y, 4, 4, "#201938");
+  } else if (p.trail === "lightning") {
+    line(p.x - 14, p.y + 8, p.x, p.y - 4, p.color, 2);
+    line(p.x, p.y - 4, p.x - 2, p.y + 4, p.color, 2);
+    line(p.x - 2, p.y + 4, p.x + 13, p.y - 9, p.color, 2);
+  } else if (p.trail === "frost") {
+    ctx.translate(p.x, p.y);
+    ctx.rotate(clock * 2);
+    for (let i = 0; i < 3; i++) {
+      line(-8, 0, 8, 0, p.color, 2);
+      ctx.rotate(Math.PI / 3);
+    }
+  } else if (p.trail === "breeze") {
     ctx.beginPath();
     ctx.moveTo(p.x - 28, p.y - 10);
     ctx.quadraticCurveTo(p.x - 14, p.y + 12, p.x + 9, p.y - 19);
