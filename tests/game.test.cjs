@@ -796,12 +796,18 @@ test("a rival can punish repeated punches, but dodging opens it to a counter",()
     if(dodge)assert.equal(h.run("hit(player,enemy,8,'strike')"),true);
   }
 });
-test("Godspeed no longer shortens recovery against scoring specials",()=>{
+test("Godspeed shortens strike cooldown without bypassing hit protection",()=>{
   const h=harness();
   h.run("selected='killua';$('#spar').onclick();player.god=6;hit(player,enemy,21,'electric')");
   assert.equal(h.run("enemy.inv"),.92);
   h.run("enemy.inv=0;hit(player,enemy,9,'strike')");
-  assert.equal(h.run("enemy.inv"),.72);
+  assert.equal(h.run("enemy.inv"),.92);
+  h.run('strike(player)');
+  assert.equal(h.run('player.attackCool'),.55);
+  h.run('updateFighter(enemy,.8)');
+  assert.equal(h.run('hit(player,enemy,9,"strike")'),false);
+  h.run('updateFighter(enemy,.13)');
+  assert.equal(h.run('hit(player,enemy,9,"strike")'),true);
 });
 
 test("Fight opens reception in the lobby and starts the ranked match directly",()=>{

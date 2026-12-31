@@ -1,5 +1,40 @@
 # Balance baseline • ab1a22c
 
+## M2c Killua retest
+
+Godspeed retains its movement bonus, duration and 0.55 s basic strike cooldown. It no longer also shortens a rival’s protection. Lightning Palm now rewards a landed hit with two points before any knockdown bonus, with an additional 80 ms to interrupt it. Its aura cost, cooldown and electrical stun are unchanged.
+
+| Decisions | Killua title wins before → after (63 each) | Gon after | Hisoka after | All hunters’ median title time after |
+|---|---|---|---|---|
+| 150 ms | 63 → 62 | 57 | 62 | 12.73 s |
+| 400 ms | 9 → 50 | 27 | 54 | 13.74 s |
+| 167–333 ms | 50 → 58 | 51 | 60 | 13.13 s |
+
+The gap between fixed rates fell from 54 to 12 wins, primarily because slower inputs became more viable. Fast play remains strong across the roster. The three scripts won 17, 14 and 16 of 18 exhibitions respectively. Across all 621 cases no discrete action was rejected. These policies use exact information. Confirm with human players before further tuning.
+
+The seed 73 replay covered 1,031 career bouts. The same 12 of 21 policies reached a title as before. Killua’s slower advanced and trained runs finished in 32 and 36 bouts respectively.
+
+## M2c initial AI verification before Killua retest
+
+Base loadouts, seeds 73, 344 and 615. Outcomes measure a script, not a human skill tier. The decision intervals are 18 or 48 simulation frames. Times are median combat seconds. Wins and points are from the player and rival perspectives respectively.
+
+| Mode | Interval | Player wins before → after | Rival points per bout | Time before → after |
+|---|---|---|---|---|
+| Exhibition | 150 ms | 18/18 → 17/18 | 0 → 6.56 | 9.51 → 12.43 |
+| Exhibition | 400 ms | 18/18 → 11/18 | 0 → 8.67 | 10.13 → 14.53 |
+| Master | 150 ms | 189/189 → 182/189 | 1.86 → 6.42 | 10.78 → 12.28 |
+| Master | 400 ms | 189/189 → 90/189 | 4.95 → 8.97 | 12.13 → 14.32 |
+
+The CPU previously spent much of the opening exchange retreating or waiting through its protection. Shorter recovery now allows replies. Rivals can spend aura to evade a visible charge or a follow-up after consecutive hits. A dodge has a 2.2 second recovery. Contacts less than 1.08 seconds apart can provoke Ko using its existing cost and cooldown. Extra exchanges raised median time by 1.50 to 4.40 seconds without increasing HP or point limits.
+
+Of 63 title bouts per fighter, fast/slow wins were 57/27 for Gon, 63/9 for Killua and 62/54 for Hisoka. Zero of 5,363 discrete actions were rejected. The policy uses perfect range and cooldown information but only dodges marked counters. Test less regular timing and human reactions before changing hunter stats.
+
+A first pass extending the changes to qualifiers left every slower trained career short of a title. Restricting them to exhibitions and challenges restored all three. Across 1,037 final career bouts using seed 73 and a 70-bout cap, the same 12 of 21 policies won titles as before. Trained slow runs now needed 49, 32 and 36 bouts respectively. No held-strike run earned a title.
+
+## M2c preliminary simulation
+
+Across seeds 73, 344 and 615 the automated player won 18/18 exhibitions and 189/189 Floor Master challenges. Median combat times were 9.51 s and 10.78 s respectively. All 2,746 discrete actions were accepted. This policy reads exact range, cooldowns and counter timing every 150 ms. It is an upper bound on this particular scripted strategy’s performance in these samples, not an estimate of human win rates. Compare less precise policies and slower decisions before tuning.
+
 ## Playable kits
 
 Career practice copies shared skills and specialties. Exhibition uses base values. The T drill uses a 1.15-second training windup with 4 base damage and 154 reach. Ranked timing is unchanged.
@@ -13,7 +48,7 @@ Source — game.js FIGHTERS, strike, ability, resolve and updateFighter. Values 
 | Gon · 230 | Rock | Enhancement | 30 | 1.10 | 105 | 31 | 3.2 | Commit on recovery. Leave reach or dodge late. |
 | Gon | Scissors | Transmutation | 24 | .65 | 180 | 20 | 2.8 | Catch a retreat. Bait at the edge. |
 | Gon | Paper | Emission | 22 | .70 | 650 | 16 | 2.4 | Punish distance. Jump or dodge the shot. |
-| Killua · 270 | Lightning Palm | Transmutation | 24 | .18 | 110 | 18 | 2.2 | Stun at close range. Deny entry. |
+| Killua · 270 | Lightning Palm | Transmutation | 24 | .26 | 110 | 20 | 2.2 | Stun at close range. Deny entry. |
 | Killua | Thunderbolt | Transmutation | 30 | .55 | 310 | 21 | 3.5 | Catch midrange movement. Dodge the release. |
 | Killua | Godspeed | Transmutation | 42 | .10 | self | 0 | 11 | Chase for six seconds. Conserve guard and punish exhaustion. |
 | Hisoka · 235 | Bungee Gum | Transmutation | 25 | .45 | 380 | 12 | 3.2 | Pull into follow-up range. Avoid attachment. |
@@ -26,7 +61,7 @@ Source — game.js FIGHTERS, strike, ability, resolve and updateFighter. Values 
 - Q cycles Ten (+4 aura/s and ×.78 incoming), Ren (−7/s and ×1.25 outgoing), Zetsu (+19/s and ×1.55 incoming, cancels offensive effects and blocks Nen use). Distant new targeting is suppressed beyond 245. Existing projectiles persist. F cycles 50/80/20 percent attack. Ryu bias is (share − 50) / 150, zero in Zetsu. It multiplies both output and incoming damage by 1 + bias. Switching to Ten guard focus opens .35 s for +5 aura on contact.
 - Gyo costs 10 for 5 s with 8 s recovery. It shows tells and gives a ×1.25 strike against an attacking target. Ko costs 22 for 2.5 s with 6 s recovery. J becomes 23 base and incoming focus factor becomes ×1.5. Ten can still mitigate it. Ken costs 20 for 3 s with 8 s recovery. Incoming ×.5, outgoing and movement ×.7. En costs 16 for 5 s with 9 s recovery. Dodge within 205 units and the final .35 s for +8 and strike reset. Only one discipline stays active.
 - hit multiplies base by output, Gyo if eligible, defender focus/discipline and stance. A guarded counter rejects hits. Invulnerability also rejects contact. Clean hits score one, base damage ≥20 scores two, surviving career targets above placement taking ≥23 actual damage add a knockdown point. Example — unmodified Scissors into balanced Ten deals 15.6 but scores two. Rock deals 24.18 and scores three if survived in ranked divisions. Score and health reward different decisions.
-- Hit stun is .22 s normally, .72 electrical or .65 on knockdown before overrides. A struck player gets 1.18 s protection. Enemies get .92 or .72 for a noncritical Godspeed strike. Dashes cost 12 aura before upgrades, free without Nen. Repeated strikes within 2.15 s encourage guarded responses. Pressure scales with floor, arena and seat. Styles and signatures are indexed in [current state](CURRENT_STATE.md). Nine forms combine with launch, bind, vault, slow, push or break. Break drains eight aura or staggers a non-Nen target.
+- Hit stun is .22 s normally, .72 electrical or .65 on knockdown before overrides. A struck player gets 1.18 s protection. Enemies get .92 even against noncritical Godspeed strikes. Dashes cost 12 aura before upgrades, free without Nen. Repeated strikes within 2.15 s encourage guarded responses. Pressure scales with floor, arena and seat. Styles and signatures are indexed in [current state](CURRENT_STATE.md). Nine forms combine with launch, bind, vault, slow, push or break. Break drains eight aura or staggers a non-Nen target.
 
 ## Training and money
 

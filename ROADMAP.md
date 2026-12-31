@@ -1,5 +1,9 @@
 # Development roadmap
 
+## M2c in progress
+
+M2b merged. M2c has two decision cadences, replayable action traces, a shared build and preview manifest, and local AI tuning. Killua’s timing gap narrowed in scripted tests. Check human and touch play before another balance pass.
+
 [Current audit](CURRENT_STATE.md) · [Board](KANBAN.md) · [Verification](TESTING.md)
 
 ## M1 • Protect career saves — completed locally
@@ -50,4 +54,4 @@ Original regression — Hisoka vs Juno Crest, floor 209, Safari desktop at appro
 
 ## Decisions
 
-M1 and M2a are complete locally. After review of the M2b practice update, M2c is next. Major redesigns, online services, paid infrastructure, hosting changes and destructive migrations still require approval.
+M1 and M2a are complete locally. M2b is merged and M2c is in verification. Major redesigns, online services, paid infrastructure, hosting changes and destructive migrations still require approval.

@@ -5,7 +5,7 @@
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
 | P0 | | | | | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
-| P1 | M2c • Matchups, CI and serving | |  | Human review of slow versus experienced play above 100 | **M2b verified locally** · lessons and counters, PR #1 foundation merged · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
+| P1 | | |  | **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
 | P2 | M3 • Placement guidance, retry, focus, sound options, mobile presentation | | | Human touchscreen check of gold warning | Browser placement and reload |
 | P3 | M4 • Economy, rival memory, rematches and defense stakes | | | | Existing trees and seat selection |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
@@ -13,7 +13,17 @@
 
 Move one milestone to Active after its decision. Verification requires test evidence, a playable walkthrough and updated docs. Verified means checked on the named build. Release status is tracked separately in CHANGELOG.md.
 
-## M2b • Foundation merged, follow-up verified locally
+## M2c • In verification locally on 04f0bd9
+
+- [x] Run all six ordered exhibitions and all 21 seats for each hunter at three seeds. Compare replay traces.
+- [x] Compare slower input cadences, held inputs and career strategies before balance tuning.
+- [x] Verify the build command used by CI and restrict local serving to the public manifest. 115 local tests passed.
+- [x] Retest revised exhibitions and Floor Masters in 414 cases and 1,037 career bouts. See BALANCE.md for comparisons and TESTING.md for browser evidence.
+- [x] Retest Killua in 621 cases across three cadences. Title win gap fell from 54 to 12 of 63. Browser practice, 117 local tests and static build passed.
+- [ ] Check human timing and physical touch controls before further tuning.
+- [ ] Run GitHub checks when the M2c branch is published.
+
+## M2b • Merged in PRs #1 and #2
 
 - [x] Establish shared base records for all nine character abilities.
 - [x] Apply existing aura discounts and fighter specialty upgrades through one effective reader.

@@ -1,5 +1,13 @@
 # Change history
 
+## M2c Killua follow-up
+
+Restored normal opponent protection during Godspeed and changed Lightning Palm from 18 to 20 base damage with 0.26 s startup. Added a reproducible variable timing option to the simulator and verified the Codex and lesson in a browser.
+
+## M2c started locally
+
+PR #2 merged at 04f0bd9. Local M2c adds faster rival recovery, aura-funded evasion and Ko responses in exhibition and title challenges. Placement, qualifiers, player stats, economy and save formats are unchanged. Added deterministic matchup tests, input counts, a shared public file list and checked builds.
+
 ## M2b • Practice follow-up, local only
 
 Practice links in both menus, effective discipline data, career training upgrades, untimed labels and a guarded-counter drill. No save format or ranked tuning changes.

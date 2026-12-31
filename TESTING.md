@@ -1,5 +1,19 @@
 # Verification and playtesting
 
+## M2c Killua retest
+
+117 local tests and verified build. Run node tests/pace.cjs with arguments 18, 48 and 30 10 respectively, saving JSON separately. The last command adds up to ten frames either side of 30 using an independent seeded clock. Use tests/report.cjs to compare. The browser walkthrough used Killua’s floor 1 Codex to start Lightning Palm practice, then activated Godspeed and Palm. Both cooldowns appeared without console errors. Automated checks verify damage timing, scoring and protection. Physical touch timing remains unverified.
+
+## M2c initial verification
+
+115 tests and node build.js passed locally. The existing Actions workflow runs both commands. Exercise the shared manifest with tests/publishing.test.cjs. In a browser on port 48731, Gon lost to Hisoka by KO at 0–10 after 29 seconds, with Playing Card correctly identified. No errors appeared in the mid-bout console check. The subsequent qualifier-only change left both sets of exhibition and seat traces byte-identical.
+
+Run node tests/pace.cjs 48 for the slower script and node tests/pace.cjs 18 for the fast one. Save the JSON outside dist and run node tests/report.cjs with each file path as a separate argument. Counts cover discrete actions only. Use node tests/climb.cjs 1 for the seven legacy career policies per hunter. Those are historical stress inputs, not optimal player behavior.
+
+## Matchup matrix
+
+Run `node tests/climb.cjs matrix > /tmp/matrix.json` twice with different output filenames and compare with cmp. The matrix uses fresh in-memory profiles, reduced motion, 120 ticks per second, decisions every 18 frames, base hunter stats and no specialty purchases. Traces record the frame, requested action and acceptance. Held movement is separate. The original climb commands remain unchanged. Two full runs matched byte for byte. 107 tests and the local build passed.
+
 ## M2b • Practice follow-up
 
 105 local tests including lessons.test.cjs. Verify each hunter’s three moves and four disciplines, unchanged storage on exit, locked Card in ranked play, T block and late dodge, and labels on return. Safari on a separate local origin covered Gon’s Codex and Rock activation on PR #1, then En from Codex, a missed T counter and Killua’s Godspeed from Fighters on the follow-up. Successful timed dodging was tested in simulation. Physical touch comfort remains unverified.
