@@ -21,7 +21,7 @@ Move one milestone to Active after its decision. Verification requires test evid
 - [x] Restore focus to the panel opener and clarify room interaction prompts.
 - [x] Add eight focused tests; all 125 regression tests and the static build pass.
 - [ ] Complete an interactive browser walkthrough. The browser click that enters reception was denied, so this milestone is not marked verified.
-- [ ] Publish the draft PR and record its local test/build evidence.
+- [x] Open a draft PR targeting `feature/m2c-combat-balance` with local test/build evidence.
 
 ## M2c • In verification locally on 04f0bd9
 
