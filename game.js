@@ -1014,7 +1014,8 @@ function advancePreparation(profile, days) {
   return nextDay >= limit
     ? {
         next: disqualify(profile),
-        message: "Registration deadline missed. Start again on floor 1.",
+        message:
+          "Day 90 deadline missed. Disqualified; restart on floor 1. Nen, Jenny, prestige, gear and training are retained.",
       }
     : {
         next: { ...profile, prepDay: nextDay },
@@ -1048,7 +1049,7 @@ function careerResult(profile, match, result, stats) {
     }
     next.jenny += 152;
     message = win
-      ? `Placed on floor ${next.floor}. Received 152 Jenny.`
+      ? `Placed on floor ${next.floor} (${stats.seconds <= 20 && stats.health >= 80 ? "fast finish, 80+ HP" : stats.health >= 50 ? "50+ HP" : "under 50 HP"}). Received 152 Jenny.`
       : "Retry placement on floor 1. Received 152 Jenny.";
   } else if (match.floor < 200) {
     const prize = win ? prizeFor(match.floor) : 0;
@@ -1091,10 +1092,47 @@ function careerResult(profile, match, result, stats) {
     if (next.losses === 4) {
       Object.assign(next, disqualify(next));
       message =
-        "Four losses ended this qualifying run. Start again on floor 1.";
-    } else message = `${next.losses}/4 losses in this qualifying run.`;
+        "Fourth loss: disqualified; restart on floor 1. Nen, Jenny, prestige, gear and training are retained.";
+    } else
+      message = `${next.losses}/4 losses in this qualifying run. Win 10 before the fourth loss to challenge a Floor Master.`;
   }
   return { next, message };
+}
+function careerGuidance(profile) {
+  const next = towerBout(profile, masterSeat);
+  let objective, milestone;
+  if (next.challenge) {
+    objective = `Choose a Floor Master seat from 230 to 250 and challenge ${next.rival.name}.`;
+    milestone = "Ten wins complete · win a seat for the title, 5 prestige and Olympia qualification.";
+  } else if (profile.master) {
+    objective = `Defend your Floor ${profile.masterFloor} title; a loss does not remove it.`;
+    milestone = "Floor Master · eligible for Battle Olympia (not playable yet).";
+  } else if (profile.floor === 1) {
+    objective =
+      profile.bouts === 0
+        ? `Take your first knockout placement bout against ${next.rival.name}.`
+        : `Retry your knockout placement bout against ${next.rival.name}.`;
+    milestone =
+      "Placement: finish within 20s with 80+ HP for floor 50; keep 50+ HP for 30; otherwise 10.";
+  } else if (profile.floor < 200) {
+    objective = `Face ${next.rival.name} on floor ${next.floor}. Win to climb 10; losses drop 10, with floor 1 as the minimum.`;
+    milestone = profile.nen
+      ? `Nen persists on demotion · floor ${profile.floor}/200 to registration and weapons.`
+      : `Nen unlocks at floor 100 · floor ${profile.floor}/100.`;
+  } else if (!profile.registered) {
+    objective = "Register for the 200s qualifying run, or enter a bout to register automatically.";
+    milestone = "Weapons legal · 1 prestige per win, no Jenny · each bout resets a 90-day clock.";
+  } else {
+    const daysLeft = PREP_DAYS - profile.prepDay;
+    objective =
+      `Win 10 qualifying bouts before your fourth loss` +
+      (daysLeft === PREP_DAYS
+        ? "; fight within 90 in-game days."
+        : `; fight within ${daysLeft} in-game day${daysLeft === 1 ? "" : "s"}.`);
+    milestone =
+      `${profile.wins}/10 ${profile.wins===1?"win":"wins"} · ${profile.losses}/4 ${profile.losses===1?"loss":"losses"} · weapons legal, +1 prestige and no Jenny per win; bouts reset the 90-day clock.`;
+  }
+  return { objective, milestone };
 }
 function pointLimit() {
   return careerMatch?.floor === 1 ? Infinity : 10;
@@ -1193,10 +1231,11 @@ function sayLine(g,p){
   path([[x-6,y+13],[x,y+22],[x+5,y+13]],"#fff7df",null);
   g.fillStyle="#352437";g.fillText(p.line,x,y+3);
 }
-let panelOpen = "", inRing = false;
+let panelOpen = "", inRing = false, panelReturnFocus = null, onboardingDismissed = false;
 function showPanel(name=""){
   stopWalking();
   dismissTalk();
+  if(name&&!panelOpen)panelReturnFocus=document.activeElement;
   panelOpen=name;
   $("#services").hidden=name!=="service";
   $("#fighter-sheet").hidden=name!=="fighters";
@@ -1206,7 +1245,12 @@ function showPanel(name=""){
     const body=name==="service"?$(".service-body"):$(".fighter-body");
     body.scrollTop=0;
     $(name==="service"?"#close-service":"#close-fighters").focus?.({preventScroll:true});
-  }else if(!inRing)hall.focus?.({preventScroll:true});
+  }else if(!inRing){
+    const target=panelReturnFocus;
+    panelReturnFocus=null;
+    if(target?.isConnected&&!target.hidden&&!target.disabled)target.focus?.({preventScroll:true});
+    else hall.focus?.({preventScroll:true});
+  }
 }
 function setScene(ring){
   inRing=ring;
@@ -1289,7 +1333,7 @@ function speak(person) {
       progress.floor<100 ? "Reach floor 100 to unlock Nen and your private room. The outfitter is second from the right." :
       "In the 200s you fight for prestige. Visit Rankings on the far right to scout the Floor Masters."));
   $("#speech").hidden=false;
-  $("#interact").textContent=traveler.room?"Use services ↓":"Close";
+  $("#interact").textContent=traveler.room?"Use services ↓":"Dismiss conversation";
 }
 function dismissTalk(){
   traveler.talk=null;
@@ -1331,6 +1375,10 @@ function openService(){
   if(traveler.room==="store")shopTab("gear");
   showPanel("service");
 }
+$("#career-guide-dismiss").onclick=()=>{
+  onboardingDismissed=true;
+  $("#career-guide").hidden=true;
+};
 $("#room-action").onclick=openService;
 function approach(obj){
   dismissTalk();
@@ -1484,7 +1532,13 @@ function renderLobby(dt){
     }
     for(const p of people())if(p.line)sayLine(g,p);
     if(!t.talk){
-      const prompt=near?(near.name?"Talk to "+near.name:"Enter "+near.label):"Move closer";
+      const prompt=near
+        ? near.name
+          ? "Talk to "+near.name
+          : near.exit
+            ? "Return to lobby"
+            : "Enter "+near.label
+        : "Move closer";
       if($("#interact").textContent!==prompt)$("#interact").textContent=prompt;
       $("#interact").disabled=!near;
     }else $("#interact").disabled=false;
@@ -1544,8 +1598,20 @@ function refreshCareer() {
           ? `Floor Master of floor ${progress.masterFloor} · Eligible for Battle Olympia.`
           : progress.wins === 10
             ? "You qualify to challenge a Floor Master."
-            : `${progress.wins}/10 qualifying wins · ${progress.losses}/4 losses · Wins earn prestige.`;
+              : `${progress.wins}/10 qualifying ${progress.wins===1?"win":"wins"} · ${progress.losses}/4 ${progress.losses===1?"loss":"losses"} · Wins earn prestige.`;
   const next = towerBout(progress, masterSeat);
+  const guidance = careerGuidance(progress);
+  $("#career-objective").textContent = guidance.objective;
+  $("#career-milestone").textContent = guidance.milestone;
+  const firstTime = progress.floor === 1 && progress.bouts === 0;
+  $("#career-guide").hidden = !firstTime || onboardingDismissed;
+  $("#career-brief").hidden = progress.bouts === 0;
+  if (progress.bouts > 0) {
+    const recent = progress.lastReport.split(" · ")[0] || "No ranked result recorded.";
+    $("#career-brief").textContent = `Last: ${recent} · Next: ${guidance.objective}`;
+    $("#career-brief").title =
+      `${progress.lastReport || "No ranked result recorded."} · Next: ${guidance.objective}`;
+  }
   const tier = progress.master ? 4 : progress.floor >= 200 ? 3 :
     progress.floor >= 150 ? 2 : progress.floor >= 100 ? 1 : 0;
   $(".vista").style.backgroundImage = 'linear-gradient(95deg,#0b1719 4%,#111e26ac 46%,transparent),url("' +
@@ -1560,7 +1626,7 @@ function refreshCareer() {
   $("#store-funds").textContent=progress.jenny.toLocaleString()+" Jenny · "+progress.prestige+" prestige";
   $("#ranking-status").textContent=progress.master ? "You hold floor "+progress.masterFloor :
     next.challenge ? "Select a title to challenge at reception." :
-    progress.floor<200 ? "Reach floor 200 to begin qualifying." : progress.wins+" / 10 wins toward a title challenge";
+    progress.floor<200 ? "Reach floor 200 to begin qualifying." : progress.wins+" / 10 qualifying "+(progress.wins===1?"win":"wins")+" toward a title challenge";
   $("#scouting").textContent = next.rival.name + " · " + (next.floor === 1 ?
     "Win by knockout. Keep your health high for better placement." :
     "Watch for " + rivalSkill(next.rival).move[0] + ". Win by knockout or reach ten points.");
@@ -1577,7 +1643,7 @@ function refreshCareer() {
   $("#prep-controls").hidden =
     progress.floor !== 200 || progress.wins === 10 || progress.master;
   $("#prep-status").textContent = progress.registered
-    ? `${PREP_DAYS - progress.prepDay} in-game days to fight`
+    ? `${PREP_DAYS - progress.prepDay} in-game day${PREP_DAYS-progress.prepDay===1?"":"s"} to fight`
     : "Register today to enter the 200s";
   $("#prep-register").hidden = progress.registered;
   $("#prep-days-label").hidden = !progress.registered;
@@ -1938,6 +2004,7 @@ function showOverlay(title, sub, button) {
   $("#hunters").disabled=$("#career-toggle").disabled=!betweenBouts();
   $("#overlay").hidden = !!finale;
   $("#bout-details").hidden=mode!=="over";
+  $("#career-followup").hidden=mode!=="over"||!careerMode;
   $("#overlay .eyebrow").hidden=mode==="over";
   $("#overlay .eyebrow").textContent=mode==="paused"?"MATCH PAUSED":"YOUR NEXT CHALLENGE AWAITS";
   $("#overlay h2").textContent = title;
@@ -3624,13 +3691,20 @@ function finish(forced) {
       win ? "win" : draw ? "draw" : "loss",
       { seconds: boutElapsed, health: player.hp },
     );
+    const careerMessage = forced ? "Forfeit counted as a loss. " + message : message;
     next.lastReport=[report,result.method,result.decisive,result.seconds+"s"].filter(Boolean).join(" · ").slice(0,180);
     saveCareer(next);
     refreshCareer();
-    $("#career-message").textContent = message;
+    $("#career-message").textContent = careerMessage;
+    const guidance = careerGuidance(next);
+    const training = !win && !draw
+      ? "Defeat drill: visit Training for the guarded-counter practice or review the last move in Nen Codex."
+      : "";
+    $("#career-followup").textContent =
+      `Next: ${guidance.objective} ${guidance.milestone} ${training}`.trim();
     showOverlay(
       forced ? "Bout forfeited" : win ? "Victory" : draw ? "Draw" : "Defeat",
-      (next.floor!==careerMatch.floor && careerMatch.floor!==1?"Floor "+careerMatch.floor+" → "+next.floor+" · ":"")+message,
+      (next.floor!==careerMatch.floor && careerMatch.floor!==1?"Floor "+careerMatch.floor+" → "+next.floor+" · ":"")+careerMessage,
       next.wins === 10 && !next.master ? "CHALLENGE FLOOR MASTER" : "NEXT BOUT",
     );
     hud();

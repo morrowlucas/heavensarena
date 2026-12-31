@@ -6,12 +6,22 @@
 |---|---|---|---|---|---|
 | P0 | | | | | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
 | P1 | | |  | **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
-| P2 | M3 • Placement guidance, retry, focus, sound options, mobile presentation | | | Human touchscreen check of gold warning | Browser placement and reload |
+| P2 | M3b • Loading retry, sound options, mobile presentation | | | **M3a** · 125 tests and static build pass; in-browser interaction pending approval | Browser placement and reload |
 | P3 | M4 • Economy, rival memory, rematches and defense stakes | | | | Existing trees and seat selection |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
 | P5 | M6 • Olympia, conditions and venue evaluation | | | | |
 
 Move one milestone to Active after its decision. Verification requires test evidence, a playable walkthrough and updated docs. Verified means checked on the named build. Release status is tracked separately in CHANGELOG.md.
+
+## M3a • In verification on `feature/m3a-onboarding`
+
+- [x] Add an optional placement guide for new careers and a last-result/next-objective summary for returning careers.
+- [x] Reuse `towerBout`, `careerResult`, preparation state and saved reports for placement, floor advancement, Nen, registration, weapons, qualification and Floor Master guidance.
+- [x] Explain forfeit losses and qualification resets; recommend existing training after defeats.
+- [x] Restore focus to the panel opener and clarify room interaction prompts.
+- [x] Add eight focused tests; all 125 regression tests and the static build pass.
+- [ ] Complete an interactive browser walkthrough. The browser click that enters reception was denied, so this milestone is not marked verified.
+- [ ] Publish the draft PR and record its local test/build evidence.
 
 ## M2c • In verification locally on 04f0bd9
 

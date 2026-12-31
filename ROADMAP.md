@@ -1,8 +1,8 @@
 # Development roadmap
 
-## M2c in progress
+## M3a in progress on the local feature branch
 
-M2b merged. M2c has two decision cadences, replayable action traces, a shared build and preview manifest, and local AI tuning. Killua’s timing gap narrowed in scripted tests. Check human and touch play before another balance pass.
+Built from `feature/m2c-combat-balance`. M3a reuses career results and existing progression calculations for first-fight onboarding, next objectives, unlocks, milestone progress and post-battle advice. Combat balance, opponent AI and the v1 save format are unchanged. Interactive browser walkthrough remains pending; see [verification](TESTING.md).
 
 [Current audit](CURRENT_STATE.md) · [Board](KANBAN.md) · [Verification](TESTING.md)
 
@@ -28,7 +28,7 @@ Effort is relative for one developer. S is a focused adjustment, M spans several
 |---|---|---|---|---|
 | P1 M2b | Give move tuples a shared effective-value reader. Connect Codex and roster to practice, show restrictions and a guarded-counter drill alongside R. | M | High | Nine moves and four disciplines agree across menus and actual use, including upgraded and locked cases. |
 | P1 M2c | Extend climb.cjs with valid input choices, seat and matchup coverage, action rejection counts and repeatable traces. Harden build output checks and local file serving. | M | High | Compare three seeds, all seats and six directed exhibition pairings. Account for any shift in bout duration before tuning. |
-| P2 M3a | Reuse room reports for a next action. Explain placement, deadline resets and forfeits. Correct singular copy and room navigation focus. | S | Medium | New and returning walkthroughs complete with keyboard or touch. |
+| P2 M3a | Reuse room reports for a next action. Explain placement, deadline resets and forfeits. Correct singular copy and room navigation focus. | S | Medium | 125 regression tests and static build pass. New and returning walkthrough still requires browser interaction. |
 | P2 M3b | Reuse loading gates for visible retry. Profile eager art, mobile camera, animation contact and audio controls. Add non-color counter cues. | M | High | Missing sprite can recover. Compare cold start, frame times and input reads on real touch and desktop devices. |
 | P3 M4 | Compare existing specialty and shared spend against gear and legacy funds. Try optional last-rival rematches and meaningful defense rules based on claimed seats. | M | Medium | Document viable builds at 100/150/190/200. No mandatory grind or lost purchases. Obtain approval for changing title stakes. |
 | P4 M5 | Evaluate private duels using the simulation plan below. | L | Conditional | Separate approval for online infrastructure after replay parity and cost review. |
@@ -52,6 +52,10 @@ Original regression — Hisoka vs Juno Crest, floor 209, Safari desktop at appro
 3. Test latency, prediction and reconciliation, reconnect via snapshot with a bounded grace window, disconnect outcomes and duplicate result prevention. Show match history from verified results only. Keep training and NPC tower immediately available when offline or queues are empty.
 4. Consider casual queues with region and latency filters when there are enough players. Require explicit approval for authentication, data retention, matchmaking, rating and abuse handling before ranked play. Separate ratings from tower prestige. Add leagues, social features or tournaments only if private matches show repeat demand. Prefer optional dojo challenges to compulsory daily rewards.
 
+## M3a • Onboarding and career navigation
+
+The local branch adds a dismissible first-placement guide, a contextual career objective and milestone, a compact returning-player recap, and post-battle explanations with existing result data. It explains Nen, 200s registration, weapons, prestige, qualification, disqualification and Floor Master eligibility. Guidance is read-only and does not add save fields or progression rules. No M3b work is included.
+
 ## Decisions
 
-M1 and M2a are complete locally. M2b is merged and M2c is in verification. Major redesigns, online services, paid infrastructure, hosting changes and destructive migrations still require approval.
+M1 and M2a are complete locally. M2b is merged and M2c is the verified base for M3a. M3a remains in verification until the interactive walkthrough can be completed. Major redesigns, online services, paid infrastructure, hosting changes and destructive migrations still require approval.

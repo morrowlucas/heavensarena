@@ -31,6 +31,7 @@
             <small>HEAVEN’S ARENA　 /　 FIGHTER LOBBY</small>
             <h2 id="room-name"></h2>
             <div class="fighter-status"><span id="room-status"></span><output id="wallet" aria-label="Jenny balance"></output></div>
+            <p id="career-brief" hidden></p>
           </div>
           <div id="walk-zone">
             <div class="scene"><canvas id="walkway" width="1200" height="510" tabindex="0" aria-label="Walk with WASD or arrows. E to enter or talk. Escape to leave."></canvas>
@@ -63,6 +64,8 @@
             <strong id="career-floor"></strong>
           </h2>
           <p id="career-detail"></p>
+          <p id="career-objective" class="career-objective"></p>
+          <p id="career-milestone" class="career-milestone"></p>
           <div class="career-matchup">
             <span
               ><small>Next arena</small
@@ -105,6 +108,11 @@
         <div class="career-shop" hidden>
           <div id="room-desk">
             <h3>Fight reception</h3>
+            <aside id="career-guide" hidden aria-labelledby="career-guide-title">
+              <strong id="career-guide-title">Your first climb</strong>
+              <p>Heaven’s Arena tests each Hunter in ranked bouts. A knockout placement sets your starting floor; later wins climb ten floors and losses drop ten.</p>
+              <button id="career-guide-dismiss" type="button">Dismiss guide</button>
+            </aside>
             <p id="scouting"></p>
             <button id="to-ring">Start ranked bout ↗</button>
           </div>
@@ -241,7 +249,8 @@
               <span id="bout-stats"></span>
               <span id="bout-move"></span>
             </div>
-            <p>Choose your Hunter below, then enter the arena.</p>
+            <p id="overlay-summary">Choose your Hunter below, then enter the arena.</p>
+            <p id="career-followup" hidden></p>
             <button id="start" class="primary">
               ENTER THE ARENA <span>↗</span></button
             ><button id="back-lobby" hidden>Return to lobby ↑</button><small
