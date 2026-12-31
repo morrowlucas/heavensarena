@@ -6,7 +6,7 @@ test("all nine abilities expose base effective combat statistics",()=>{
   const h=harness();
   const expected={
     gon:[[30,1.1,105,31,3.2],[24,.65,180,20,2.8],[22,.7,650,16,2.4]],
-    killua:[[24,.18,110,18,2.2],[30,.55,310,21,3.5],[42,.1,0,0,11]],
+    killua:[[24,.26,110,20,2.2],[30,.55,310,21,3.5],[42,.1,0,0,11]],
     hisoka:[[25,.45,380,12,3.2],[18,.2,650,15,1.8],[32,.3,240,24,4.5]]
   };
   for(const [id,values] of Object.entries(expected)){
@@ -76,4 +76,14 @@ test("Codex ability entries use the selected effective values and restrictions",
   assert.match(entries,/215 range/);
   h.run("selected='hisoka';saveCareer({...careerFor(selected),floor:150,nen:true,lessons:31});refreshCodex()");
   assert.match(h.run("JSON.stringify(codexEntries(careerFor(selected)))"),/Weapon restriction · Floor 200/);
+});
+test("Lightning Palm must finish its windup and score a critical on contact",()=>{
+  const h=harness();
+  h.run("selected='killua';$('#career-toggle').onclick();$('#start').onclick();enemy.x=player.x+80;ability(player,0);updateFighter(player,.25)");
+  assert.equal(h.run("player.score"),0);
+  assert.ok(h.run("player.attack.t>0"));
+  h.run("updateFighter(player,.02)");
+  assert.equal(h.run("player.score"),2);
+  assert.equal(h.run("enemy.stun"),.72);
+  assert.equal(h.run("enemy.inv"),.92);
 });

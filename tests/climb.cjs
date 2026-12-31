@@ -81,7 +81,12 @@ function climb(id,style,seed){
   const last=h.run("careerFor(selected)");
   return {id,style,seed,bouts:fights.length,losses:fights.filter(f=>!f.win).length,master:last.master,prestige:last.prestige,spent,purchases,balance:last.jenny,fights};
 }
+if(process.argv[2]==="matrix"){
+  require("./matrix.cjs").matrix();
+}else{
 const results=[];
 for(const id of ["gon","killua","hisoka"])for(const style of process.argv[3]==="reactive"?["trained-reactive"]:["held","basic","advanced","trained","basic-slow","advanced-slow","trained-slow"])
   for(let i=0;i<Number(process.argv[2]||1);i++)results.push(climb(id,style,73+i*271));
 console.log(JSON.stringify(results));
+
+}

@@ -7,7 +7,7 @@ const ABILITY_DATA = {
     {name:"Jajanken: Paper",category:"EMISSION",description:"A ranged aura shot. Trade raw power for distance.",cost:22,startup:.7,range:650,damage:16,cooldown:2.4,stunBonus:0,duration:0}
   ],
   killua: [
-    {name:"Lightning Palm",category:"TRANSMUTATION",description:"Close-range electricity briefly stuns on contact.",cost:24,startup:.18,range:110,damage:18,cooldown:2.2,stunBonus:.72,duration:0},
+    {name:"Lightning Palm",category:"TRANSMUTATION",description:"A close-range critical hit with a brief stun. Dodge the windup.",cost:24,startup:.26,range:110,damage:20,cooldown:2.2,stunBonus:.72,duration:0},
     {name:"Thunderbolt",category:"TRANSMUTATION",description:"An electrical strike at medium range.",cost:30,startup:.55,range:310,damage:21,cooldown:3.5,stunBonus:.72,duration:0},
     {name:"Godspeed",category:"TRANSMUTATION",description:"Six seconds of boosted movement and faster strikes.",cost:42,startup:.1,range:0,damage:0,cooldown:11,stunBonus:0,duration:6}
   ],
@@ -2242,7 +2242,7 @@ function moveEntries(profile){
     const status=lock.locked ? (lock.reason==="Weapon · Floor 200"?"Weapon restriction · Floor 200":lock.reason) : "Unlocked";
     const effect=a.duration ? a.duration+"s duration" : a.range+" range · "+a.damage+" base damage";
     const upgrades=a.upgrades.length?" · "+a.upgrades.join(", "):"";
-    const description=a.duration?"Boost movement and strike speed.":a.description;
+    const description=a.duration?"Move faster and recover strikes in 0.55s. Wait for protection to expire before hitting again.":a.description;
     return [a.name,a.category,`${a.cost} aura · ${a.startup.toFixed(2)}s startup · ${effect} · ${+a.cooldown.toFixed(2)}s cooldown · ${status}${upgrades}. ${description}`,"kli"[i]];
   });
 }
@@ -2539,7 +2539,7 @@ function strike(f) {
   if (f.attackCool > 0 || f.attack || f.stun > 0) return;
   f.attackCool = f.god > 0 ? 0.55 : 0.76;
   const style = f.rival && RIVAL_STYLE[f.rival.style];
-  f.windup = style?.windup ?? (f.team ? 0.44 : 0.13);
+  f.windup = seasoned(f) ? .36 : style?.windup ?? (f.team ? 0.44 : 0.13);
   f.punch = 0;
   f.attack = {
     kind: "strike",
@@ -2554,6 +2554,15 @@ function strike(f) {
     f.attack.range += Math.round((skill.move[5] - 190) / 5);
     f.windup = f.attack.t;
     f.cool[0] = 6;
+  }
+  // Only commit Ko against a tight chain. Leaving a gap avoids this response.
+  if(seasoned(f) && f.rush && f.comboTime>0 && !f.artKey &&
+     f.stance!==2 && f.rests.h<=0 && f.aura>=disciplines.h.cost && player.inv<.25){
+    f.artKey="h";
+    f.artTime=disciplines.h.duration;
+    f.rests.h=disciplines.h.rest;
+    f.aura-=disciplines.h.cost;
+    toast("KO · Dodge the fist");
   }
   if(f.artKey==="h"){
     f.attack.damage=23;
@@ -2583,13 +2592,14 @@ function ability(f, i) {
   }
   if(practice && f===player)lessonHint="";
   f.aura -= cost;
+  const startup=m.startup+(seasoned(f) ? 0 : f.team ? .28 : 0);
   f.attack = {
     kind: "ability",
     i,
-    t: m.startup + (f.team ? 0.28 : 0),
+    t: startup,
     range: m.range,
     damage: m.damage,
-    total: m.startup + (f.team ? 0.28 : 0),
+    total: startup,
   };
   f.cool[i]=m.cooldown;
   f.pose = f.attack.total + 0.3;
@@ -2609,8 +2619,30 @@ function burst(x, y, n, color) {
       color,
     });
 }
-// The rival can hold a short guard after a combo, then answer a predictable
-// approach. Stepping out, jumping or dodging leaves it open during recovery.
+// Leave placement and qualification at their established pace.
+function seasoned(f){
+  return f.team === 1 && !practice && (!careerMode || careerMatch?.challenge === true);
+}
+function evadeCharge(f,d){
+  const a=player.attack;
+  // After consecutive hits, anticipate the next rush as protection ends.
+  const pressured=f.chain>=2 && f.comboTime>0 && d<145 && f.inv>0 && f.inv<.14 && !f.triedEscape;
+  const charging=a?.kind==="ability" && a.total>=.4 && a.t<=.26 && a.range>=d && f.readAttack!==a;
+  if(!seasoned(f)||(!pressured&&!charging)||f.y>0||f.shove||f.inv>.28||f.dodge>0||
+     f.aura<dodgeCost(f)||f.evadeRest>0||f.stance===2)return;
+  if(pressured)f.triedEscape=true;
+  if(charging)f.readAttack=a;
+  if(Math.random()>(careerMatch?.challenge ? .78:.52))return;
+  f.aura-=dodgeCost(f);
+  f.dodge=DODGE_TIME;
+  f.inv=f.evading=.38;
+  f.dodgeDir=f.face;
+  f.evadeRest=2.2;
+  f.reply=0;
+  f.retreat=0;
+  aiTimer=.2;
+}
+// Stepping out, jumping or dodging leaves the guard open during recovery.
 function planResponse(f,kind){
   const repeated=kind==="strike" && f.lastHit==="strike" && f.comboTime>0;
   f.chain=f.comboTime>0?f.chain+1:1;
@@ -2634,6 +2666,14 @@ function planResponse(f,kind){
 function respond(f,d){
   if(f.reply<=0 || f.pull || f.stun>0 || f.attack)return false;
   if(d>150 || f.y>0 || f.knockdown>0 || boutElapsed<2.45)return false;
+  // Vary the answer to sustained pressure. A normal strike can be interrupted.
+  if(careerMatch?.challenge && f.attackCool<=0 && d<106 && (f.rush || Math.random()<.5)){
+    f.reply=0;
+    f.replyRest=1.5;
+    strike(f);
+    aiTimer=.99;
+    return true;
+  }
   const wind=.57-f.pressure;
   f.stance=0;
   f.focus=0;
@@ -2643,7 +2683,7 @@ function respond(f,d){
   f.attack={kind:"strike",counter:true,t:wind,range:154,damage:f.heavy?20:12};
   f.pose=wind+.19;
   f.replyRest=2.65-f.pressure*5;
-  aiTimer=wind+1;
+  aiTimer=wind+(seasoned(f) ? .38 : 1);
   toast(f.heavy?"HEAVY COUNTER · Dodge or jump":"COUNTER · Dodge or step away");
   return true;
 }
@@ -2696,12 +2736,26 @@ function hit(a, b, damage, kind, power = output(a), contact) {
     );
   b.stun = down ? 0.65 : kind === "electric" ? 0.72 : 0.22;
   if (down) b.knockdown = 0.65;
-  // Godspeed accelerates movement and basic strikes, not the recovery
-  // between successive Nen hits or the window for scoring critical points.
-  b.inv = b.team ? (a.god>0 && kind==="strike" && !critical ? .72 : .92) : 1.18;
+  // Godspeed shortens the attacker's recovery only. A clean hit always
+  // leaves the defender the same opportunity to reposition.
+  b.inv = b.team ? .92 : 1.18;
   if (!practice) enemy.retreat = Math.max(enemy.retreat, b.team ? 0.84 : 1.08);
   if(b.rival && !practice && careerMatch?.floor>1)planResponse(b,kind);
   else if (b.team) aiTimer = Math.max(aiTimer, 1.18);
+  if(seasoned(b)){
+    b.rush=b.lastContactTime!=null && boutElapsed-b.lastContactTime<1.08;
+    b.lastContactTime=boutElapsed;
+    if(b.rush && b.stun>.5 && b.aura>=dodgeCost(b) && !(b.evadeRest>0)){
+      b.reply=0;
+    }
+    if(!b.rival){
+      b.chain=b.comboTime>0?b.chain+1:1;
+      b.comboTime=2.15;
+    }
+    b.triedEscape=false;
+    b.retreat=0;
+    aiTimer=b.stun;
+  }
   if (b.attack?.kind === "strike") b.attack = null;
   if(b.artKey==="h")clearDiscipline(b);
   if(b.nen && b.stance===0 && b.focus===2 && b.guardWindow>0 && !b.artKey){
@@ -2780,7 +2834,7 @@ function resolveAction(f, a) {
   const forward = (target.x - f.x) * f.face > 0;
   if (a.kind === "strike") {
     if(a.counter){
-      f.retreat=.68;
+      f.retreat=seasoned(f) ? .36 : .68;
       f.inv=0;
       f.attackCool=.8;
     }
@@ -3196,6 +3250,7 @@ function updateFighter(f, dt) {
   )
     f.ghosts.push({ x: f.x, y: f.y, face: f.face, life: 0.23 });
   if(f.defenseCue && (f.defenseCue.time-=dt)<=0)f.defenseCue=null;
+  if(f.evadeRest>0)f.evadeRest=Math.max(0,f.evadeRest-dt);
   const previousDodge = f.dodge;
   f.attackCool = Math.max(0, f.attackCool - dt);
   f.cool = f.cool.map((c) => Math.max(0, c - dt));
@@ -3336,8 +3391,9 @@ function tick(dt, renderHud = true) {
     // Zetsu obscures distant targeting, but nearby opponents still see the fighter.
     const hiddenAtRange=player.nen && player.stance===2 && d>245;
     const ranged = !hiddenAtRange && primary && primary[5] > 410 && enemy.cool[0] <= 0;
-    if(!player.pull)respond(enemy,d);
-    if (enemy.stun <= 0 && !enemy.attack && !player.pull && !enemy.pull) {
+    if(!player.pull && !enemy.pull && enemy.stun<=0 && !enemy.attack)evadeCharge(enemy,d);
+    if(!player.pull && enemy.dodge<=0)respond(enemy,d);
+    if (enemy.dodge<=0 && enemy.stun <= 0 && !enemy.attack && !player.pull && !enemy.pull) {
       // Open at walking speed, hold space between exchanges, then commit.
       const recovery = enemy.retreat > 0 || enemy.stance === 2;
       const spacing =
@@ -3377,7 +3433,7 @@ function tick(dt, renderHud = true) {
           : 0;
         enemy.stance = !enemy.nen
           ? 0
-          : enemy.aura < 18
+          : enemy.aura < (seasoned(enemy)?8:18)
             ? 2
             : Math.random() < 0.16
               ? 1
@@ -3398,7 +3454,7 @@ function tick(dt, renderHud = true) {
             );
           if (
             d < rawRange &&
-            (!options.length || Math.random() < (ranged ? 0.32 : 0.62))
+            (!options.length || (seasoned(enemy) && (enemy.inv<.45 || player.attack)) || Math.random() < (ranged ? 0.32 : 0.62))
           )
             strike(enemy);
           else if (options.length && d < 410) {
@@ -3412,7 +3468,7 @@ function tick(dt, renderHud = true) {
           }
           aiTimer = enemy.attack
             ? enemy.attack.t +
-              (style?.rest ?? 1.95) * (1 - pressure) +
+              (seasoned(enemy) ? 1.5 : style?.rest ?? 1.95) * (1 - pressure) +
               Math.random() * 0.7 -
               (round - 1) * 0.18
             : 0.22;

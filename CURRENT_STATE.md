@@ -1,6 +1,6 @@
 # HXH Arena • repository and production audit
 
-**M1 and M2a verified locally** — career recovery and combat presentation are implemented. See [current evidence](TESTING.md). The audit below records historical deployment differences.
+**M2b merged. M2c in local verification** — career recovery and combat presentation are implemented. See [current evidence](TESTING.md). The audit below records historical deployment differences.
 
 ## Evidence and boundaries
 
@@ -32,7 +32,7 @@ References are to [game.js](game.js) unless marked. Working means the main path 
 | Combat resolution · working | ability, resolve, hit, updateFighter and tick combine startup, range, projectiles, stun, invulnerability, knockback, pulls, traps and point scoring. | Score uses base damage for criticals and final damage for downs. Contact labels separate damage and points. |
 | Nen · working | channel, disciplines, output, bias and auraRate combine Q stances, F allocation and four timed techniques with cooldowns. Hatsu is represented through fighter moves. | Affinity is descriptive. Avoid adding a passive matchup multiplier without play evidence. Test every counter window in M2. |
 | Codex · working | codex and #codex-grid render the four implemented disciplines, existing Nen articles and nine fighter abilities with effective costs, timing, range, damage, cooldown and unlock restrictions. Opening pauses play. | Between bouts, each technique opens practice at an appropriate distance. The roster links to the selected hunter’s three moves. |
-| Rival AI · working | RIVAL_STYLE, tierPressure, planResponse, respond and tick control spacing, retreats, guarded counters and signatures. See [opponent index](#opponent-index). | Fast trained play dominates a limited benchmark. Measure by rival and timing before tuning in M2. |
+| Rival AI · working | RIVAL_STYLE, tierPressure, planResponse, respond and tick control spacing, retreats, guarded counters and signatures. See [opponent index](#opponent-index). | See BALANCE.md for M2c. Fast trained play dominates a limited benchmark. Measure by rival and timing before tuning in M2. |
 | Placement and divisions · working | careerResult, prizeFor and pointLimit drive placement, promotions, demotions, retained Nen and Jenny. | One browser win produced floor 30 and 152 Jenny. Exact placement thresholds are hard to discover. Show why a result happened in M3. |
 | Qualification · working | advancePreparation, disqualify and careerResult implement voluntary days, reset, ten wins before four losses and prestige. | Cannot earn more Jenny at 200. Measure stranded builds in M4. |
 | Endgame · partial | Winning a seat earns five prestige and displays Olympia eligibility. Later wins pay one prestige. A loss retains the title. | A tested floor 245 defense used an Observatory rival at the claimed floor. No tournament or title transfer. Decide actual stakes in M4. |
