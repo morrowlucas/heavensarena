@@ -1,0 +1,25 @@
+# Game design • Heaven’s Arena
+
+**Design promise** — pick a hunter, read an opponent and learn a better answer to their next move. Make the next decision clear and keep encounters brisk. Build on the existing character RPG. No monetization.
+
+## Playable today
+
+Combat feedback follows the resolved event. A blocked or avoided attempt awards no points. The HUD tracks protection, and the impact label separates damage, points and interrupted abilities. Round decisions, forfeits and draws have no invented finishing attack. The next ranked result replaces the last medical report.
+
+1. Tower Career opens in the Grand Concourse as the last selected fighter. Walk or tap to visit six rooms or open Fight directly. The [system register](CURRENT_STATE.md) identifies each host, interface and dependency.
+2. Placement is a single 180-second knockout bout. A win with at least 80 HP in at most 20 seconds places at 50. Otherwise at least 50 HP places at 30 and the remaining wins at 10. Every placement pays 152 Jenny, including a retry on loss or draw.
+3. From 10 through 190, wins pay for the floor fought and promote ten floors. Losses drop ten, bounded at 1. Draws hold position. Up to three 180-second rounds share HP and score. First to ten points or KO wins. At timeout compare points then HP. A tie draws. Voluntary forfeit counts as a loss.
+4. Floor 100 grants lasting Nen access. Peak floor gates new training. Current floor gates private practice access. Hunter-specific purchases, equipped cosmetics and peak milestones survive demotion.
+5. At 200, register on arrival day or enter a fight to register. Days advance by choice. Reaching day 90 without a bout while registered ends the run. Fighting resets the preparation clock. No real-time absence penalty. Weapons become legal. Each bout has one 180-second period. Ten wins before the fourth loss qualify for a seat. Disqualification resets the climb while retaining possessions and training.
+6. Each normal 200s win awards one prestige and zero Jenny. Challenge a seat from 230 through 250. A failed challenge can be retried. A win earns five prestige and the title. Olympia eligibility is displayed. The tournament is unimplemented. Subsequent matches retain the title even on defeat.
+7. Exhibition rotates AI hunters with 90-second bouts, three wins to finish and a separate local win counter. Practice suspends the clock and stakes. R requests one telegraphed 4-damage strike with a 1.15-second windup.
+
+Rules live in game.js towerBout, careerResult, advancePreparation, reset, tick and finish. [Research](RESEARCH.md) and [earlier floor notes](README.md) supply background. Treat numeric thresholds, synthetic rivals, timing, prestige, floor-100 Nen, scoring adaptations and Elastic Recoil as game design. This audit checked implementation, not independent canon accuracy.
+
+## Direction for future milestones
+
+- Give a beginner one readable answer to the next threat. Let an expert trade position, startup and aura. Teach via the existing Codex, dojo and last report. Keep essential controls inside the game.
+- Retain Gon’s commitment, Killua’s tempo and Hisoka’s range control. Make each distinguishable through decisions even with effects turned off. Show the downside of every power. Use authentic category labels without inventing a universal type advantage.
+- Preserve the painted stages, character silhouettes and crowd progression. Prioritize readable contact, feet, guard, range and recovery before adding effects. Test with audio muted and reduced motion.
+- Prefer optional rematches or conditional drills using existing rivals over another level track. A future vow should exchange a visible restriction for a counterable benefit, first in practice, only after design approval. No new currencies or compulsory daily visits.
+- Keep single-player complete without a network. See [roadmap](ROADMAP.md) for decisions and gates.

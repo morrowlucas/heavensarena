@@ -1,0 +1,11 @@
+# HXH Arena • standing project instructions
+
+Work in the existing Heaven’s Arena game. Start with CURRENT_STATE.md, ROADMAP.md, KANBAN.md and the implementation. Check the actual revision and local build separately. This folder may be an export. Preserve unrelated work. Never assume the parent standalone file or an older Git checkout is current.
+
+- Preserve the three hunters, player data, supplied assets, existing controls and working progression. Keep the game inside its viewport. The lobby balance belongs beside fighter and floor. Keep single-player fully useful offline after assets load. No monetization.
+- Prioritize P0 integrity, P1 combat, P2 usability, P3 progression, P4 competition, P5 expansion. Complete one small playable improvement at a time. Maintain strategic tradeoffs and short fights. Label adaptations. Avoid extra currencies, repetitive gates and generic dashboards.
+- Inspect relevant code, define the player problem, set measurable criteria, implement the smallest complete solution, test compatibility, play it, repair regressions, update evidence and summarize limitations. Do not move an item to done on compilation alone.
+- Run node --test tests/*.test.cjs and follow TESTING.md. Use disposable saves and an isolated origin. Never clear a real profile, expose secrets or present simulated opponents as humans. Preserve unknown save fields and verify upgrade and rollback paths. Follow SECURITY.md.
+- Use Node built-ins and the current browser architecture. Ask before major redesigns, migrations, destructive actions, paid services, hosting changes or changing the game’s identity. Preserve supplied art provenance. No unapproved third-party music or assets.
+- Work locally. Netlify is retired for this project. Do not use it for previews, publishing or verification. Leave historical infrastructure alone unless explicitly requested. No replacement host has been selected. Verify on an isolated local origin before a release. Keep GitHub checks separate from hosting.
+- Update affected GAME_DESIGN.md, BALANCE.md, ARCHITECTURE.md, CURRENT_STATE.md, SECURITY.md and TESTING.md. Record decisions in ROADMAP.md, work status in KANBAN.md and shipped versus local history in CHANGELOG.md. Never describe planned behavior as available.

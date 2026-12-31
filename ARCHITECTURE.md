@@ -1,0 +1,34 @@
+# Technical architecture
+
+## Verified baseline
+
+M2a adds abilityCues, soundShapes, defended, attackName and resultDetails in game.js. resolve preserves the attack name for the duration of the action and projectiles carry attribution across ticks. drawHunterCel draws cached Path2D outlines into a double-resolution lighting layer. The ring uses a 1200 × 560 world and a 1.5× backing buffer on high-density screens. Camera framing uses world dimensions. Only visual positions feed the Gum tether. Rendering never sets combat range or damage.
+
+- Static HTML, CSS and one classic, strict JavaScript script. Browser DOM, Canvas 2D, requestAnimationFrame, keyboard and pointer events, Web Audio and localStorage. No framework, package dependencies, bundler, database, identity provider, application API or online match server. CSS imports Barlow Condensed and DM Sans from Google with fallback fonts.
+- package.json requires Node 20+. Local audit used 24.24.0. server.js serves files under the project directory on 127.0.0.1 using PORT or 4173. It supplies MIME types, rejects malformed paths and checks the resolved path prefix. Use it only for development.
+- build.js copies 24 explicit files into dist, including ARTWORK.md and RESEARCH.md. It does not empty stale output. Build in a clean disposable checkout and compare output against the list. Never publish the project directory. The separate standalone HTML in the parent directory is outside this build.
+- .github/workflows/check.yml runs checkout v4, setup-node v4, node --test tests/*.test.cjs and node build.js on Ubuntu with Node 22 for pushes and pull requests. M1 changes have been tested locally. There is no deployment step.
+- Development and verification are local. The former hosting configuration is historical and no replacement provider has been chosen. The source map below refers to the pre-M1 checkout.
+
+## Source map at ab1a22c
+
+| File or game.js lines | Responsibility and handoff |
+|---|---|
+| index.html, style.css | Console, navigation, sheets, dual canvases, HUD and controls. Later viewport rules override earlier styles. |
+| 3–521 | FIGHTERS move tuples, venues, style profiles, signature forms, conditions and seats. towerBout selects the encounter. |
+| 522–914 | Items, prerequisites, disciplines, career validation, storage and result functions. |
+| 915–1460 | Lobby navigation, conversations, scenery, room visibility and career display. |
+| 1461–2027 | Fighter state, audio, reset/start, mode transitions, storage mutations, roster, shop, pause, Codex. |
+| 2028–2600 | Output, input, attacks, responses, hit validation, score and effects. |
+| 2601–3406 | Attack art, per-fighter timers and movement, AI, collisions, round end, finish, HUD. |
+| 3407–5721 | Sprite loading, art processing, pose drawing, arena layers, crowd, camera and cinematic effects. |
+| 5722–5800 | Frame scheduling, startup asset gates and read-only window.NenArena.snapshot diagnostics. |
+
+loop caps elapsed time at 80 ms, subdividing into steps at most 1/120 s. Entrance and hit pause interrupt normal advancement. tick updates fighters, AI, movement and projectiles, then resolves outcomes. finish commits ranked results before celebration. The browser loop uses variable substeps. The harness runs a fixed 1/120 s and mocks DOM, audio absence, storage and drawing. Random decisions and presentation share runtime state. Identical inputs across refresh rates have no established replay guarantee.
+
+## Incremental changes proposed
+
+1. Implemented in M1 — game.js readCareers, loadCareers, saveCareer, flushCareers and commitPending coordinate v1 writes. The active snapshot, last-read baseline and pending fighter set stay in memory. Web Locks serialize a synchronous read/compare/write section across cooperating tabs. Tests mock the grant and also exercise queued callbacks. See [security](SECURITY.md).
+2. Add a named view over move tuples before changing their representation. Include stable ID, category, cost, cooldown, restrictions, effect and cue. Keep movesFor, techniqueCost and resolve as behavior authorities. Test effective values against each HUD and Codex entry.
+3. When touched, isolate timing and outcome calculation from DOM updates. Record input tick and seeded random streams separately from visual effects. Require replay agreement before considering a server. No rewrite, hosting move or new dependency is necessary for the first milestone.
+4. Measure cold load and frame times before optimizing. Default requests include about 11 MiB of lobby and room PNGs plus fighters and stages. Load needed rooms first if measurements justify it. Test missing sprites, retry and slow network. Consolidate overridden CSS only with viewport evidence.

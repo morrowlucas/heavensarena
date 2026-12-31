@@ -2,6 +2,10 @@
 
 An unofficial Hunter × Hunter browser arena game. Three playable fighters, nine abilities, Ten/Ren/Zetsu stance switching, AI opponents, a three-match exhibition, training, touch controls, and a research-backed Nen codex.
 
+## Project guide
+
+Start with the [verified inventory and historical release differences](CURRENT_STATE.md), [roadmap](ROADMAP.md) and [Kanban board](KANBAN.md). See [design](GAME_DESIGN.md), [balance](BALANCE.md), [architecture](ARCHITECTURE.md), [security](SECURITY.md), [testing](TESTING.md), [history](CHANGELOG.md) and [development instructions](AGENTS.md).
+
 ## Play locally
 
 Requires Node.js 20+; no dependencies or package manager needed.
@@ -14,25 +18,36 @@ Open http://localhost:4173. Use the local server for sprite loading, or open the
 
 ## Controls
 
+After a fight, check the result for the decision, score, remaining health, elapsed time and deciding move. The Medical center keeps the latest ranked report. Watch for the gold counter warning and dodge or jump. Protected targets cannot take another hit until their countdown ends. Open Controls to mute attack sounds separately from the crowd.
+
 A/D or left/right: move. W/up: jump. J: strike. K/L/I: fighter abilities. Space: dodge. Q: cycle Ten → Ren → Zetsu. F: shift Ryu between balanced, attack and guard. Gold shows attack and blue shows guard. The 80% focus presets increase or decrease damage dealt and received by 20%. Zetsu suppresses the split. P: pause. Use RESET to leave training or restart. Changing characters and training mode happens between matches. Touch controls appear on narrow screens.
 
-Clean hits score 1, powerful hits score 2. Win at 10 points or a knockout. At 90 seconds, points decide, then health; exact ties draw. Win three matches to finish an exhibition run. Total wins are saved locally when browser storage is available.
+In exhibition, clean hits score 1, powerful hits score 2. Win at 10 points or a knockout. At 90 seconds, points decide, then health; exact ties draw. Win three matches to finish an exhibition run. Total wins are saved locally when browser storage is available.
 
 ## Verify and build
 
 ```sh
-node --test tests/game.test.cjs
+node --test tests/*.test.cjs
 node build.js
 ```
 
-The deployable site is in dist/. netlify.toml configures the build and publish directory. For Netlify manual upload, upload the contents of dist/.
+The static game build is in dist/. Use the local server above for play and an isolated port for testing.
 
-## GitHub / Netlify
+## GitHub checks
 
-Push this directory as a repository, then connect that repository to Netlify. The configuration requires no secrets and no framework preset. A GitHub Actions workflow runs tests and builds the site.
+The GitHub Actions workflow runs regression tests and builds the static site. Hosting is separate. No external hosting provider is required for local development.
 
 See RESEARCH.md for sources, canon distinctions, and intentional simplifications. Character art uses three supplied PNGs. No anime footage or audio is bundled.
 
+
+## Career recovery
+
+Use the same browser profile and local address each time. Switching hosts, ports or browsers gives you separate storage. Progress from a previous hosting origin does not automatically move to localhost.
+
+- **Retry** after allowing browser storage or freeing space. Keep the tab open until the warning clears. Retries save your current career without repeating a fight or purchase.
+- **Compare saves** when another tab has changed the same hunter. Finish the bout, compare the floor, record, funds, equipment and skills, then keep this version or use the device save. Decide later leaves both available while this tab remains open. Both versions are archived locally before replacing one.
+- **Download backup** saves a private JSON recovery file while a warning is present. It is for manual recovery. There is no automatic import. Do not clear browser data to resolve a warning.
+- If a save is unreadable the game protects it and allows temporary play. A closed tab can lose unsaved changes. Use a current browser with Web Locks on localhost. Older game tabs cannot participate in the lock, so close or refresh those first.
 
 ## Tower career
 
@@ -40,7 +55,7 @@ The game opens in Tower Career. New fighters start on floor 1. Use Switch to exh
 
 At floor 200, wins earn prestige instead of Jenny and count toward qualification, with ten wins needed to challenge a Floor Master. A fourth qualifying loss disqualifies you and requires a fresh placement bout. A Floor Master win awards the title and five prestige. Tier prizes between the manga examples, placement thresholds, prestige and gear prices are game rules.
 
-Career progress saves after each completed bout and purchase, separately for each fighter on the current browser. Reopening the game returns you to Tower Career with your last selected fighter. Jenny buys cosmetics and skill ranks. Exhibition and training use the full move set and keep career progress separate.
+The game attempts to save after each completed career bout and purchase, separately for each fighter on the current browser. Reopening the game returns you to Tower Career with your last selected fighter. Jenny buys cosmetics and skill ranks. Exhibition and training use the full move set and keep career progress separate.
 
 New opponents and venues appear on floor 10, 50, 100, 150 and 200. The registration hall and Floor Master challenge have separate arenas. Rivals use different movement speeds, strike ranges, and Nen techniques. The floor 200 qualifying roster rotates through 13 opponents.
 
@@ -55,4 +70,4 @@ New opponents and venues appear on floor 10, 50, 100, 150 and 200. The registrat
 
 Tower Career offers nine aura palettes and eight movement trails. Starlight requires three prestige. At floor 100, invest Jenny in Aura efficiency and Footwork to unlock Steady Ten and Quiet breath. Learning both opens Ren mastery. Each fighter saves their own skills and cosmetics.
 
-For the same local save, always open http://localhost:4173 in the same browser profile. Browser storage on localhost is separate from storage on the published site.
+Close older builds before playing an updated career. For the same local save, always open http://localhost:4173 in the same browser profile. Browser storage on localhost is separate from storage on the published site.

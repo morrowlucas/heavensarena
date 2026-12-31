@@ -1,5 +1,7 @@
 # Arena artwork
 
+M2a uses code-drawn combat silhouettes adapted from the supplied Hisoka and Killua sheets, retaining the original files for portraits and fallback frames. Individual poses use joint motion, cel shading and inked outlines in the same world coordinates. Gon keeps his existing segmented art.
+
 The built-in image generator created the seven original arena paintings and the six-head rival atlas. All arena plates are stored alongside `game.js` as `tower-*.jpg`. The atlas is `rival-heads.png`. The three playable characters still use the original supplied artwork, with in-game edge smoothing and lighting.
 
 The progression takes inspiration from the [multi-ring opening arena](https://hunterxhunter.telepedia.net/wiki/Chapter_44) and the [spectators in the ranked hall](https://hunterxhunter.telepedia.net/wiki/Chapter_45). The crowd counts and its visual growth are game art direction, not exact seating plans from the series.

@@ -1,11 +1,40 @@
 # Heaven’s Arena • development board
 
-| Ready next | In playtesting | Backlog |
-| --- | --- | --- |
-| — | Human playtest • check gold counter warning on touchscreens | Rivalries • opponent memory, dialogue, rematches, evolving moves and streaks |
-| | Human playtest • compare slower and experienced players above floor 100 | Living career • calendar, injuries, sponsors, popularity, achievements, save slots and New Game+ |
-| | | 200s endgame • hidden conditions, paid scouting, title defenses and Battle Olympia |
-| | | Desktop edition • offline installer, save migration and update checks |
+[Audit](CURRENT_STATE.md) · [Acceptance criteria and estimates](ROADMAP.md) · [Playtest procedure](TESTING.md)
+
+| Priority | Backlog | Ready for approval | Active | In verification | Verified |
+|---|---|---|---|---|---|
+| P0 | | | | | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
+| P1 | M2c • Matchups, CI and serving | M2b • Shared move data and drills | | Human review of slow versus experienced play above 100 | **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
+| P2 | M3 • Placement guidance, retry, focus, sound options, mobile presentation | | | Human touchscreen check of gold warning | Browser placement and reload |
+| P3 | M4 • Economy, rival memory, rematches and defense stakes | | | | Existing trees and seat selection |
+| P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
+| P5 | M6 • Olympia, conditions and venue evaluation | | | | |
+
+Move one milestone to Active after its decision. Verification requires test evidence, a playable walkthrough and updated docs. Verified means checked on the named build. Release status is tracked separately in CHANGELOG.md.
+
+## M2a • Verified locally
+
+- [x] Restore centered full-width combat with advanced Nen. Replayed the floor 209 matchup at 1470 × 728.
+- [x] Adapt the supplied Killua and Hisoka designs to scalable combat poses. Check Godspeed trails, Gum attachment and Gon’s charge.
+- [x] Separate nine cast and release cues, count impacts only on contact and add an independent attack sound control.
+- [x] Distinguish critical hits, knockdowns, interruption, evasion, guarded counters and temporary protection.
+- [x] Report method, score, HP, time, decisive move and career outcome. Keep the latest result at Medical.
+- [x] 94 passing tests. Compare 978 simulated bouts against M1. See [test limits](TESTING.md).
+
+## M1 • Verified locally
+
+- [x] Preserve per-fighter v1 careers, legacy balances, progression, equipment and unknown fields.
+- [x] Keep unreadable input intact and warn when progress is temporary. Retry snapshots without replaying rewards or charges.
+- [x] Serialize concurrent writes, show both conflicting careers and archive them before a choice.
+- [x] Verify real two-tab recovery, independent fighters and reload. All 74 tests passed and the 978-bout output matched the previous run byte for byte.
+- [x] Include the recovery suite in GitHub Actions configuration. Local build verified. No remote run or release requested.
+
+[Verification and remaining limitations](TESTING.md) · [Recovery instructions](README.md#career-recovery)
+
+## Earlier ideas on hold
+
+Preserve for later evaluation — evolving rival moves, dialogue and streaks, calendar, injuries, sponsors, popularity, achievements, save slots, New Game+, hidden conditions, scouting, expanded title defenses, Battle Olympia and a desktop installer with save migration and updates. No committed scope or monetization.
 
 ## Done locally
 

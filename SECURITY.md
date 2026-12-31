@@ -1,0 +1,18 @@
+# Security and data integrity
+
+## Verified boundaries
+
+Single-player state is wholly client controlled. There are no account credentials, remote reward endpoints or authoritative online standings in this application. Local edits affect local play. Never treat a browser profile, score or diagnostic snapshot as proof of a competitive result. This is a code and behavior review, not a penetration test.
+
+| Risk | Evidence | Required handling |
+|---|---|---|
+| M1 stale writers | Updated tabs lock the collection and compare the selected hunter against the original snapshot. | Different fighters merge. Divergent versions require explicit selection. A stale decision is rechecked under the same lock. |
+| M1 storage failure | Read and write errors, missing Web Locks and failed settings writes produce visible warnings. | Retry writes the latest snapshot. Temporary updates can be lost on tab closure or crash. |
+| M1 invalid data | Invalid JSON, unsupported versions and invalid recognized fields prevent replacement. | Keep the original bytes intact. Only recovery files and synthetic data belong in manual repair workflows. |
+| P1 local serving | server.js checks directory prefix but serves readable project files, including metadata, and follows symlinks. Loopback only. | Restrict to build outputs or an explicit public list before any broader use. Keep secrets, logs and private documents out of dist. |
+| P1 rendering | roster, ladder, skills and Codex interpolate controlled data into innerHTML. Saved reports use textContent. No confirmed injection in reviewed paths. | Keep user or future network data in text nodes. Validate IDs and ranges at boundaries. Test a restrictive content policy with fonts, images, audio and inline styles before enabling. |
+| P2 release hygiene | GitHub Actions runs local tests and build. | Keep secrets and credentials out of published files. Confirm headers separately if a new host is approved. |
+
+Storage keys are `nen-arena-careers-v1` (hunter records), `nen-arena-lobby-v1` (selected fighter), `nen-wins` `nen-crowd-muted` and `nen-sfx-muted`. See [MDN on origin-scoped persistence](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) and [change notifications to other tabs](https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event). A notification alone cannot serialize two writes. Test overlapping and sequential operations. A pre-upgrade tab may still write the old format. Close old builds before updating. New localStorage keys use the career key followed by `-recovery-`. The original key suffix stores the initial pre-upgrade bytes, each hunter ID stores a latest checkpoint, and choice-UUID records retain competing versions on explicit resolution. An old build can bypass the lock. A later load detects a mismatch against an intact checkpoint and offers comparison. These copies share browser quota and origin with the game. They are neither encrypted nor cloud backups. Clearing site data removes them. Recovery downloads contain personal gameplay history and should stay private.
+
+Never copy a real player profile into tests, publish environment files or print credentials. Keep fixtures synthetic. Avoid clearing storage during repair. No production account system, paid service or destructive migration is approved.

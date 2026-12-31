@@ -1,0 +1,71 @@
+# Verification and playtesting
+
+## M2a • Local verification
+
+94/94 tests passed. tests/combat-feedback.test.cjs covers nine cast and release pairs, canceled charges, guarded and avoided strikes, point labels, knockdown, elapsed time, hit attribution, projectile travel, KO and technical knockout, decisions, forfeits, mute preference and drawing paths. The seed-73 replay used the same seven strategies and three fighters as M1. All 978 bout records matched M1 byte for byte.
+
+Browser walkthrough on isolated origins — Hisoka vs Juno Crest, Nen Observatory 209, with advanced controls at 1470 × 728. A 0–11 technical knockout identified Golden Gate and 22% remaining player HP. A rounding discrepancy was then corrected and covered by a 24.6-second regression fixture. Training checks covered Hisoka, Killua with Godspeed and Gon charging Rock. Verified 844 × 390 landscape and 390 × 844 portrait layouts. All synthetic profiles were separate from normal play.
+
+Limitations — browser viewport emulation does not substitute for native Safari on physical Retina hardware. Cue identity and timing were tested programmatically. Speaker mix and touch comfort still need human evaluation. Rerun the earlier screenshot matchup, KO and counter sequence on a phone before tuning further.
+
+## M1 verification • local
+
+74/74 tests passed, including 14 in tests/saves.test.cjs. The original placement and stale-writer failures were reproduced before the fix. Synthetic cases include older profiles, blocked reads, failed writes, partial checkpoint failure, repeated purchase or reward retries, unavailable locks, delayed lock grants, malformed data, old-build rollback and stale recovery decisions. The same 978 seeded battles produced byte-identical output against the audit baseline.
+
+In two tabs with disposable profiles on port 4196, choose Fight and forfeit twice in the first tab and once in the second. Compare the competing careers in tab two. Selecting the 304 Jenny device record survived reload. After fixing stale result text, repeated the test with 456 versus 608 Jenny. Choosing 608 returned immediately to the correct lobby. Concurrent Gon and Killua bouts then persisted five bouts and 760 Jenny for Gon and one bout and 152 Jenny for Killua after reload. Never perform forfeits on a real profile.
+
+Run all test suites and a clean build for every change. The simulated store tests cover denied access, quota and legacy-tab behavior. Actual browser testing covered divergent and concurrent saves on the updated build. Real device storage eviction, browser-specific file origins and every older client were not tested. No remote CI run or deployment for M1.
+
+## Audit run • ab1a22c
+
+- Node 24.24.0, 60/60 passing, no skipped tests. Clean temporary build produced 24 files, approximately 20 MiB. Eleven source and configuration hashes matched main.
+- A fresh local browser origin showed Gon on 1 with zero Jenny. Fight showed Mara Flint, Kiln Hammer and the 100 unlock. Movement and J produced a KO. The result awarded 152 Jenny and floor 30. Reload restored both and showed “1 bouts”. Codex → Fighters exposed all three profiles and Gon’s base costs. Fix singular copy with M3.
+- One seeded run of seven strategies per hunter produced 978 bouts and 12 titles in 21 careers. See [balance](BALANCE.md). The runner records all non-wins as losses and uses a 70-bout cap. It may attempt Hisoka’s card before 200. Log rejected actions before interpreting those matchups.
+- Reproduced stale snapshot, failed writes and malformed data replacement using isolated storage. Replaced playSfx in the harness with a cue recorder. Killua’s slot 0 requested godspeed and slot 2 requested nen. This checked routing, not acoustic quality.
+- Unverified this pass — human cohorts, real phones, screen readers, Safari-specific timing, audio mix, full live campaign, all 21 seat fights, cold-load and frame percentiles. The public build was inspected read-only. Keep earlier [playtest reports](PLAYTEST.md) separate.
+
+## Reproduction
+
+Run from a clean game checkout. Use a different local port and disposable browser profile for each new test campaign. Never clear a user’s saves.
+
+```sh
+node --test tests/*.test.cjs
+node build.js
+node tests/climb.cjs 1 > /tmp/arena-audit.json
+node tests/climb.cjs 3 > /tmp/arena-balance.json
+node tests/climb.cjs 3 reactive > /tmp/arena-reactive.json
+PORT=4187 node server.js
+```
+
+First seed 73, increments 271. The longer runs are optional for change comparisons. Store results outside dist. Compare title counts, non-wins, HP, elapsed game time, actions, floor and spending per fighter and strategy. Include multiple seats, rejected moves and slower decisions. Do not infer human win rates from AI scripts.
+
+### Historical reproductions on ab1a22c — see tests/saves.test.cjs for current assertions
+
+```js
+const H = require("./tests/harness.cjs")
+const db = new Map()
+const first = H(db), second = H(db)
+first.run("selected='gon';saveCareer({...careerFor(selected),floor:100,jenny:500})")
+second.run("selected='killua';saveCareer({...careerFor(selected),floor:30})")
+console.log(H(db).run("careerFor('gon').floor")) // observed 1, expect 100
+const denied = H({get:()=>null,set:()=>{throw Error("blocked")}})
+denied.run("saveCareer({...careerFor(selected),floor:50})")
+console.log(denied.run("careerFor(selected).floor")) // 50 only in memory
+const bad = new Map([["nen-arena-careers-v1","{bad"]])
+H(bad).run("saveCareer(careerFor(selected))")
+console.log(bad.get("nen-arena-careers-v1")==="{bad") // false, expect true
+```
+
+## Acceptance matrix for future changes
+
+| Perspective | Steps | Pass condition |
+|---|---|---|
+| New player | Open lobby, use Fight, move, strike, dodge, reach result and return. | Placement goal, locked skills and next action are visible. Exactly one award, no page scroll. |
+| Returning casual | Reload at 100, demote, change fighters, revisit clinic and outfitter, reload again. | Correct floor, peak, Jenny, selected gear, training and report per hunter. No unexpected spending. |
+| Experienced | Request R, interrupt with Gyo, test En at .35 s and 205 units, bait guarded counter, use each capstone. | Cue timing matches resolution at 30/60/120 Hz. No duplicate score or effect. |
+| Fan | Compare profile, Codex, practice and ranked versions of each move. | Affinities, costs, restrictions, sounds and learned effects agree. Adaptations clearly identified. |
+| Endgame | Simulate day 89/90, fourth loss, tenth win, choose 230 and 250, challenge and defend. | Correct resets, title and prestige, zero 200s cash, no claim of playable Olympia. |
+| Input and access | Desktop, 390×844 portrait, 844×390 landscape, keyboard only, touch, reduced motion, muted, blur and return. | Both fighters and controls visible, focus recoverable, no stuck input, counter readable without color or audio. |
+| Recovery | Denied reads and writes, full quota, invalid JSON, legacy balances, overlapping tabs, failed sprite and offline fonts. | No undetected progress loss, duplicate action or permanently disabled entry without recovery. |
+
+The check workflow includes save assertions. Future additions include source syntax, asset manifest verification and a short seeded smoke run. Keep expensive simulations out of the fast path. Browser verification must cover actual event listeners and image decoding, which the VM skips.

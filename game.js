@@ -723,26 +723,236 @@ let boutElapsed = 0;
 let masterSeat = 230;
 const PREP_DAYS = 90;
 const ROUND_SECONDS = 180;
-let profiles = {};
-try {
-  const saved = JSON.parse(localStorage.getItem(CAREER_KEY) || "{}");
-  if (saved && typeof saved === "object" && !Array.isArray(saved))
-    profiles = saved;
-  const lobby = JSON.parse(localStorage.getItem(CAREER_LOBBY_KEY) || "null");
-  if (lobby && Object.hasOwn(FIGHTERS, lobby.fighter)) {
-    selected = lobby.fighter;
-  }
-} catch {}
-
-function saveLobby() {
-  try {
-    localStorage.setItem(
-      CAREER_LOBBY_KEY,
-      JSON.stringify({ fighter: selected }),
-    );
-  } catch {}
+// The shared v1 collection remains readable by existing installations.
+// Stored snapshots are immutable. Pending snapshots replace earlier retries,
+// so retrying never calls a reward, lesson or purchase handler twice.
+const RECOVERY_KEY = CAREER_KEY + "-recovery-";
+const saveLimits = {
+  floor:200, peak:200, jenny:Number.MAX_SAFE_INTEGER, prestige:Number.MAX_SAFE_INTEGER,
+  bouts:Number.MAX_SAFE_INTEGER, wins:10, losses:3, lessons:31, training:3,
+  footwork:2, flow:1, breath:1, mastery:1, masterFloor:250, prepDay:89
+};
+const temporary = "Career unsaved. Keep this tab open and retry.";
+const malformed = "Unreadable career data. Original protected. Playing temporarily.";
+const noLock = "Saving unavailable. Use a current browser on localhost. Keep this tab open.";
+const sameRecord = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+const isRecord = value => value && typeof value==="object" && !Array.isArray(value);
+function supportedVersion(data){
+  return ["version","schemaVersion"].every(key=>!Object.hasOwn(data,key) || data[key]===1);
 }
-
+function validCareer(p) {
+  if (!isRecord(p) || !supportedVersion(p)) return false;
+  for (const [k,max] of Object.entries(saveLimits)) {
+    if (!Object.hasOwn(p,k)) continue;
+    const value=p[k];
+    if (!Number.isSafeInteger(value) || value<0 || value>max) return false;
+    if ((k==="floor" || k==="peak") && value!==1 && (!value || value%10)) return false;
+  }
+  if (p.master && !(p.masterFloor>=230)) return false;
+  for (const k of ["registered","master","nen"])
+    if (Object.hasOwn(p,k) && typeof p[k]!=="boolean") return false;
+  for (const k of ["lastReport","color","trail"])
+    if (Object.hasOwn(p,k) && typeof p[k]!=="string") return false;
+  return !Object.hasOwn(p,"owned") || (Array.isArray(p.owned) && p.owned.every(i=>typeof i==="string"));
+}
+function readCareers(){
+  const raw=localStorage.getItem(CAREER_KEY);
+  if(raw===null)return {};
+  const data=JSON.parse(raw);
+  if(!isRecord(data) || !supportedVersion(data) ||
+    (Object.keys(data).length && !Object.keys(FIGHTERS).some(id=>Object.hasOwn(data,id))))
+    throw new SyntaxError();
+  for(const id of Object.keys(FIGHTERS))
+    if(Object.hasOwn(data,id) && !validCareer(data[id]))throw new SyntaxError();
+  return data;
+}
+let profiles={}, baseline={}, saveError="", writing=false, loaded=false;
+const pending=new Set(), conflicts=new Map(), preferenceWrites=new Map();
+function saveStatus(){
+  const id=conflicts.keys().next().value;
+  const message=saveError || (id ? FIGHTERS[id].name+" · Two career versions. Review before leaving." :
+    preferenceWrites.size ? "Settings or exhibition record unsaved. Retry before leaving." :
+    pending.size ? "Saving career…" : "");
+  $("#save-warning").hidden=!message;
+  $("#save-note").textContent=message;
+  $("#save-review").hidden=!id;
+  $("#save-review").disabled=writing;
+  $("#save-retry").hidden=writing || (!saveError && !preferenceWrites.size);
+  $("#save-export").hidden=!saveError && !id;
+}
+function savePreference(key,value){
+  preferenceWrites.set(key,value);
+  try {
+    localStorage.setItem(key,value);
+    preferenceWrites.delete(key);
+  } catch {} // Pending preference writes remain visible and retryable.
+  saveStatus();
+}
+function saveLobby(){
+  savePreference(CAREER_LOBBY_KEY,JSON.stringify({fighter:selected}));
+}
+function loadCareers(){
+  const disk=readCareers();
+  for(const id of Object.keys(FIGHTERS)){
+    if(pending.has(id))continue;
+    const copy=localStorage.getItem(RECOVERY_KEY+id);
+    const prior=copy===null ? undefined : JSON.parse(copy);
+    if(copy!==null && !validCareer(prior))throw new SyntaxError();
+    baseline[id]=disk[id];
+    profiles[id]=disk[id];
+    // Older builds do not update the checkpoint when they rewrite v1.
+    if(prior && !sameRecord(prior,disk[id])){
+      profiles[id]=prior;
+      pending.add(id);
+      conflicts.set(id,disk[id]);
+    }
+  }
+}
+function saveFailure(e){
+  saveError=e instanceof SyntaxError ? malformed : temporary;
+  saveStatus();
+}
+try { loadCareers(); loaded=true; } catch(e) { saveFailure(e); }
+try {
+  const lobby=JSON.parse(localStorage.getItem(CAREER_LOBBY_KEY)||"null");
+  if(lobby && Object.hasOwn(FIGHTERS,lobby.fighter))selected=lobby.fighter;
+} catch {}
+function saveCareer(profile){
+  const old=profiles[selected]||{};
+  const next={...old,...profile,peak:Math.max(profile.peak||1,profile.floor)};
+  // Preserve future fields and unrecognized cosmetic IDs from older saves.
+  if(old.owned)next.owned=[...new Set([...old.owned,...(next.owned||[])])];
+  profiles[selected]=next;
+  pending.add(selected);
+  flushCareers();
+}
+function archiveVersions(id,disk,local,checkpoint){
+  const key=RECOVERY_KEY+"choice-"+crypto.randomUUID();
+  localStorage.setItem(key,JSON.stringify({id,disk,local,checkpoint}));
+}
+function commitPending(choice){
+  const disk=readCareers();
+  for(const id of [...pending]){
+    const local=profiles[id], stored=disk[id];
+    const backupKey=RECOVERY_KEY+id;
+    const raw=localStorage.getItem(backupKey);
+    const backup=raw===null ? undefined : JSON.parse(raw);
+    if(!validCareer(local) || (raw!==null && !validCareer(backup)))throw new SyntaxError();
+    const deciding=choice?.id===id && betweenBouts() && sameRecord(choice.disk,stored) && sameRecord(choice.local,local);
+    if(!sameRecord(stored,local) && (conflicts.has(id) || !sameRecord(baseline[id],stored) ||
+        (backup && !sameRecord(backup,stored) && !sameRecord(backup,local)))){
+      if(!deciding){
+        conflicts.set(id,stored);
+        continue;
+      }
+      archiveVersions(id,stored,local,backup);
+    }
+    const keepDisk=deciding && choice.useDisk;
+    const next=keepDisk ? stored : local;
+    if(!keepDisk && !sameRecord(stored,next)){
+      // Preserve the exact pre-upgrade bytes before extending legacy records.
+      const originalKey=RECOVERY_KEY+"original";
+      if(raw===null && localStorage.getItem(CAREER_KEY)!==null && localStorage.getItem(originalKey)===null)
+        localStorage.setItem(originalKey,localStorage.getItem(CAREER_KEY));
+      disk[id]=next;
+      localStorage.setItem(CAREER_KEY,JSON.stringify(disk));
+    }
+    if(next) localStorage.setItem(backupKey,JSON.stringify(next));
+    else localStorage.removeItem(backupKey);
+    profiles[id]=baseline[id]=next;
+    pending.delete(id);
+    conflicts.delete(id);
+  }
+  if(choice && !conflicts.has(choice.id) && selected===choice.id){
+    refreshCareer();
+    if(choice.useDisk && careerMode && betweenBouts()){
+      $("#career-message").textContent="";
+      returnToLobby();
+    }
+  }
+}
+function flushCareers(choice){
+  if(writing)return;
+  writing=true;
+  saveStatus();
+  function done(error){
+    writing=false;
+    if(error)saveFailure(error);
+    else {saveError="";saveStatus();}
+  }
+  try{
+    if(!navigator.locks?.request){
+      writing=false;
+      saveError=noLock;
+      saveStatus();
+      return;
+    }
+    // Only synchronous storage calls inside the exclusive lock.
+    navigator.locks.request(CAREER_KEY,()=>{
+      if(!loaded){
+        // Recover other hunters after a denied startup read without replacing
+        // any temporary progress made while storage was inaccessible.
+        loadCareers();
+        loaded=true;
+        refreshCareer();
+      }
+      if(pending.size)commitPending(choice);
+      done();
+    }).catch(done);
+  } catch(e){done(e);}
+}
+$("#save-retry").onclick=()=>{
+  for(const [key,value] of [...preferenceWrites])savePreference(key,value);
+  if(saveError || pending.size)flushCareers();
+};
+function describeVersion(p,id){
+  if(!p)return "No career on disk";
+  const lessons=(specialties[id]||[]).filter((_,i)=>p.lessons & (1<<i)).map(item=>item[0]);
+  const skills=Object.keys(SKILLS).filter(k=>p[k]).map(k=>SKILLS[k].name+" "+p[k]);
+  return "Floor "+(p.masterFloor||p.floor||1)+" · "+(p.bouts||0)+(p.bouts===1?" bout":" bouts")+" · "+
+    (p.jenny||0).toLocaleString()+" Jenny · "+(p.prestige||0)+" prestige · "+
+    (p.lastReport||"No report")+" · "+(p.color||"original")+" / "+(p.trail||"none")+
+    " · "+(p.owned?.length||0)+" items · "+([...skills,...lessons].join(", ")||"No skills learned")+
+    (p.floor===200?" · "+(p.wins||0)+" wins / "+(p.losses||0)+" losses":"");
+}
+$("#save-review").onclick=()=>{
+  const id=conflicts.keys().next().value;
+  if(!id || writing)return;
+  const disk=conflicts.get(id), local=profiles[id];
+  const dialog=$("#save-dialog");
+  $("#review-name").textContent=FIGHTERS[id].name;
+  $("#review-local").textContent=describeVersion(local,id);
+  $("#review-disk").textContent=describeVersion(disk,id);
+  $("#keep-disk").disabled=!disk || !betweenBouts();
+  $("#keep-local").disabled=!betweenBouts();
+  $("#review-help").textContent=betweenBouts()
+    ? "Choose one career. Both versions will be archived on this device first."
+    : "Finish the bout before choosing a version.";
+  const choose=useDisk=>{
+    dialog.close();
+    if(betweenBouts())flushCareers({id,disk,local,useDisk});
+  };
+  $("#keep-disk").onclick=()=>choose(true);
+  $("#keep-local").onclick=()=>choose(false);
+  $("#review-close").onclick=()=>dialog.close();
+  dialog.showModal();
+};
+$("#save-export").onclick=()=>{
+  let original;
+  try{original=localStorage.getItem(CAREER_KEY);}catch{}
+  const file=new Blob([JSON.stringify({original,profiles,selected,conflicts:Object.fromEntries(conflicts)},null,2)],{type:"application/json"});
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(file);
+  link.download="arena-career-recovery.json";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+addEventListener("beforeunload",e=>{
+  if(!pending.size)return;
+  e.preventDefault();
+  e.returnValue=true;
+});
+saveStatus();
 function careerFor(id) {
   const saved = profiles[id] || {};
   const number = (key, min, max) =>
@@ -786,13 +996,6 @@ function careerFor(id) {
         ? saved.trail
         : "none",
   };
-}
-function saveCareer(profile) {
-  profile.peak=Math.max(profile.peak||1,profile.floor);
-  profiles[selected] = profile;
-  try {
-    localStorage.setItem(CAREER_KEY, JSON.stringify(profiles));
-  } catch {}
 }
 function prizeFor(floor) {
   if (floor >= 200) return 0;
@@ -1252,7 +1455,7 @@ function frameScene(surface,center,span){
   const box=surface.parentElement;
   if(!box || window.innerWidth>window.innerHeight)return;
   const available=box.clientWidth;
-  const width=Math.min(box.clientHeight*1200/surface.height,available*1200/span);
+  const width=Math.min(box.clientHeight*1200/(surface===canvas?560:surface.height),available*1200/span);
   const left=Math.max(available-width,Math.min(0,available/2-center*width/1200));
   surface.style.setProperty("--frame-width",width+"px");
   surface.style.setProperty("--frame-left",left+"px");
@@ -1359,7 +1562,7 @@ function refreshCareer() {
   $(".vista").style.backgroundImage = 'linear-gradient(95deg,#0b1719 4%,#111e26ac 46%,transparent),url("' +
     ART_URLS[["gym","courtyard","skyline","observatory","crown"][tier]] + '")';
   $("#room-status").textContent = FIGHTERS[selected].name + "  /  " +
-    $("#career-floor").textContent + "  /  " + progress.bouts + " bouts";
+    $("#career-floor").textContent + "  /  " + progress.bouts + (progress.bouts===1?" bout":" bouts");
   $("#suite-tier").textContent = ["Shared quarters","Private room","Sky suite","Penthouse","Master’s residence"][tier];
   $("#suite-info").textContent = ["A private room opens on floor 100.",
     "Private training available. Reach 150 for a sky suite.", "Reach 200 for a penthouse.",
@@ -1492,7 +1695,7 @@ function fighter(id, x, team) {
     attack: null,
     pose: 0,
     stun: 0,
-    inv: 0,
+    inv: 0, evading:0,
     dodge: 0,
     velocityX: 0,
     trailClock: 0,
@@ -1516,6 +1719,17 @@ let crowdSource;
 let crowdMuted = false;
 const crowdBuffers = {};
 let sfxMuted = false;
+try {sfxMuted=localStorage.getItem("nen-sfx-muted")==="true";}catch{}
+function showSfxSetting(){
+  $("#sfx-volume").textContent=sfxMuted?"Attack sounds · Off":"Attack sounds · On";
+  $("#sfx-volume").setAttribute?.("aria-pressed",String(!sfxMuted));
+}
+$("#sfx-volume").onclick=()=>{
+  sfxMuted=!sfxMuted;
+  savePreference("nen-sfx-muted",String(sfxMuted));
+  showSfxSetting();
+};
+showSfxSetting();
 try {
   crowdMuted = localStorage.getItem("nen-crowd-muted") === "true";
 } catch {}
@@ -1547,23 +1761,33 @@ function prepareCrowdSound() {
   }
   if (crowdAudio.state === "suspended") crowdAudio.resume().catch(() => {});
 }
-function playSfx(name) {
-  if (sfxMuted || !crowdAudio || crowdAudio.state !== "running") return;
-  const now = crowdAudio.currentTime;
-  const gain = crowdAudio.createGain();
-  const osc = crowdAudio.createOscillator();
-  const filter = crowdAudio.createBiquadFilter();
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(name === "punch" ? 0.24 : 0.18, now + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + (name === "godspeed" ? 0.24 : 0.18));
-  filter.type = name === "gum" ? "lowpass" : "bandpass";
-  filter.frequency.value = name === "jajanken" ? 480 : name === "godspeed" ? 1800 : 720;
-  osc.type = name === "godspeed" ? "sawtooth" : "triangle";
-  osc.frequency.setValueAtTime(name === "jajanken" ? 120 : name === "gum" ? 280 : name === "godspeed" ? 900 : 95, now);
-  osc.frequency.exponentialRampToValueAtTime(name === "godspeed" ? 220 : name === "gum" ? 110 : 48, now + 0.18);
-  osc.connect(filter).connect(gain).connect(crowdAudio.destination);
-  osc.start(now);
-  osc.stop(now + 0.26);
+// Start and release envelopes are deliberately separate. Interrupted casts
+// never play a release or impact. Frequencies describe short sound effects.
+const abilityCues={
+  gon:["rock","scissors","paper"],killua:["palm","bolt","godspeed"],hisoka:["gum","card","recoil"]
+};
+const soundShapes={
+  rock:["triangle",55,170,.52],scissors:["sawtooth",1150,340,.13],paper:["sine",280,770,.2],
+  palm:["square",370,85,.09],bolt:["sawtooth",1480,95,.24],godspeed:["sawtooth",380,1650,.32],
+  gum:["sine",185,630,.29],card:["triangle",1780,660,.08],recoil:["triangle",620,112,.21],
+  punch:["triangle",160,38,.115],heavy:["triangle",230,30,.23],block:["square",350,140,.07]
+};
+function playSfx(name,phase="impact"){
+  if(sfxMuted || crowdAudio?.state!=="running")return;
+  const [type,start,end,duration]=soundShapes[name];
+  const release=phase==="release";
+  const length=release?Math.min(.15,duration):duration;
+  const now=crowdAudio.currentTime;
+  const gain=crowdAudio.createGain(),osc=crowdAudio.createOscillator();
+  osc.type=type;
+  osc.frequency.setValueAtTime(release?end:start,now);
+  osc.frequency.exponentialRampToValueAtTime(release?start:end,now+length);
+  gain.gain.setValueAtTime(.0001,now);
+  const peak=phase==="impact" ? .23 : phase==="cast" ? .075 : .12;
+  gain.gain.exponentialRampToValueAtTime(peak*(type==="triangle"||type==="sine"?1:.38),now+.006);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+length);
+  osc.connect(gain).connect(crowdAudio.destination);
+  osc.start(now);osc.stop(now+length+.01);
 }
 function reactCrowd(cue, label) {
   if (practice) return;
@@ -1602,9 +1826,7 @@ $("#crowd-volume").onclick = () => {
   if (crowdMuted) stopCrowdSound();
   else prepareCrowdSound();
   $("#crowd-volume").textContent = crowdMuted ? "Crowd: muted" : "Crowd: on";
-  try {
-    localStorage.setItem("nen-crowd-muted", String(crowdMuted));
-  } catch {}
+  savePreference("nen-crowd-muted",String(crowdMuted));
 };
 
 let intro = 0, impactShot = null, finale = null, cracks = [];
@@ -1640,6 +1862,7 @@ function reset() {
   }
   const bout = careerMatch || (profile ? towerBout(profile,masterSeat) : null);
   activeVenue = bout?.venue || null;
+  $(".stage").style.setProperty?.("--wings", "url("+ART_URLS[activeVenue?.motif || "observatory"]+")");
   if (bout) {
     enemy.rival = bout.rival;
     enemy.pressure = tierPressure(bout);
@@ -1722,6 +1945,9 @@ function showOverlay(title, sub, button) {
   $("#back-lobby").hidden = !careerMode || mode !== "over";
   $("#hunters").disabled=$("#career-toggle").disabled=!betweenBouts();
   $("#overlay").hidden = !!finale;
+  $("#bout-details").hidden=mode!=="over";
+  $("#overlay .eyebrow").hidden=mode==="over";
+  $("#overlay .eyebrow").textContent=mode==="paused"?"MATCH PAUSED":"YOUR NEXT CHALLENGE AWAITS";
   $("#overlay h2").textContent = title;
   $("#overlay p").textContent = sub;
   $("#start").innerHTML = button + " <span>↗</span>";
@@ -2085,6 +2311,12 @@ function readout(w, f) {
       " / 100 · " +
       (auraRate(f)>0?"+":"")+auraRate(f)+"/s"
     : "NEN LOCKED";
+  const protection=$("#"+w+"-protection");
+  protection.hidden=!(f.inv>0 || f.attack?.counter || f.defenseCue);
+  const cue=f.defenseCue?.label;
+  protection.textContent=f.attack?.counter
+    ? (cue==="BLOCKED"?"BLOCKED · DODGE":"⚠ COUNTER · DODGE")
+    : cue || (f.inv>0?(f.evading>0?"DODGE":"PROTECTED")+" · "+(Math.ceil(f.inv*10)/10).toFixed(1)+"s":"");
   $("#" + w + "-tech").textContent = tech;
   $("#" + w + "-target").textContent = zone;
   $("#" + w + "-split").style.width = (off ? 0 : pct) + "%";
@@ -2194,7 +2426,7 @@ function action(k) {
     player.dodge = DODGE_TIME;
     player.velocityX = 0;
     player.dodgeDir = keys.has("a") ? -1 : keys.has("d") ? 1 : player.face;
-    player.inv = 0.38;
+    player.inv = player.evading = 0.38;
     player.attack = null;
     burst(player.x, 435 - player.y, 12, FIGHTERS[player.id].color);
   }
@@ -2203,7 +2435,7 @@ const normalize = (k) =>
   ({ ArrowLeft: "a", ArrowRight: "d", ArrowUp: "w", ArrowDown: "s" })[k] ||
   k.toLowerCase();
 addEventListener("keydown", (e) => {
-  if($("#help-dialog").open)return;
+  if($("#help-dialog").open || $("#save-dialog").open)return;
   if(panelOpen){
     if(e.key==="Escape"){e.preventDefault();showPanel();}
     return;
@@ -2321,7 +2553,7 @@ function ability(f, i) {
   }
   f.pose = f.attack.total + 0.3;
   if (f.team === 0) {
-    playSfx(f.id === "gon" && i === 0 ? "jajanken" : f.id === "killua" && i === 0 ? "godspeed" : f.id === "hisoka" && i === 0 ? "gum" : "nen");
+    playSfx(abilityCues[f.id][i],"cast");
   }
   if (f.team === 0) toast(m[0].toUpperCase());
 }
@@ -2374,13 +2606,38 @@ function respond(f,d){
   toast(f.heavy?"HEAVY COUNTER · Dodge or jump":"COUNTER · Dodge or step away");
   return true;
 }
+function attackName(f,a){
+  if(a.kind==="ability")return movesFor(f)[a.i][0];
+  if(a.signature && f.rival)return rivalSkill(f.rival).move[0];
+  if(a.counter)return a.damage>=20?"Heavy counter":"Counter";
+  return a.ko?"Ko strike":f.god>0?"Godspeed strike":"Strike";
+}
+function defended(b,label){
+  b.defenseCue={label,time:label==="PROTECTED"?Math.min(b.inv,.46):.46};
+  if(label==="BLOCKED")playSfx("block");
+  return false;
+}
+function resultDetails(forced,win,draw){
+  const victor=win?player:enemy, loser=win?enemy:player;
+  const method=forced?"Forfeit":draw?"Time expired":loser.hp<=0?"Knockout":
+    victor.score>=pointLimit()?"Technical knockout":player.score===enemy.score?"Health decision":"Points decision";
+  const ending=!forced&&!draw&&(loser.hp<=0||victor.score>=pointLimit())?victor.lastContact:null;
+  const score=careerMatch?.floor===1?"Placement":"You "+player.score+"–"+enemy.score+" Rival";
+  const hp=Math.ceil(player.hp/player.maxHp*100);
+  const seconds=Math.floor(boutElapsed+1e-9);
+  return {method,seconds,summary:score+"  ·  "+hp+"% HP  ·  "+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0"),
+    decisive:ending?(win?"You":"Rival")+" · "+ending:""};
+}
 function hit(a, b, damage, kind, power = output(a), contact) {
-  if (kind !== "projectile" && Math.abs(a.y - b.y) > 110)return false;
+  if (kind !== "projectile" && Math.abs(a.y - b.y) > 110)return defended(b,"EVADED");
   if (b.attack?.counter) {
     burst(b.x+b.face*33,366-b.y,6,"#ffc65a");
-    return false;
+    return defended(b,"BLOCKED");
   }
-  if(b.inv>0)return false;
+  if(b.inv>0)return defended(b,b.evading>0?"DODGED":"PROTECTED");
+  const interrupted=b.attack?.kind==="ability";
+  a.lastContact=contact?.name || a.resolvingName || (kind==="strike"?"Strike":"Nen");
+  b.defenseCue=null;
   const amount =
     damage *
     power *
@@ -2431,11 +2688,12 @@ function hit(a, b, damage, kind, power = output(a), contact) {
     };
   }
   if (kind === "strike") {
-    if (a.team === 0) playSfx("punch");
+
     a.punch = 0.176;
     a.lunge = 0.17;
     a.lungeDistance = Math.max(2, Math.min(47, Math.abs(b.x - a.x) - 61));
   }
+  playSfx(critical || down?"heavy":"punch");
   if (!reduced) hitPause = Math.max(hitPause, critical ? 0.055 : 0.031);
   b.pose = b.punch = 0;
   if (b.attack && b.attack.kind === "ability") {
@@ -2451,10 +2709,11 @@ function hit(a, b, damage, kind, power = output(a), contact) {
     direction,
     critical,
     damage: Math.round(amount),
-    duration: 0.53,
-    life: 0.53,
+    interrupted,
+    duration: 0.69,
+    life: 0.69,
     color: auraColor(a),
-    text: down
+    text: practice || careerMatch?.floor===1 ? (critical?"CRITICAL HIT":"CLEAN HIT") : down
       ? `${critical ? "CRITICAL +2" : "CLEAN +1"} · DOWN +1`
       : critical
         ? "CRITICAL HIT +2"
@@ -2463,6 +2722,11 @@ function hit(a, b, damage, kind, power = output(a), contact) {
   return true;
 }
 function resolve(f, a) {
+  f.resolvingName=attackName(f,a);
+  try {return resolveAction(f,a);}
+  finally {f.resolvingName=null;}
+}
+function resolveAction(f, a) {
   const target = f === player ? enemy : player;
   const dist = Math.abs(f.x - target.x);
   const forward = (target.x - f.x) * f.face > 0;
@@ -2479,7 +2743,7 @@ function resolve(f, a) {
       return;
     }
     const skill = rivalSkill(f.rival);
-    if (skill.form === "sweep" && target.y > 34) return;
+    if (skill.form === "sweep" && target.y > 34) return defended(target,"EVADED");
     if (dist < a.range && forward && hit(f, target, a.damage, "strike"))
       applyCondition(f, target, skill);
     return;
@@ -2492,13 +2756,14 @@ function resolve(f, a) {
   }
   const id = f.id,
     i = a.i;
+  if(!f.team)playSfx(abilityCues[id][i],"release");
   colorEffect(
     f,
     a,
     target,
     dist < a.range &&
       forward &&
-      target.inv <= 0 &&
+      target.inv <= 0 && !target.attack?.counter &&
       Math.abs(f.y - target.y) <= 110,
   );
   if (id === "killua" && i === 2) {
@@ -2511,7 +2776,7 @@ function resolve(f, a) {
       x: f.x + f.face * 46,
       y: 365 - f.y,
       dir: f.face,
-      owner: f,
+      owner: f, name:f.resolvingName,
       power: output(f),
       damage: a.damage,
       life: 1.5,
@@ -2592,18 +2857,15 @@ function resolveRivalMove(f, target, attack, dist, forward) {
     return;
   }
   if ((!forward && form !== "blast") || dist >= attack.range) return;
-  if (form === "sweep" && target.y > 34) return;
+  if (form === "sweep" && target.y > 34) return defended(target,"EVADED");
   if (rush && Math.abs(f.y-target.y) <= 110)
     f.x += f.face * Math.min(form === "drive" ? 150 : 100, Math.max(0, dist-80));
   if (hit(f, target, attack.damage, "nen")) applyCondition(f, target, skill);
 }
 // Effect positions are in arena space. Projectiles and the gum tether use live combat positions.
 function colorEffect(f, a, target, connected) {
-  const kind = {
-    gon: ["rock", "scissors", "paper"],
-    killua: ["palm", "bolt", "speed"],
-    hisoka: ["gum", "card", "recoil"],
-  }[f.id][a.i];
+  const cue=abilityCues[f.id][a.i];
+  const kind=cue==="godspeed"?"speed":cue;
   const duration = kind === "gum" ? 0.5 : kind === "speed" ? 0.72 : 0.43;
   const end = connected ? target.x : f.x + f.face * Math.min(a.range, 310);
   effects.push({
@@ -2687,7 +2949,8 @@ function gum(x, y, X, Y, bend, width) {
   }
   ctx.restore();
 }
-function drawCharge(f) {
+const gumHands=new WeakMap();
+function drawCharge(f,wrist) {
   const { i, t, total } = f.attack,
     q = 1 - t / total;
   ctx.save();
@@ -2731,10 +2994,10 @@ function drawCharge(f) {
     if (i === 0) {
       const length = Math.min(380, Math.abs(target.x - f.x)),
         u = q * q * (3 - 2 * q);
-      const start = Math.min(91, length * 0.68);
+      const start = wrist?.x ?? Math.min(91, length * 0.68), startY=wrist?.y ?? -150;
       const X = start + (length - start) * u,
-        Y = -150 + (f.y - target.y + 42) * u;
-      gum(start, -150, X, Y, (1 - u) * 56 * Math.sin(q * 8), 12 - 8 * u);
+        Y = startY + (f.y - target.y -108 - startY) * u;
+      gum(start, startY, X, Y, (1 - u) * 56 * Math.sin(q * 8), 12 - 8 * u);
       glow(X, Y, 17, "#ff58b2");
     } else if (i === 1) {
       for (let j = -1; j < 2; j++) {
@@ -2760,9 +3023,10 @@ function drawRelease(e) {
   }
   ctx.save();
   if (k === "gum") {
-    const x =
-        e.from.x + e.face * Math.min(91, Math.abs(e.to.x - e.from.x) * 0.68),
-      y = 324 - e.from.y;
+    const point=gumHands.get(e.from);
+    const hand=point && ctx.getTransform().inverse().transformPoint(point);
+    const x=hand?.x ?? e.from.x + e.face * Math.min(91, Math.abs(e.to.x-e.from.x)*.68);
+    const y=hand?.y ?? 324-e.from.y;
     const X = e.connected ? e.to.x : e.end + (x - e.end) * q,
       Y = e.connected ? 370 - e.to.y : y + 32 * q;
     const bend = q < 0.25 ? 3 : Math.sin(q * 12) * q * 39;
@@ -2883,6 +3147,7 @@ function updateFighter(f, dt) {
     (!f.ghosts.length || f.ghosts.at(-1).life < 0.19)
   )
     f.ghosts.push({ x: f.x, y: f.y, face: f.face, life: 0.23 });
+  if(f.defenseCue && (f.defenseCue.time-=dt)<=0)f.defenseCue=null;
   const previousDodge = f.dodge;
   f.attackCool = Math.max(0, f.attackCool - dt);
   f.cool = f.cool.map((c) => Math.max(0, c - dt));
@@ -2890,7 +3155,7 @@ function updateFighter(f, dt) {
     "reply", "replyRest", "comboTime",
     "guardWindow",
     "stun",
-    "inv",
+    "inv", "evading",
     "pose",
     "dodge",
     "god",
@@ -3157,7 +3422,7 @@ function tick(dt, renderHud = true) {
       const connected = hit(p.owner, t, p.damage, "projectile", p.power, {
         x: contactX,
         y: p.y,
-        direction: p.dir,
+        direction: p.dir, name:p.skill?.move[0] || p.name,
       });
       if (connected && p.skill) applyCondition(p.owner, t, p.skill);
       p.life = 0;
@@ -3181,7 +3446,8 @@ function tick(dt, renderHud = true) {
     for (const f of [player, enemy]) {
       f.x = f.team ? 860 : 340;
       f.face = f.team ? -1 : 1;
-      f.y = f.vy = f.stun = f.knockdown = f.dodge = f.pose = f.inv = 0;
+      f.y = f.vy = f.stun = f.knockdown = f.dodge = f.pose = f.inv = f.evading = 0;
+      f.defenseCue=null;
       clearDiscipline(f);
       f.reply=f.replyRest=f.chain=f.comboTime=0;
       f.pull = f.attack = f.shove = f.snare = null;
@@ -3241,6 +3507,10 @@ function finish(forced) {
           : "Crowd applauds · Decision",
     );
   }
+  const result=resultDetails(forced,win,draw);
+  $("#bout-method").textContent=result.method;
+  $("#bout-stats").textContent=result.summary;
+  $("#bout-move").textContent=result.decisive;
   if (careerMatch) {
     const report = (forced ? "Forfeit" : win ? "Win" : draw ? "Draw" : "Loss") + " vs " + careerMatch.rival.name + " · " +
       Math.ceil(player.hp) + " HP remaining · " + player.score + "–" + enemy.score + " points";
@@ -3250,13 +3520,13 @@ function finish(forced) {
       win ? "win" : draw ? "draw" : "loss",
       { seconds: boutElapsed, health: player.hp },
     );
-    next.lastReport=report;
+    next.lastReport=[report,result.method,result.decisive,result.seconds+"s"].filter(Boolean).join(" · ").slice(0,180);
     saveCareer(next);
     refreshCareer();
     $("#career-message").textContent = message;
     showOverlay(
       forced ? "Bout forfeited" : win ? "Victory" : draw ? "Draw" : "Defeat",
-      message,
+      (next.floor!==careerMatch.floor && careerMatch.floor!==1?"Floor "+careerMatch.floor+" → "+next.floor+" · ":"")+message,
       next.wins === 10 && !next.master ? "CHALLENGE FLOOR MASTER" : "NEXT BOUT",
     );
     hud();
@@ -3265,9 +3535,7 @@ function finish(forced) {
   if (win) {
     wins++;
     runWins++;
-    try {
-      localStorage.setItem("nen-wins", String(wins));
-    } catch {}
+    savePreference("nen-wins",String(wins));
   }
   showOverlay(
     draw
@@ -3280,8 +3548,8 @@ function finish(forced) {
     draw
       ? "Neither Hunter conceded an inch. Try again."
       : win
-        ? `${player.score} — ${enemy.score} · ${runWins} of 3 exhibitions won.`
-        : `${player.score} — ${enemy.score} · Protect your aura. Read the next opening.`,
+        ? `${runWins} of 3 exhibitions won.`
+        : "Protect your aura. Read the next opening.",
     win && runWins < 3 ? "NEXT EXHIBITION" : "PLAY AGAIN",
   );
 }
@@ -4108,6 +4376,127 @@ function footInset(frame){
   soles.set(frame,inset);
   return inset;
 }
+// Cel shapes adapted from the supplied sheets. Joint coordinates are in ring
+// units, independent of the source cell size and the display pixel ratio.
+const celPaths=new Map();
+function cel(d,fill,width=1.7,stroke="#1c192e"){
+  if(!celPaths.has(d))celPaths.set(d,new Path2D(d));
+  const p=celPaths.get(d);
+  ctx.fillStyle=fill;ctx.fill(p);
+  if(width){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(p);}
+}
+function hunterHead(mage){
+  const skin=mage?"#fff0de":"#ffdfc2";
+  cel("M-15 -9 Q-12 -24 8 -18 L16 -10 L15 0 L18 4 L15 6 L13 14 Q10 17 0 13 L-11 6Z",skin);
+  cel("M-13 -7 L16 -12 L13 -4 L6 -6 L-3 6 L5 14 L-12 7Z",mage?"#dbadac":"#db967d",0);
+  cel("M-9 -3 Q-17 -8 -14 1 Q-11 7 -7 5","#f7be9e",1);
+  cel("M5 -2 L15 -4 Q12 4 7 2Z","#fff",.9);
+  ellipse(11,-.8,2,2.8,mage?"#ba6719":"#3165aa");
+  ellipse(11,-1,1.1,1.9,"#1a132a");
+  ellipse(11.6,-1.8,.55,.7,"white");
+  line(5,-2,15,-4,"#1b1527",1.4);
+  line(4,-6,13,-5,"#39213b",1.3);
+  line(8,mage?7:9,14,8,"#5e3138",1);
+  if(mage){
+    cel("M-11 7 L-19 2 L-16 0 L-24 -6 L-19 -6 L-27 -16 L-18 -14 L-23 -24 L-11 -20 L-14 -29 L-4 -23 L2 -28 L4 -24 Q20 -25 19 -12 L14 -8 Q1 -16 -6 -6 L-8 1 L-12 -3Z","#bc124e");
+    cel("M-18 -19 L-6 -16 L-8 -23 L2 -18 Q12 -24 17 -14 L7 -17 L10 -14 L-2 -13Z","#ff5080",0);
+    cel("M-4 3 L0 3 L1 -1 L2 3 L6 3 L3 5 L4 9 L1 6 L-2 8 L-1 5Z","#e42f62",0);
+    ellipse(-11,6,1.8,2.1,"#f7c65c");
+  }else{
+    cel("M-12 11 L-23 13 L-18 5 L-29 5 L-22 -2 L-31 -5 L-23 -9 L-30 -17 L-19 -16 L-22 -26 L-11 -22 L-9 -32 L-2 -24 L6 -32 L7 -24 L19 -28 L16 -21 L27 -18 L20 -13 L25 -6 L17 -9 L17 -2 L10 -11 L6 -3 L2 -10 L-5 2 L-6 -6 L-11 -2Z","#f4f8ff");
+    cel("M-25 -5 L-16 -6 L-20 -13 L-9 -9 L-6 -16 L-4 -10 L3 -15 L-5 1 L-6 -7 L-11 -3 L-13 9 L-20 11 L-16 3 L-25 4 L-19 -2Z","#9cb3da",0);
+    cel("M-3 -20 L4 -26 L1 -17 L14 -22 L6 -15 L-11 -14Z","#ffffff",0);
+  }
+}
+function drawHunterCel(f,step,reach,charge){
+  const mage=f.id==="hisoka", run=f.runBlend, jump=Math.min(1,f.y/55);
+  const skin=mage?"#ffe3cd":"#ffd9af", ink="#1c192e";
+  const light=mage?"#f9f3ff":"#a0eeff", dark=mage?"#9991be":"#328bb5";
+  const band=mage?"#ef2775":"#27385c";
+  const extended=mage&&(enemy.pull?.source===f||player.pull?.source===f);
+  const cast=charge ? ease(1-f.attack.t/f.attack.total) : 0;
+  const punch=Math.max(reach,extended ? .96 : 0,charge&&mage&&f.attack.i===0?cast:0);
+  const lean=(mage?-.05:.18)*(1-run)+run*(mage ? .29 : .52)+(f.dodge>0 ? .22 : 0)+punch*.18-f.stun*.38;
+  ctx.save();
+  ctx.lineJoin="round";
+  if(!mage)ctx.scale(.94,.87);
+  const hip=-90+(mage?-4:5)*(1-run)+run*10+jump*8;
+  // Solve the knee position from the planted foot and the moving hip.
+  for(const side of [-1,1]){
+    const x=side*9, ankle=side*((mage?19:34)*(1-run)+step*stepDistance(f)*.5+18*jump);
+    const lift=Math.max(0,side*Math.sin(f.walk+Math.PI/2))*run*30+jump*(side<0?35:15);
+    const y=-10-lift, dx=ankle-x, dy=y-hip;
+    const distance=Math.hypot(dx,dy), bend=Math.sqrt(Math.max(0,44*44-distance*distance/4));
+    const kneeX=(ankle+x)/2+dy*bend/distance, kneeY=(y+hip)/2-dx*bend/distance;
+    function segment(ax,ay,bx,by,draw){
+      ctx.save();ctx.translate(ax,ay);ctx.rotate(-Math.atan2(bx-ax,by-ay));
+      ctx.scale(1,Math.hypot(bx-ax,by-ay)/44);draw();ctx.restore();
+    }
+    segment(kneeX,kneeY,ankle,y,()=>{
+      cel("M-9 -6 Q-13 9 -6 26 L-5 45 L6 45 L7 27 Q13 7 9 -6Z",mage?light:skin);
+      cel("M-8 0 L1 8 L-4 18 L0 43 L-5 43Z",mage?dark:"#d2977c",0);
+      cel("M-9 22 L8 21 L7 43 L-7 43Z",mage?"#37304b":"#453782");
+      cel("M-10 19 L9 18 L8 25 L-9 26Z",band,1.2);
+    });
+    ctx.save();ctx.translate(ankle,y);ctx.rotate(lift*.016);
+    cel("M-7 -5 L6 -6 L11 0 Q24 3 20 9 L-8 9Z",mage?"#302438":"#493896");
+    line(-6,7,19,7,mage?"#9b739b":"#e2ddff",2);
+    line(3,-2,10,2,"#dcbced",1.6);ctx.restore();
+    segment(x,hip,kneeX,kneeY,()=>{
+      cel("M-12 -6 Q-17 17 -11 35 L-14 41 L-9 48 L10 47 L13 39 L10 35 Q16 8 11 -6Z",mage?(side<0?"#c0b9dc":light):"#4154a3");
+      cel("M-11 0 L1 14 L-6 25 L3 40 L-6 38 L6 46 L-8 46 L-12 42 L-9 35Z",mage?dark:"#252f69",0);
+      line(-6,33,5,38,mage?"#8779a9":"#232450",1.3);
+    });
+  }
+  ctx.translate(0,hip);ctx.rotate(lean);
+  const returnHand={};
+  function arm(front){
+    const swing=front?-step:step, sx=front?-12:13;
+    let ex=sx+(front?-10:8)+swing*26,ey=-24-run*9;
+    let wx=(front?7:40)+swing*43,wy=front?-40:-57;
+    if(mage && front){wx-=28*(1-run);wy+=39*(1-run);ex-=6*(1-run);}
+    if(mage && !front){wy+=8*(1-run);wx+=4*(1-run);}
+    if(charge&&!mage){ex=front?-21:17;wx=front?19:39;wy=-12-cast*7;}
+    if(!front){ex+=(44-ex)*punch;ey+=(-50-ey)*punch;wx+=(79-wx)*punch;wy+=(-48+lean*70-wy)*punch;}
+    if(front&&punch){ex-=18*punch;wx-=30*punch;wy+=27*punch;}
+    if(f.stun){wx-=22;wy+=26;}
+    if(!front && mage){
+      const c=Math.cos(lean),s=Math.sin(lean);
+      returnHand.x=c*wx-s*wy;returnHand.y=hip+s*wx+c*wy;
+    }
+    const sleeve=mage?skin:"#243355";
+    for(const [w,col] of [[17,ink],[13,sleeve]]){
+      line(sx,-51,ex,ey,col,w);line(ex,ey,wx,wy,col,w-2);
+    }
+    line(sx-3,-49,ex-3,ey,mage?"#ce8692":"#465e94",4);
+    const cuff=(u,v,c,w)=>line(ex+(wx-ex)*u,ey+(wy-ey)*u,ex+(wx-ex)*v,ey+(wy-ey)*v,c,w);
+    cuff(.53,.84,ink,16);cuff(.56,.8,band,13);cuff(.56,.59,mage?"#ffce52":"#91c8ed",13);
+    ctx.save();ctx.translate(wx,wy);
+    cel("M-6 -3 L-2 -8 L5 -8 L9 -4 L8 4 L1 7 L-6 4Z",skin);
+    line(2,-5,6,-3,"#ac6865",1);line(0,-2,5,1,"#ac6865",1);ctx.restore();
+  }
+  arm(false);
+  cel("M-15 -64 Q-29 -59 -24 -40 L-16 -23 L-19 2 L15 2 L14 -19 L25 -46 Q26 -60 13 -65Z",light,2.3);
+  cel("M-17 -61 L-11 -39 L12 -28 L-4 -27 L12 -13 L-13 -19 L-1 -8 L-16 -4 L-14 -22 L-23 -44Z",dark,0);
+  cel("M-20 -12 L16 -14 L18 -2 L-19 1Z",mage?"#46c2b9":"#34447f");
+  line(-16,-7,15,-9,mage?"#aef7d9":"#576cd5",2.4);
+  if(mage){
+    cel("M-5 -47 C-15 -57 -18 -46 -6 -36 C5 -45 3 -54 -5 -47","#e32f6c",.8);
+    cel("M13 -53 L19 -45 L13 -36 L7 -45Z","#353057",.8);
+    cel("M-17 -69 L16 -69 L13 -59 L-11 -56Z","#e62a76");
+    line(-12,-61,12,-64,"#ffd158",3);
+  }else{
+    cel("M-15 -69 L17 -68 L13 -58 L-12 -54Z","#223155");
+    line(6,-54,8,-29,"#4283ac",1.6);
+    line(-12,-52,-2,-35,"#e3ffff",2);
+  }
+  ctx.save();ctx.translate(3,-78);ctx.rotate(-lean*.57);if(!mage)ctx.scale(1.19,1.19);
+  hunterHead(mage);ctx.restore();
+  arm(true);
+  ctx.restore();
+  return returnHand;
+}
+
 let fighterSurface;
 function renderFighterLighting(f, paint) {
   if (!document.createElement) {
@@ -4116,8 +4505,8 @@ function renderFighterLighting(f, paint) {
   }
   if (!fighterSurface) {
     fighterSurface = document.createElement("canvas");
-    fighterSurface.width = 460;
-    fighterSurface.height = 380;
+    fighterSurface.width = 920;
+    fighterSurface.height = 760;
   }
   const g = fighterSurface.getContext("2d");
   const main = ctx;
@@ -4125,6 +4514,7 @@ function renderFighterLighting(f, paint) {
     originY = 299;
   g.clearRect(0, 0, fighterSurface.width, fighterSurface.height);
   g.save();
+  g.scale(2,2);
   g.translate(originX, originY);
   ctx = g;
   try {
@@ -4134,6 +4524,7 @@ function renderFighterLighting(f, paint) {
     g.restore();
   }
   const lights = GRAPHICS[activeVenue?.motif || "observatory"];
+  g.save();g.scale(2,2);
   const grade = g.createLinearGradient(90, 18, 300, 350);
   grade.addColorStop(0, lights.light + "55");
   grade.addColorStop(0.36, lights.light + "0a");
@@ -4153,12 +4544,13 @@ function renderFighterLighting(f, paint) {
     g.beginPath();g.moveTo(x-6,y+7);g.lineTo(x+6,y+1);g.stroke();
   }
   g.restore();
+  g.restore();
   main.save();
   main.shadowColor = lights.light + "80";
   main.shadowBlur = 2.7;
   main.shadowOffsetX = -1;
   main.shadowOffsetY = -1;
-  main.drawImage(fighterSurface, -originX, -originY);
+  main.drawImage(fighterSurface, -originX, -originY,460,380);
   main.restore();
 }
 function drawFighter(f) {
@@ -4192,7 +4584,8 @@ function drawFighter(f) {
       ctx.scale(g.face, 1);
       ctx.globalAlpha = g.life * 2;
       ctx.globalCompositeOperation = "lighter";
-      ctx.drawImage(a.run[1], -81, -166, 162, 166);
+      if(typeof Path2D==="function")drawHunterCel(f,Math.sin(f.walk-g.life*8)*f.runBlend,0,false);
+      else ctx.drawImage(a.run[1], -81, -166, 162, 166);
       line(0, -104, -dx * g.face, -113, "#87efff", 5);
       ctx.restore();
     }
@@ -4280,11 +4673,15 @@ function drawFighter(f) {
   ctx.translate(hit * 12 + rush * 7 - f.stun * 18, 0);
   // Bend into the contact around the feet instead of translating both boots.
   ctx.scale(1,1-(bob+(charge ? 8 : 0))/185);
+  let wrist;
   renderFighterLighting(f, () => {
     if (f.rival) drawTowerRival(f, stride, 0, rush, charge);
     else if (f.id === "gon")
       drawGon(a, f, stride, charge, f.punch > 0 ? 0 : hit, land);
-    else {
+    else if(typeof Path2D==="function"){
+      const extension=f.punch>0 ? Math.min(1,f.punch/.14) : f.release>.77 && f.lastMove!==2 ? (f.release-.77)/.23 : 0;
+      wrist=drawHunterCel(f,stride,extension,charge);
+    }else {
       const seq = f.stun
         ? a.hurt
         : charge && a.bolt
@@ -4370,7 +4767,7 @@ function drawFighter(f) {
     const halo = ctx.createRadialGradient(px, py, 1, px, py, size);
     halo.addColorStop(0, zone === "Torso" ? "#55bfff" : charge ? c : "#ffc15b");
     halo.addColorStop(1, "transparent");
-    ctx.globalAlpha = charge ? 0.93 : 0.55;
+    ctx.globalAlpha = charge ? 0.93 : zone==="Full" ? .14 : .4;
     ellipse(px, py, size, size, halo);
     if (charge && !reduced)
       for (let n = 0; n < 12; n++) {
@@ -4393,7 +4790,11 @@ function drawFighter(f) {
     ellipse(-f.impactDirection * f.face * 12, -102, 40, 52, "#fff7e16e");
     ctx.restore();
   }
-  if (charge && !f.rival) drawCharge(f);
+  if(f.id==="hisoka" && !f.rival && wrist){
+    // Keep the tether pinned through torso rotation, camera zoom and recoil.
+    gumHands.set(f,ctx.getTransform().transformPoint(wrist));
+  }
+  if (charge && !f.rival) drawCharge(f,wrist);
   if (f.god > 0) {
     const scale = 1 + Math.sin(clock * 10) * 0.09;
     ctx.save();
@@ -4414,12 +4815,17 @@ function drawFighter(f) {
   }
   ctx.restore();
   if (f.attack && f.team === 1) {
-    const p = 1 - f.attack.t / (f.attack.total || 0.44);
+    const p = Math.max(0,1 - f.attack.t / (f.attack.total || f.windup || 0.44));
     line(f.x - 36, 252 - f.y, f.x + 36, 252 - f.y, "#54271a", 6);
     line(f.x - 36, 252 - f.y, f.x - 36 + p * 72, 252 - f.y, "#ffb761", 5);
     ctx.fillStyle = "#ffd582";
     ctx.font = "bold 32px sans-serif";
-    ctx.fillText("!", f.x, 240 - f.y);
+    ctx.textAlign="center";
+    if(f.attack.counter){
+      ctx.fillStyle="#241707";ctx.fillRect(f.x-81,211-f.y,162,32);
+      ctx.font="bold 19px sans-serif";ctx.fillStyle="#ffdb85";
+      ctx.fillText("⚠ DODGE NOW",f.x,234-f.y);
+    }else ctx.fillText("!", f.x, 240 - f.y);
   }
 }
 function towerBackground(venue) {
@@ -5359,8 +5765,8 @@ function paintBackdrop(venue) {
   const key = venue?.name || "exhibition";
   if (!arenaBackdrops.has(key)) {
     const backdrop = document.createElement("canvas");
-    backdrop.width = canvas.width;
-    backdrop.height = canvas.height;
+    backdrop.width = 1200;
+    backdrop.height = 560;
     const foreground = ctx;
     ctx = backdrop.getContext("2d");
     drawArenaBackdrop(venue);
@@ -5517,7 +5923,11 @@ function titles() {
   }
 }
 
+const ringDensity=(window.devicePixelRatio||1)>1?1.5:1;
+if(ringDensity>1){canvas.width=1200*ringDensity;canvas.height=560*ringDensity;}
 function draw() {
+  ctx.save();
+  ctx.scale(ringDensity,ringDensity);
   ctx.save();
   ctx.clearRect(0, 0, 1200, 560);
   camera();
@@ -5620,6 +6030,7 @@ function draw() {
   }
   ctx.restore();
   titles();
+  ctx.restore();
 }
 function drawTrailParticle(p) {
   const t = 1 - p.life / 0.36;
@@ -5708,14 +6119,19 @@ function drawContact(effect) {
   ctx.globalAlpha = Math.min(1, effect.life * 6);
   ctx.textAlign = "center";
   ctx.font = critical ? "bold 33px sans-serif" : "bold 26px sans-serif";
-  const labelY = Math.max(143, y - 56 - age * 75) - (critical ? 10 : 0);
+  const labelY = Math.max(157, y - 103 - (reduced?0:age * 75)) - (critical ? 10 : 0);
+  ctx.translate(Math.max(130,Math.min(1070,x))-x,0);
   ctx.strokeStyle = "#121923";
   ctx.lineWidth = 5;
   ctx.strokeText(String(damage), x, labelY);
   ctx.fillStyle = critical ? "#ffd37b" : "#fff9eb";
   ctx.fillText(String(damage), x, labelY);
-  ctx.font = "bold 12px sans-serif";
-  ctx.lineWidth = 3;
+  ctx.font = "bold 17px sans-serif";
+  ctx.lineWidth = 4;
+  if(effect.interrupted){
+    ctx.fillStyle="#ffca75";
+    ctx.strokeText("INTERRUPTED",x,labelY+40);ctx.fillText("INTERRUPTED",x,labelY+40);
+  }
   ctx.strokeText(effect.text, x, labelY + 19);
   ctx.fillText(effect.text, x, labelY + 19);
 }
