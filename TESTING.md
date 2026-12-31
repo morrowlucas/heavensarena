@@ -1,5 +1,9 @@
 # Verification and playtesting
 
+## M2b • Local ability-data verification
+
+99/99 tests pass on the feature branch, including five new ability-data checks. Coverage verifies all nine base ability stat tuples, upgraded and non-upgraded effective values, all four advanced Nen discipline costs/durations/recovery, Nen and weapon locks, insufficient aura, Zetsu sealing and Codex-to-combat agreement. The existing 94 tests, including legacy save and unknown-field compatibility, remain passing. `node build.js` completes a clean dist build.
+
 ## M2a • Local verification
 
 94/94 tests passed. tests/combat-feedback.test.cjs covers nine cast and release pairs, canceled charges, guarded and avoided strikes, point labels, knockdown, elapsed time, hit attribution, projectile travel, KO and technical knockout, decisions, forfeits, mute preference and drawing paths. The seed-73 replay used the same seven strategies and three fighters as M1. All 978 bout records matched M1 byte for byte.

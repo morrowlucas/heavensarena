@@ -1,5 +1,26 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
+const ABILITY_DATA = {
+  gon: [
+    {name:"Jajanken: Rock",category:"ENHANCEMENT",description:"A charged, close-range punch. Powerful, but punishable.",cost:30,startup:1.1,range:105,damage:31,cooldown:3.2,stunBonus:0,duration:0},
+    {name:"Jajanken: Scissors",category:"TRANSMUTATION",description:"An aura blade for a little more reach.",cost:24,startup:.65,range:180,damage:20,cooldown:2.8,stunBonus:0,duration:0},
+    {name:"Jajanken: Paper",category:"EMISSION",description:"A ranged aura shot. Trade raw power for distance.",cost:22,startup:.7,range:650,damage:16,cooldown:2.4,stunBonus:0,duration:0}
+  ],
+  killua: [
+    {name:"Lightning Palm",category:"TRANSMUTATION",description:"Close-range electricity briefly stuns on contact.",cost:24,startup:.18,range:110,damage:18,cooldown:2.2,stunBonus:.72,duration:0},
+    {name:"Thunderbolt",category:"TRANSMUTATION",description:"An electrical strike at medium range.",cost:30,startup:.55,range:310,damage:21,cooldown:3.5,stunBonus:.72,duration:0},
+    {name:"Godspeed",category:"TRANSMUTATION",description:"Six seconds of boosted movement and faster strikes.",cost:42,startup:.1,range:0,damage:0,cooldown:11,stunBonus:0,duration:6}
+  ],
+  hisoka: [
+    {name:"Bungee Gum",category:"TRANSMUTATION",description:"Attach elastic aura and pull your rival toward you.",cost:25,startup:.45,range:380,damage:12,cooldown:3.2,stunBonus:.52,duration:0},
+    {name:"Shu: Playing Card",category:"AURA APPLICATION",description:"An aura-reinforced card sent across the arena.",cost:18,startup:.2,range:650,damage:15,cooldown:1.8,stunBonus:0,duration:0},
+    {name:"Elastic Recoil",category:"GAME ADAPTATION",description:"Use elastic aura to surge forward with a strike.",cost:32,startup:.3,range:240,damage:24,cooldown:4.5,stunBonus:0,duration:0}
+  ]
+};
+function abilityMoveTuple(id,index){
+  const a=ABILITY_DATA[id][index];
+  return [a.name,a.category,a.description,a.cost,a.startup,a.range,a.damage,a.cooldown];
+}
 const FIGHTERS = {
   gon: {
     name: "Gon Freecss",
@@ -12,38 +33,7 @@ const FIGHTERS = {
     description:
       "Commit to the charge. Jajanken turns a risky opening into a devastating finish.",
     heading: "Simple moves. Extraordinary power.",
-    moves: [
-      [
-        "Jajanken: Rock",
-        "ENHANCEMENT",
-        "A charged, close-range punch. Powerful, but punishable.",
-        30,
-        1.1,
-        105,
-        31,
-        3.2,
-      ],
-      [
-        "Jajanken: Scissors",
-        "TRANSMUTATION",
-        "An aura blade for a little more reach.",
-        24,
-        0.65,
-        180,
-        20,
-        2.8,
-      ],
-      [
-        "Jajanken: Paper",
-        "EMISSION",
-        "A ranged aura shot. Trade raw power for distance.",
-        22,
-        0.7,
-        650,
-        16,
-        2.4,
-      ],
-    ],
+    moves: ABILITY_DATA.gon.map((_,i)=>abilityMoveTuple("gon",i)),
   },
   killua: {
     name: "Killua Zoldyck",
@@ -56,38 +46,7 @@ const FIGHTERS = {
     description:
       "Control the tempo with electricity. Stun your rival, then strike before they recover.",
     heading: "One spark. A thousand possibilities.",
-    moves: [
-      [
-        "Lightning Palm",
-        "TRANSMUTATION",
-        "Close-range electricity briefly stuns on contact.",
-        24,
-        0.18,
-        110,
-        18,
-        2.2,
-      ],
-      [
-        "Thunderbolt",
-        "TRANSMUTATION",
-        "An electrical strike at medium range.",
-        30,
-        0.55,
-        310,
-        21,
-        3.5,
-      ],
-      [
-        "Godspeed",
-        "TRANSMUTATION",
-        "Six seconds of boosted movement and faster strikes.",
-        42,
-        0.1,
-        0,
-        0,
-        11,
-      ],
-    ],
+    moves: ABILITY_DATA.killua.map((_,i)=>abilityMoveTuple("killua",i)),
   },
   hisoka: {
     name: "Hisoka Morow",
@@ -100,38 +59,7 @@ const FIGHTERS = {
     description:
       "Aura with the properties of rubber and gum. Close the distance on your own terms.",
     heading: "Every fight is a sleight of hand.",
-    moves: [
-      [
-        "Bungee Gum",
-        "TRANSMUTATION",
-        "Attach elastic aura and pull your rival toward you.",
-        25,
-        0.45,
-        380,
-        12,
-        3.2,
-      ],
-      [
-        "Shu: Playing Card",
-        "AURA APPLICATION",
-        "An aura-reinforced card sent across the arena.",
-        18,
-        0.2,
-        650,
-        15,
-        1.8,
-      ],
-      [
-        "Elastic Recoil",
-        "GAME ADAPTATION",
-        "Use elastic aura to surge forward with a strike.",
-        32,
-        0.3,
-        240,
-        24,
-        4.5,
-      ],
-    ],
+    moves: ABILITY_DATA.hisoka.map((_,i)=>abilityMoveTuple("hisoka",i)),
   },
 };
 function portrait(id) {
@@ -510,7 +438,7 @@ function towerBout(profile, seat = 230) {
   };
 }
 function movesFor(fighter) {
-  if (!fighter.rival) return FIGHTERS[fighter.id].moves;
+  if (!fighter.rival) return ABILITY_DATA[fighter.id].map((_,i)=>effectiveAbility(fighter,i).tuple);
   return rivalMoves(fighter.rival).map(skill => skill.move);
 }
 function auraColor(fighter) {
@@ -605,6 +533,51 @@ const paths=[[],[],[0],[1],[2,3]];
 const lessonFloors=[100,100,130,150,180];
 const tuition=[40000,40000,90000,90000,160000];
 function learned(f,n){return f.nen && !f.rival && !!(f.lessons & (1<<n));}
+function effectiveAbility(f,index){
+  if(f.rival) {
+    const m=rivalMoves(f.rival)[index]?.move;
+    return m ? {name:m[0],category:m[1],description:m[2],cost:m[3],startup:m[4],range:m[5],damage:m[6],cooldown:m[7],duration:0,stunBonus:0,unlockFloor:100,weaponFloor:null,upgrades:[],tuple:[...m]} :
+      null;
+  }
+  const base={...ABILITY_DATA[f.id][index]};
+  const effective={...base};
+  effective.unlockFloor=NEN_FLOOR;
+  effective.weaponFloor=f.id==="hisoka"&&index===1?200:null;
+  effective.upgrades=[];
+  effective.cost=Math.max(0,effective.cost-(f.discount||0));
+  if(f.id==="gon"){
+    if(index===0&&learned(f,0)){effective.startup-=.18;effective.upgrades.push("Rock timing");}
+    if(index===1&&learned(f,1)){effective.range+=35;effective.upgrades.push("Long scissors");}
+    if(index===2&&learned(f,3)){effective.damage+=4;effective.upgrades.push("Heavy paper");}
+    if(index===0&&learned(f,2))effective.upgrades.push("False start");
+    if(index===0&&learned(f,4))effective.upgrades.push("Second wind");
+  }else if(f.id==="killua"){
+    if(index===1&&learned(f,2)){effective.range+=50;effective.upgrades.push("Storm reach");}
+    if(index===0&&learned(f,0)){effective.stunBonus+=.18;effective.upgrades.push("Static palm");}
+    if(index===2&&learned(f,3)){effective.duration+=1.5;effective.upgrades.push("Speed of lightning");}
+    if(index===1&&learned(f,1))effective.upgrades.push("Flash step");
+    if(index===0&&learned(f,4))effective.upgrades.push("Whirlwind");
+  }else if(f.id==="hisoka"){
+    if(index===0&&learned(f,0)){effective.range+=60;effective.upgrades.push("Long thread");}
+    if(index===2&&learned(f,1)){effective.range+=40;effective.upgrades.push("Elastic stride");}
+    if(index===1&&learned(f,3)){effective.cooldown-=.45;effective.upgrades.push("Card control");}
+    if(index===0&&learned(f,2))effective.upgrades.push("Snap back");
+    if(index===2&&learned(f,4))effective.upgrades.push("Sticky snare");
+  }
+  effective.tuple=[effective.name,effective.category,effective.description,effective.cost,effective.startup,effective.range,effective.damage,effective.cooldown];
+  return effective;
+}
+function abilityAvailability(f,index){
+  const ability=effectiveAbility(f,index);
+  if(!ability)return {locked:true,reason:"Unknown ability",cost:0,cooldown:0};
+  if(!f.nen)return {locked:true,reason:"Requires Nen · Floor 100",cost:ability.cost,cooldown:ability.cooldown};
+  if(f.id==="hisoka"&&!f.rival&&!f.weapons&&index===1)
+    return {locked:true,reason:"Weapon · Floor 200",cost:ability.cost,cooldown:ability.cooldown};
+  if(f.stance===2)return {locked:true,reason:"Sealed in Zetsu",cost:ability.cost,cooldown:ability.cooldown};
+  if((f.cool?.[index]||0)>0)return {locked:true,reason:f.cool[index].toFixed(1)+"s",cost:ability.cost,cooldown:ability.cooldown};
+  if((f.aura||0)<ability.cost)return {locked:true,reason:"Insufficient aura",cost:ability.cost,cooldown:ability.cooldown};
+  return {locked:false,reason:"Ready",cost:ability.cost,cooldown:ability.cooldown};
+}
 function eligible(profile,n){
   return profile.nen && profile.peak>=lessonFloors[n] && !(profile.lessons & (1<<n)) &&
     paths[n].every(i=>profile.lessons & (1<<i));
@@ -645,6 +618,20 @@ const disciplines={
   b:{name:"Ken",cost:20,duration:3,rest:8,zone:"Full body",hint:"Halve incoming damage. You move slower and lose attack power."},
   n:{name:"En",cost:16,duration:5,rest:9,zone:"Field",hint:"Dodge a nearby windup in its last 0.35s to recover aura and counter."}
 };
+function effectiveDiscipline(f,key){
+  const base=disciplines[key];
+  return base ? {...base,key,unlockFloor:NEN_FLOOR,restriction:"Zetsu and active action states seal channeling"} : null;
+}
+function disciplineAvailability(f,key){
+  const technique=effectiveDiscipline(f,key);
+  if(!technique)return {locked:true,reason:"Unknown Nen technique",cost:0,duration:0,rest:0};
+  if(!f.nen)return {locked:true,reason:"Requires Nen · Floor 100",cost:technique.cost,duration:technique.duration,rest:technique.rest};
+  if(f.stance===2)return {locked:true,reason:"Sealed in Zetsu",cost:technique.cost,duration:technique.duration,rest:technique.rest};
+  if((f.rests?.[key]||0)>0)return {locked:true,reason:technique.rest+"s recovery",cost:technique.cost,duration:technique.duration,rest:technique.rest};
+  if((f.aura||0)<technique.cost)return {locked:true,reason:"Insufficient aura",cost:technique.cost,duration:technique.duration,rest:technique.rest};
+  if(f.attack||f.stun>0||f.dodge>0)return {locked:true,reason:"Finish your action first",cost:technique.cost,duration:technique.duration,rest:technique.rest};
+  return {locked:false,reason:"Ready",cost:technique.cost,duration:technique.duration,rest:technique.rest};
+}
 function attackShare(f){
   return f.artKey==="h"?100:f.artKey==="b"?20:splits[f.focus];
 }
@@ -1112,7 +1099,7 @@ function pointLimit() {
   return careerMatch?.floor === 1 ? Infinity : 10;
 }
 function techniqueCost(f, index) {
-  return movesFor(f)[index][3] - f.discount;
+  return effectiveAbility(f,index)?.cost ?? 0;
 }
 const rooms = {desk:"Fight reception", dojo:"Training hall", clinic:"Medical center",
   suite:"My room", store:"Outfitter", board:"Floor Masters"};
@@ -1621,6 +1608,7 @@ function refreshCareer() {
     button.className = !price ? "learned" : lock ? "locked" : "";
     button.disabled = !price || !!lock || progress.jenny < price;
   }
+  refreshCodex();
   showSpecialties(progress);
   for (const control of SHOP_CONTROLS) populateShop(control, progress);
 }
@@ -1911,9 +1899,27 @@ function roster() {
   $("#abilities").innerHTML = FIGHTERS[selected].moves
     .map(
       (m, i) =>
-        `<article class="ability"><kbd>${["K", "L", "I"][i]}</kbd><h3>${m[0]}</h3><small>${m[1]} · ${m[3]} AURA</small><p>${m[2]}</p></article>`,
+        (() => {
+          const profile=careerFor(selected);
+          const effective=effectiveAbility({
+            id:selected,
+            nen:profile.nen,
+            lessons:profile.lessons,
+            discount:(profile.training||0)*2,
+            weapons:profile.floor>=200,
+            aura:100,
+            stance:0,
+            cool:[0,0,0]
+          },i);
+          const restriction=!profile.nen?"LOCKED · Nen at 100":
+            selected==="hisoka"&&i===1&&profile.floor<200?"LOCKED · Weapons at 200":
+            "READY";
+          const damage=effective.damage?` · ${effective.damage} DMG`:"";
+          return `<article class="ability"><kbd>${["K","L","I"][i]}</kbd><h3>${effective.name}</h3><small>${effective.category} · ${effective.cost} AURA · ${effective.startup.toFixed(2)}s · ${effective.range} RANGE${damage} · ${effective.cooldown.toFixed(1)}s CD</small><p>${effective.description}</p><small>${restriction}</small></article>`;
+        })(),
     )
     .join("");
+  refreshCodex();
 }
 $("#roster").addEventListener("click", (e) => {
   const b = e.target.closest("[data-fighter]");
@@ -2203,10 +2209,10 @@ document.querySelectorAll(".nav").forEach(
     }),
 );
 const codex = [
-  ["Gyo / 凝","Focus aura in the eyes","G reveals attack timing and range. Strike before release to interrupt a charge. A dodge can bait the counter."],
-  ["Ko / 硬","Concentrate on one fist","H primes your next J for 2.5 seconds with no guard. Dodge the punch or punish the open stance."],
-  ["Ken / 堅","Sustain full-body defense","B halves incoming damage for 3 seconds. Movement and damage drop, so wait out the shell or take the point with a quick strike."],
-  ["En / 円","Expand a detection field","N senses attackers within 205 units. Dodge in the last 0.35 seconds of their windup to recover 8 aura and reset your strike. Stay outside the circle to deny the counter."],
+  ["Gyo / 凝","Focus aura in the eyes","G costs 10 aura, lasts 5 seconds and recovers in 8 seconds. It reveals timing and range and adds 25% strike damage to an attacking target. Zetsu seals it."],
+  ["Ko / 硬","Concentrate on one fist","H costs 22 aura, lasts 2.5 seconds and recovers in 6 seconds. J becomes a 23-damage committed fist; incoming focus is 50% higher until release. Zetsu seals it."],
+  ["Ken / 堅","Sustain full-body defense","B costs 20 aura, lasts 3 seconds and recovers in 8 seconds. Incoming damage is halved, while outgoing damage and movement drop to 70%. Zetsu seals it."],
+  ["En / 円","Expand a detection field","N costs 16 aura, lasts 5 seconds and recovers in 9 seconds. A dodge in the last 0.35 seconds of a windup within 205 units recovers 8 aura and resets the strike. Zetsu seals it."],
   [
     "Ryu / 流",
     "Shift aura during combat",
@@ -2243,12 +2249,29 @@ const codex = [
     "Jajanken requires preparation. Electricity supplies Killua’s speed and stun. Bungee Gum combines elasticity and adhesion. Costs and durations here are chosen for a playable exhibition.",
   ],
 ];
-$("#codex-grid").innerHTML = codex
+function codexEntries(profile){
+  const stats={id:selected,nen:profile.nen,lessons:profile.lessons||0,discount:(profile.training||0)*2,weapons:profile.floor>=200,aura:100,stance:0,cool:[0,0,0],rival:null};
+  const abilities=ABILITY_DATA[selected].map((_,i)=>{
+    const a=effectiveAbility(stats,i);
+    const unlock=!profile.nen?"Requires Nen · Floor 100":
+      selected==="hisoka"&&i===1&&profile.floor<200?"Weapon restriction · Floor 200":
+      "Unlocked";
+    const damage=a.damage?` · ${a.damage} damage`:"";
+    const upgrades=a.upgrades.length?` · Upgraded: ${a.upgrades.join(", ")}`:"";
+    return [a.name,a.category,`${a.cost} aura · ${a.startup.toFixed(2)}s startup · ${a.range} range${damage} · ${a.cooldown.toFixed(1)}s cooldown · ${unlock}${upgrades}. ${a.description}`];
+  });
+  return [...codex,...abilities];
+}
+function refreshCodex(){
+  const profile=careerFor(selected);
+  $("#codex-grid").innerHTML = codexEntries(profile)
   .map(
     (c) =>
       `<article><div class="eyebrow">${c[1]}</div><h2>${c[0]}</h2><p>${c[2]}</p></article>`,
   )
   .join("");
+}
+refreshCodex();
 
 const stances = ["Ten", "Ren", "Zetsu"],
   splits = [50, 80, 20],
@@ -2516,8 +2539,8 @@ function ability(f, i) {
     return;
   }
   if(f.artKey==="h")return toast("Ko is primed · J to release");
-  const m = movesFor(f)[i];
-  const cost = techniqueCost(f, i);
+  const m = effectiveAbility(f,i);
+  const cost = m.cost;
   if (f.pull || (f === player ? enemy : player).pull?.source === f) return;
   if (f.cool[i] > 0 || f.attack || f.stun > 0) return;
   if (f.stance === 2) {
@@ -2529,33 +2552,20 @@ function ability(f, i) {
     return;
   }
   f.aura -= cost;
-  f.cool[i] = m[7];
   f.attack = {
     kind: "ability",
     i,
-    t: m[4] + (f.team ? 0.28 : 0),
-    range: m[5],
-    damage: m[6],
-    total: m[4] + (f.team ? 0.28 : 0),
+    t: m.startup + (f.team ? 0.28 : 0),
+    range: m.range,
+    damage: m.damage,
+    total: m.startup + (f.team ? 0.28 : 0),
   };
-  if(!f.rival){
-    if(f.id==="gon"){
-      if(i===0&&learned(f,0)){f.attack.total-=.18;f.attack.t=f.attack.total;}
-      if(i===1&&learned(f,1))f.attack.range+=35;
-      if(i===2&&learned(f,3))f.attack.damage+=4;
-    }else if(f.id==="killua"){
-      if(i===1&&learned(f,2))f.attack.range+=50;
-    }else{
-      if(i===0&&learned(f,0))f.attack.range+=60;
-      if(i===2&&learned(f,1))f.attack.range+=40;
-      if(i===1&&learned(f,3))f.cool[i]-=.45;
-    }
-  }
+  f.cool[i]=m.cooldown;
   f.pose = f.attack.total + 0.3;
   if (f.team === 0) {
     playSfx(abilityCues[f.id][i],"cast");
   }
-  if (f.team === 0) toast(m[0].toUpperCase());
+  if (f.team === 0) toast(m.name.toUpperCase());
 }
 function burst(x, y, n, color) {
   for (let i = 0; i < n; i++)
@@ -2767,7 +2777,7 @@ function resolveAction(f, a) {
       Math.abs(f.y - target.y) <= 110,
   );
   if (id === "killua" && i === 2) {
-    f.god = learned(f,3)?7.5:6;
+    f.god = effectiveAbility(f,2).duration;
     burst(f.x, 365 - f.y, 24, "#95edff");
     return;
   }
@@ -2801,7 +2811,7 @@ function resolveAction(f, a) {
       }
     } else if(hit(f,target,a.damage,id==="killua"?"electric":"nen") && i===0){
       if(id==="gon"&&learned(f,4))f.aura=Math.min(100,f.aura+10);
-      if(id==="killua"&&learned(f,0))target.stun+=.18;
+      if(id==="killua")target.stun+=effectiveAbility(f,0).stunBonus-.72;
     }
   }
 }
