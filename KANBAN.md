@@ -5,13 +5,22 @@
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
 | P0 | | | | | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
-| P1 | M2c • Matchups, CI and serving | M2b • Shared move data and drills | | Human review of slow versus experienced play above 100 | **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
+| P1 | M2c • Matchups, CI and serving | | **M2b partial locally** · shared effective ability data and Codex statistics; protected-counter drill remains | Human review of slow versus experienced play above 100 | **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
 | P2 | M3 • Placement guidance, retry, focus, sound options, mobile presentation | | | Human touchscreen check of gold warning | Browser placement and reload |
 | P3 | M4 • Economy, rival memory, rematches and defense stakes | | | | Existing trees and seat selection |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
 | P5 | M6 • Olympia, conditions and venue evaluation | | | | |
 
 Move one milestone to Active after its decision. Verification requires test evidence, a playable walkthrough and updated docs. Verified means checked on the named build. Release status is tracked separately in CHANGELOG.md.
+
+## M2b • Partial locally
+
+- [x] Establish shared base records for all nine character abilities.
+- [x] Apply existing aura discounts and fighter specialty upgrades through one effective reader.
+- [x] Connect roster and Codex values to combat statistics and lock requirements.
+- [x] Add base, upgraded, locked, insufficient-aura and Codex regression coverage.
+- [ ] Add the guarded-counter training drill.
+- [ ] Complete remaining M2b presentation and verification work.
 
 ## M2a • Verified locally
 

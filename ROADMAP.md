@@ -30,6 +30,8 @@ Effort is relative for one developer. S is a focused adjustment, M spans several
 | P4 M5 | Evaluate private duels using the simulation plan below. | L | Conditional | Separate approval for online infrastructure after replay parity and cost review. |
 | P5 M6 | Evaluate Olympia, conditional Nen or another venue only when each changes tactical choices. | L | Conditional | One tested encounter design with clear counterplay and no duplicate progression track. |
 
+**M2b • partial locally** — shared ability records now feed effective move tuples, roster values, Codex entries and combat activation. Existing upgrades, Nen and weapon locks are represented. The guarded-counter drill and remaining M2b presentation work remain separate.
+
 ## M2a • Combat presentation — complete locally
 
 Completed contacts, guard and interrupt indicators, separate attack sound controls, nine ability cues and detailed results. See [verification](TESTING.md).

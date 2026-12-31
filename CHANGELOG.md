@@ -1,5 +1,9 @@
 # Change history
 
+## M2b • Ability data foundation partial locally
+
+Added a shared source for the nine hunter abilities and effective readers for aura discounts and existing specialty upgrades. Roster and Codex data now use the combat-effective costs, startup, range, damage, cooldown and restrictions. Four advanced Nen techniques report their implemented costs, durations and recovery. Added five regression tests covering base and upgraded values, locks and insufficient aura. 99/99 tests pass and the build completes. No save-format, balance, economy, artwork or hosting change. M2b is not complete and no guarded-counter drill or later milestone behavior was added.
+
 ## M2a • Combat presentation completed locally
 
 The fight panel now uses the full cabinet width with advanced Nen active. Hisoka and Killua use scalable combat poses. Godspeed afterimages follow the animated body and Bungee Gum follows the wrist. Added attack-specific sounds, a mute setting, counter and protection feedback, and detailed match and Medical reports. Added 20 regression tests. No change to career schema, combat tuning or hosting.
