@@ -1422,3 +1422,203 @@ body {
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* Tower concourse */
+.concierge {grid-column:1/-1; margin:-16px -22px 0}
+.vista {padding:20px 24px; background-size:cover; background-position:center 43%; border-radius:7px 7px 0 0; text-shadow:0 2px 5px #091616}
+.career .vista small {letter-spacing:2px;color:var(--lime);font-weight:700}
+.career .vista h2 {font:800 clamp(30px,4vw,48px)/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:5px 0}
+.destinations {display:grid; grid-template-columns:repeat(6,1fr);background:#0e1b19}
+.career .destinations button {border:0;border-radius:0;background:transparent;padding:12px 3px}
+.career .destinations button[aria-pressed=true],.career #to-ring,.career #spar {background:var(--lime);color:#182523}
+.career-shop {min-width:0}
+.career-shop h3 {font:700 24px "Barlow Condensed",sans-serif}
+#ladder {max-height:156px;overflow:auto}
+#ladder div {padding:6px;border-bottom:1px solid #ffffff21}
+#ladder b {color:var(--lime);margin-right:10px}
+#ladder small {float:right}
+#back-lobby {color:white;background:#0c181dde;border:1px solid #ffffff63;padding:5px 12px;margin-top:6px}
+#career [hidden],#leave-dojo[hidden],#back-lobby[hidden] {display:none}
+@media(max-width:740px){
+ .destinations {grid-template-columns:repeat(3,1fr)}
+ .career .destinations button {padding:8px 2px;font-size:12px}
+ .career {gap:12px}
+}
+@media(max-width:650px){.concierge{margin:-12px -12px 0}}
+@media(max-width:760px){.overlay:has(#back-lobby:not([hidden])) .seal{display:none}}
+
+/* Walkable tower */
+#walkway {height:auto;cursor:pointer;touch-action:manipulation}
+#walkway:focus-visible {outline:2px solid #ddff9866;outline-offset:-2px}
+.career .vista {display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap}
+.career .vista h2 {font-size:24px}
+#room-status {margin-left:auto;font-weight:600}
+.walk-controls {background:#101d23;display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}
+.walk-controls span {margin-right:auto;color:#c9d6cd}
+#interact:enabled {background:var(--lime);color:#15201d}
+#speech {padding:14px 20px;background:#203440;color:#fff0cf;border-left:4px solid #f0bd68;font-size:16px;line-height:1.5}
+.directory summary {padding:8px 16px;cursor:pointer;color:var(--lime)}
+.career-progress[hidden]+.career-shop {grid-column:1/-1}
+@media(max-width:650px){.career .vista {gap:4px;padding:8px}.vista small{display:none}.walk-controls{padding:8px;font-size:12px}.career .vista h2{font-size:17px}#room-status{font-size:11px}}
+#path-grid,.arts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#path-grid button:last-child {grid-column:1/-1}
+#advanced {background:#11201d;padding:6px 12px;border-top:1px solid #546147}
+.arts {grid-template-columns:repeat(4,minmax(0,1fr))}
+.arts button {background:#21352f;border:1px solid #486052;border-radius:4px;padding:6px;font-weight:700;touch-action:manipulation}
+.arts button.channeled,.arts button:hover {border-color:#ebcb74;background:#385146}
+.arts small {color:#dfedac;font-weight:500;margin-left:5px}
+.arts kbd {color:#ffdf95}
+#aura-hint {text-align:center;padding:5px 0 0;min-height:22px;font-size:13px;color:#ece3c7}
+#ladder button {padding:3px 7px}
+@media(max-width:600px){.arts small{display:block;margin:2px 0 0}.arts{gap:3px}.arts button{font-size:12px}}
+#drill {display:block;margin:5px auto;background:#182e36;color:#ffde9b;border:1px solid #867045;border-radius:4px;padding:4px 12px}
+#drill[hidden],#advanced[hidden]{display:none}
+@media(min-height:521px){.game-shell:has(#advanced:not([hidden])){width:min(100%,max(560px,calc((100svh - 350px)*2.1428)))}}
+@media(max-height:520px) and (orientation:landscape){#advanced{grid-column:1/3}}
+
+/* One viewport, one scene. All secondary views stay inside the cabinet. */
+html,body {height:100%;overflow:hidden}
+body {display:grid;place-items:center;background:radial-gradient(ellipse at top,#263a37,#071310 80%);margin:0}
+#console {width:min(100%,1380px,calc((100dvh - 164px)*2.353));height:min(100dvh,820px);display:grid;grid-template-rows:50px minmax(0,1fr);padding:0 10px 10px;min-width:0}
+#console [hidden] {display:none!important}
+#console header {height:100%;padding:0 8px;border:none;gap:8px}
+#console nav {gap:6px;display:flex;align-items:center}
+#console nav button,.window-bar button {height:auto;margin:0;padding:8px 12px;border:1px solid #5d786c66;border-radius:5px;background:#1b302a;color:#e4eddb;letter-spacing:0;font-size:13px;font-weight:600}
+#console nav .active,#console nav button:hover,.window-bar button:hover {background:#35493b;color:var(--lime)}
+#console nav button:disabled {opacity:.46;cursor:default}
+#console main {width:100%;height:100%;padding:0;min-height:0;margin:0;position:relative;isolation:isolate}
+#console #codex-view {overflow:auto;padding:0 4% 24px;background:var(--panel);border-radius:8px}
+#career {height:100%;display:block;position:relative;overflow:hidden;padding:0;margin:0;background:#101d21}
+#career .concierge {height:100%;margin:0;display:flex;flex-direction:column}
+#career .vista {flex:none;min-height:44px;padding:6px 16px}
+#walk-zone {flex:1;display:flex;flex-direction:column;min-height:0}
+.scene {flex:1;min-height:0;position:relative;container-type:size;display:grid;place-items:center;background:#091819}
+#walkway {width:min(100cqw,235.294cqh);height:auto;max-height:100%;aspect-ratio:1200/510;outline-offset:-3px}
+#speech {position:absolute;bottom:4%;left:6%;right:6%;border-radius:5px;background:#101e28f5;box-shadow:0 4px 25px #0006;pointer-events:none}
+#career .walk-controls {padding:7px 14px;gap:8px;flex-wrap:nowrap}
+#career #fight-now,#career #to-ring {background:linear-gradient(#f4dc99,#e8b95e);border:1px solid #ffe8ae;color:#282015;font-weight:800}
+#career #fight-now {min-width:112px}
+#career .destinations {border-top:1px solid #a6c6a635;flex:none}
+#career .destinations button {padding:10px 2px}
+.sheet {position:absolute;inset:0;background:#06131691;backdrop-filter:blur(4px);display:grid;place-items:center;z-index:20;padding:12px}
+.window {width:min(740px,100%);max-height:100%;min-height:0;display:flex;flex-direction:column;color:var(--text);background:linear-gradient(145deg,#253e36,#101f20);border:1px solid #b59c62;border-radius:10px;overflow:hidden;box-shadow:0 16px 64px #0009}
+.sheet {grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.window-bar {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;background:#102120;flex:none;border-bottom:1px solid #d3ab5f66}
+.window-bar strong {font:700 23px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:1px;color:#ffe09a}
+.service-body,.fighter-body {padding:18px;overflow:auto;overscroll-behavior:contain;min-height:0}
+.service-body {display:flex;flex-direction:column;gap:10px}
+.service-body>* {flex:none}
+#career .career-shop h3 {margin:0}
+#career .career-shop p {line-height:1.5;margin:8px 0}
+#career #room-desk h3,#career #room-desk p,#career #room-board h3,#career #room-clinic h3,#career #room-dojo h3 {display:none}
+#career #room-clinic #recovery,#career #room-clinic p {display:block}
+#career #to-ring,#career #spar {width:100%;padding:12px;font-size:16px}
+#career .career-shop-row {display:grid;grid-template-columns:50px minmax(0,1fr) minmax(135px,auto);gap:10px;align-items:center}
+.picker {display:grid;grid-template-columns:36px 1fr 36px;align-items:center;text-align:center;gap:4px;font-size:13px}
+#career .picker button {font-size:22px;padding:3px 5px}
+.shop-tabs {display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#career .shop-tabs [aria-pressed=true] {background:var(--lime);color:#183023}
+#career .skills {margin:8px 0}
+#career #store-funds {color:var(--lime);font-weight:bold}
+#career #ladder {max-height:none}
+#fighter-sheet .window {width:min(1000px,100%)}
+.fighter-body .section-heading {display:none}
+.fighter-body .selection,.fighter-body .loadout {padding:0;margin:0}
+.fighter-body .loadout {margin-top:16px;display:block}
+.fighter-body .loadout>div:first-child {display:none}
+.fighter-body .hunter {min-height:145px;height:clamp(145px,23dvh,210px)}
+.fighter-body .ability {padding:12px}
+#arena-view .game-shell {display:flex;flex-direction:column;width:100%;height:100%;margin:0;min-height:0;background:#0c161a}
+#arena-view .arena-top,#arena-view .readouts,#arena-view .deck,#arena-view #advanced,#arena-view .arena-bottom {flex:none}
+#arena-view .arena-top {padding:7px 12px}
+#arena-view .arena-top button {font-size:12px;padding:5px;letter-spacing:0}
+#arena-view .stage {width:100%;flex:1;min-height:0;height:auto;max-height:none;aspect-ratio:auto;display:grid;place-items:center;container-type:size;background:#0b151b}
+#arena-view .stage canvas {width:min(100cqw,214.2857cqh);height:auto;max-height:100%;aspect-ratio:1200/560;object-fit:contain}
+#arena-view .readouts {padding:5px 12px}
+#arena-view .deck {padding:5px}
+#arena-view .deck button {min-height:52px;gap:1px}
+#arena-view .arena-bottom {padding:6px 12px}
+#arena-view .overlay {overflow:auto}
+#arena-view .overlay .seal {display:none}
+#arena-view .overlay h2 {margin:3px 0}
+#arena-view .overlay p {margin:5px auto 10px}
+#arena-view .overlay .primary {padding:10px 20px}
+#arena-view .overlay>small {margin:7px}
+#help-dialog {max-height:90dvh;max-width:min(94vw,660px);overflow:auto}
+@media(max-width:860px),(max-height:600px){
+  #console {width:100%;padding:0 4px 4px;grid-template-rows:40px minmax(0,1fr)}
+  #console .brand {font-size:14px;letter-spacing:0}
+  #console .brand i {margin:0}
+  #console nav button {font-size:11px;padding:6px}
+  #career .vista small,.walk-controls>span {display:none}
+  #career .vista {padding:4px 10px;min-height:34px}
+  #career .walk-controls button {flex:1;min-width:0;font-size:12px;padding:7px 3px}
+  #career #fight-now {min-width:0}
+  #career .destinations button {font-size:12px;padding:7px 2px}
+  #arena-view .arena-top button {margin:0;font-size:11px}
+  #arena-view .arena-bottom {display:none}
+  #arena-view .overlay .eyebrow,#arena-view .overlay>small {display:none}
+  #arena-view .deck button {min-height:42px;font-size:11px}
+  .fighter-body .hunter strong {font-size:18px}
+}
+@media(max-width:620px){
+  #console header {justify-content:center;padding:0}
+  #console header .brand {display:none}
+  #console nav {width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+  #console nav button {padding:7px 1px;white-space:nowrap}
+  #career .vista {justify-content:center}
+  #career .vista h2 {font-size:17px}
+  #career #room-status {font-size:11px}
+  #career .walk-controls {flex-wrap:wrap}
+  #career .walk-controls button {flex:1 1 38%}
+  #career .career-shop-row {grid-template-columns:40px minmax(0,1fr)}
+  .career-shop-row>button {grid-column:1/-1}
+  #career .shop-tabs button {font-size:12px;padding:8px 2px}
+  .sheet {padding:6px}
+  .service-body,.fighter-body {padding:12px}
+  .window-bar {padding:7px 10px}
+  #speech {font-size:13px;padding:10px}
+  #arena-view .arena-top>span {display:none}
+  #arena-view .arena-top>div {width:100%;display:flex;justify-content:space-around}
+  #arena-view .arena-top button {padding:4px 1px}
+  #arena-view .stage canvas {width:100%}
+  #arena-view .overlay {padding:6px}
+  #arena-view .readouts {grid-template-columns:1fr 1fr;gap:6px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  #console {grid-template-rows:33px minmax(0,1fr)}
+  #arena-view .game-shell {display:grid;grid-template-columns:minmax(0,1fr) 32%;grid-template-rows:auto minmax(0,1fr) auto}
+  #arena-view .stage {grid-column:1;grid-row:2/4;align-self:stretch}
+  #arena-view .arena-top {grid-row:1;grid-column:1/3;padding:0}
+  #arena-view .readouts {display:none}
+  #arena-view .deck {grid-row:2;grid-column:2;min-height:0;grid-template-columns:repeat(2,1fr);padding:1px}
+  #arena-view .deck button {min-height:0;font-size:10px;padding:1px}
+  #arena-view #advanced {grid-row:3;grid-column:2;padding:2px}
+  #arena-view .arts {gap:1px}
+  #arena-view .arts button {font-size:10px;padding:3px 1px}
+  #arena-view .arts small {display:block;margin:0}
+  #aura-hint {font-size:10px;min-height:0}
+  #drill {padding:2px;margin:1px auto;font-size:10px}
+  .window-bar {padding:4px 10px}
+  #career .service-body:has(#room-desk:not([hidden])) {flex-direction:row;align-items:center}
+  #career .service-body .career-progress {flex:1}
+  #career .service-body .career-progress p {margin:0}
+  #career .career-matchup {padding:3px 0}
+}
+#career .service-body:has(#room-desk:not([hidden])) .career-shop {
+  position:sticky;bottom:0;z-index:2;background:#102327
+}
+@media (max-aspect-ratio:1/1) {
+  #console {height:min(100dvh,calc(100vw + 310px))}
+  .scene,#arena-view .stage {overflow:hidden}
+  #walkway,#arena-view .stage canvas {
+    position:absolute;top:50%;left:0;max-width:none;
+    width:var(--frame-width,100%);transform:translate(var(--frame-left,0px),-50%)
+  }
+}
+.fighter-status {margin-left:auto;display:flex;align-items:center;gap:.65em;flex-wrap:wrap;justify-content:center}
+#wallet {padding-left:.65em;border-left:1px solid #ffdc8980;color:#ffdc89;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:620px){
+  .fighter-status {font-size:11px;margin:0 auto}
+  #career #room-status {margin:0}
+}

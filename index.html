@@ -8,39 +8,50 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
+    <div id="console">
     <header>
-      <a class="brand" href="./" aria-label="Nen Arena home"
-        >念 <i> / </i> NEN ARENA</a
-      >
-      <nav>
-        <button class="nav active" data-view="arena">
-          01 <span>THE ARENA</span></button
-        ><button class="nav" data-view="codex">
-          02 <span>NEN CODEX</span>
-        </button>
+      <span class="brand">念 <i>/</i> NEN ARENA</span>
+      <nav aria-label="Game">
+        <button class="nav active" data-view="arena">Arena</button>
+        <button class="nav" data-view="codex">Nen Codex</button>
+        <button id="hunters">Fighters</button>
+        <button id="career-toggle" type="button">Exhibition</button>
       </nav>
-      <span class="edition"><b></b> HEAVEN’S ARENA</span>
     </header>
     <main id="arena-view">
-      <section class="intro">
-        <div>
-          <div class="eyebrow">HUNTER × HUNTER · AN UNOFFICIAL FAN GAME</div>
-          <h1>Heaven’s <em>Arena</em></h1>
-          <p>
-            Climb from a placement bout to the Nen division, or jump into an
-            exhibition.
-          </p>
-          <button class="career-toggle" id="career-toggle" type="button">
-            Switch to exhibition
-          </button>
-        </div>
-        <div class="floor">
-          <span>天空闘技場</span><strong>200<sup>F</sup></strong
-          ><small>HEAVEN’S ARENA</small>
-        </div>
-      </section>
       <section id="career" class="career" aria-label="Tower career" hidden>
-        <div class="career-progress">
+        <div class="concierge">
+          <div class="vista">
+            <small>HEAVEN’S ARENA　 /　 FIGHTER LOBBY</small>
+            <h2 id="room-name"></h2>
+            <div class="fighter-status"><span id="room-status"></span><output id="wallet" aria-label="Jenny balance"></output></div>
+          </div>
+          <div id="walk-zone">
+            <div class="scene"><canvas id="walkway" width="1200" height="510" tabindex="0" aria-label="Walk with WASD or arrows. E to enter or talk. Escape to leave."></canvas>
+            <div id="speech" role="status" hidden></div></div>
+            <div class="walk-controls">
+              <span>WASD / arrows to walk · E to interact · Or tap a door or person</span>
+              <button id="fight-now">Fight ↗</button>
+              <button id="interact">Move closer</button>
+              <button id="room-action" hidden></button>
+              <button id="exit-room" hidden>Exit to lobby</button>
+            </div>
+
+          <div class="destinations" aria-label="Lobby destinations">
+            <button data-room="desk">Reception</button>
+            <button data-room="dojo">Training</button>
+            <button data-room="clinic">Medical</button>
+            <button data-room="suite">My room</button>
+            <button data-room="store">Outfitter</button>
+            <button data-room="board">Rankings</button>
+          </div>
+          </div>
+        </div>
+        <div id="services" class="sheet" hidden>
+          <div class="window">
+            <div class="window-bar"><strong id="service-name"></strong><button id="close-service">Close ×</button></div>
+            <div class="service-body">
+        <div class="career-progress" hidden>
           <h2>
             <span id="career-fighter"></span>
             <strong id="career-floor"></strong>
@@ -64,13 +75,14 @@
             </label>
             <button id="prep-wait" type="button">Advance days</button>
           </div>
-          <label class="career-rule-row" id="master-select" hidden>
+          <div class="career-rule-row" id="master-select" hidden>
             Challenge a Floor Master
-            <select id="master-floor"></select>
-          </label>
-          <div id="private-room" class="career-rule-row" hidden>
-            <span>Private room</span>
-            <button id="private-training" type="button">Train</button>
+            <div class="picker">
+              <input id="master-floor" type="hidden" />
+              <button data-pick="master-floor" data-step="-1" aria-label="Previous master-floor">‹</button>
+              <output id="master-floor-label"></output>
+              <button data-pick="master-floor" data-step="1" aria-label="Next master-floor">›</button>
+            </div>
           </div>
           <progress
             id="career-track"
@@ -84,9 +96,44 @@
             <span id="career-unlock">Nen unlocks on floor 100</span>
           </div>
         </div>
-        <div class="career-shop">
-          <details class="skills">
-            <summary>Nen skill tree</summary>
+        <div class="career-shop" hidden>
+          <div id="room-desk">
+            <h3>Fight reception</h3>
+            <p id="scouting"></p>
+            <button id="to-ring">Start ranked bout ↗</button>
+          </div>
+          <div id="room-dojo" hidden>
+            <h3>Training hall</h3>
+            <p>Try every Nen move against a passive opponent. No rank or prize at stake.</p>
+            <button id="spar">Practice ↗</button>
+          </div>
+          <div id="room-clinic" hidden>
+            <h3>Medical center</h3>
+            <p id="recovery"></p>
+            <p>Cleared to fight · Full health restored before every bout at no cost.</p>
+          </div>
+          <div id="room-suite" hidden>
+            <h3 id="suite-tier"></h3>
+            <p id="suite-info"></p>
+          <div id="private-room" class="career-rule-row" hidden>
+            <span>Private room</span>
+            <button id="private-training" type="button">Train</button>
+          </div>
+          </div>
+          <div id="room-board" hidden>
+            <h3>Floor Masters · 230–250</h3>
+            <p id="ranking-status"></p>
+            <div id="ladder" tabindex="0"></div>
+          </div>
+          <div id="room-store" hidden>
+          <div class="shop-tabs">
+            <button data-shop="gear">Cosmetics</button>
+            <button data-shop="shared">Nen skills</button>
+            <button data-shop="unique">Specialist</button>
+          </div>
+          <p id="store-funds"></p>
+          <div class="skills" id="shop-shared" hidden>
+
             <div id="skill-root"></div>
             <div class="branches">
               <button id="career-lesson"></button>
@@ -95,20 +142,39 @@
               <button id="career-breath"></button>
             </div>
             <button id="career-mastery"></button>
-          </details>
-          <h3>Cosmetics</h3>
+          </div>
+          <div class="skills" id="shop-unique" hidden>
+            <h3 id="path-title">Specialist training</h3>
+            <div id="path-grid"></div>
+          </div>
+          <div id="shop-gear">
           <div class="career-shop-row">
             <label for="career-color">Aura</label>
-            <select id="career-color"></select>
+            <div class="picker">
+              <input id="career-color" type="hidden" />
+              <button data-pick="career-color" data-step="-1" aria-label="Previous career-color">‹</button>
+              <output id="career-color-label"></output>
+              <button data-pick="career-color" data-step="1" aria-label="Next career-color">›</button>
+            </div>
             <button id="career-buy" type="button">Equip aura</button>
           </div>
           <div class="career-shop-row">
             <label for="career-trail">Trail</label>
-            <select id="career-trail"></select>
+            <div class="picker">
+              <input id="career-trail" type="hidden" />
+              <button data-pick="career-trail" data-step="-1" aria-label="Previous career-trail">‹</button>
+              <output id="career-trail-label"></output>
+              <button data-pick="career-trail" data-step="1" aria-label="Next career-trail">›</button>
+            </div>
             <button id="career-buy-trail" type="button">Equip trail</button>
           </div>
 
+          </div>
+          </div>
           <p id="career-message" role="status"></p>
+        </div>
+          </div>
+          </div>
         </div>
       </section>
 
@@ -121,7 +187,7 @@
           >
           <div>
             <button id="crowd-volume" type="button">Crowd: on</button
-            ><button id="practice">Training: OFF</button
+            ><button id="leave-dojo" hidden>Leave training</button><button id="practice">Training: OFF</button
             ><button id="pause" aria-label="Pause match">Ⅱ Pause · P</button
             ><button id="help">? CONTROLS</button
             ><button id="reset">↺ RESET</button>
@@ -165,7 +231,7 @@
             <p>Choose your Hunter below, then enter the arena.</p>
             <button id="start" class="primary">
               ENTER THE ARENA <span>↗</span></button
-            ><small
+            ><button id="back-lobby" hidden>Return to lobby ↑</button><small
               >Q · CHANGE STANCE &nbsp; F · SHIFT AURA &nbsp; K / L / I ·
               HATSU</small
             >
@@ -215,6 +281,15 @@
             <kbd>I</kbd><span></span><small></small>
           </button>
         </div>
+        <div id="advanced" hidden>
+          <div class="arts">
+            <button data-key="g" id="key-g" title="Read attack range and timing"><kbd>G</kbd> Gyo <small></small></button>
+            <button data-key="h" id="key-h" title="Power up your next strike, leaving your guard open"><kbd>H</kbd> Ko <small></small></button>
+            <button data-key="b" id="key-b" title="Sustain full-body defense"><kbd>B</kbd> Ken <small></small></button>
+            <button data-key="n" id="key-n" title="Sense nearby windups and dodge to counter"><kbd>N</kbd> En <small></small></button>
+          </div>
+          <button id="drill" data-key="r" hidden>R · Request one practice strike</button><div id="aura-hint"></div>
+        </div>
         <div class="arena-bottom">
           <span><b></b> <span id="status">READY WHEN YOU ARE</span></span
           ><span
@@ -224,6 +299,10 @@
         </div>
       </section>
 
+      <div class="sheet" id="fighter-sheet" hidden>
+        <div class="window">
+          <div class="window-bar"><strong>Choose your Hunter</strong><button id="close-fighters">Done ×</button></div>
+          <div class="fighter-body">
       <section class="selection">
         <div class="section-heading">
           <h2><span>01 /</span> Choose your Hunter</h2>
@@ -239,6 +318,7 @@
         </div>
         <div id="abilities" class="abilities"></div>
       </section>
+        </div></div></div>
     </main>
     <main id="codex-view" hidden>
       <section class="intro">
@@ -268,7 +348,6 @@
           >Read the research & source notes ↗</a
         >
       </section>
-    </main>
     <footer>
       <span class="brand">念 <i>/</i> NEN ARENA</span>
       <p>
@@ -277,16 +356,24 @@
       </p>
       <span>BUILT ON RESOLVE.</span>
     </footer>
+    </main>
+    </div>
     <dialog id="help-dialog">
       <button id="close-help" aria-label="Close controls">×</button>
       <div class="eyebrow">QUICK FIELD GUIDE</div>
       <h2>Read the fight.</h2>
+      <p><b>Gold ring · Counter</b> Rivals can guard after a hit. Repeating punches makes a heavy counter more likely upstairs. Dodge as the gold line fills, jump or leave its reach. Strike during recovery.</p>
+      <p><b>G · Gyo</b> reveals range and timing for 5s. Interrupt with J for 25% extra damage.
+      <b>H · Ko</b> primes a heavy J for 2.5s while exposing your guard.
+      <b>B · Ken</b> halves incoming damage for 3s at a cost of 30% speed and power.
+      <b>N · En</b> senses nearby attacks for 5s. Dodge in the final 0.35s to reset J and recover 8 aura.
+      Changing stance ends an advanced technique. In training, press R for one incoming strike.</p>
       <p>
         <b>F · Ryu</b> shifts active aura between attack (gold) and guard
         (blue). Balanced is 50/50. Attack focus gives 20% more damage but takes
         20% more. Guard focus reduces both by 20%. The percentages show your
         active split, separate from the aura reserve. Zetsu suppresses both. The
-        bright aura shows where your technique is focused.
+        bright aura shows where your technique is focused. Shift to guard in Ten within 0.35s of a hit to recover 5 aura.
       </p>
       <p>
         Move with A/D or arrow keys; jump with W/↑. J strikes. Space dodges with

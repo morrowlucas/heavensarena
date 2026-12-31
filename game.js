@@ -337,48 +337,104 @@ const RIVAL_STYLE = {
     damage: 10,
   },
 };
-const RIVAL_MOVES = {
-  cannon: [
-    "Comet Shot",
-    "EMISSION",
-    "Slow aura projectile",
-    22,
-    0.68,
-    640,
-    18,
-    3.9,
-  ],
-  ram: [
-    "Iron Drive",
-    "ENHANCEMENT",
-    "Telegraphed charge",
-    25,
-    0.79,
-    300,
-    23,
-    4.6,
-  ],
-  lance: [
-    "Prism Lance",
-    "TRANSMUTATION",
-    "Midrange aura thrust",
-    25,
-    0.64,
-    290,
-    20,
-    4.1,
-  ],
+// Each attack pairs a delivery pattern with a separate on-contact condition.
+const FORMS = {
+  drive: ["ENHANCEMENT", "Shoulder rush", 25, .73, 285, 21, 4.6],
+  step: ["ENHANCEMENT", "Quick advancing kick", 19, .46, 220, 15, 3.7],
+  sweep: ["TRANSMUTATION", "Low sweep · jump clear", 21, .58, 265, 18, 4],
+  blast: ["EMISSION", "Close radial burst", 24, .68, 195, 20, 4.4],
+  hook: ["MANIPULATION", "Hook and reel", 22, .55, 235, 17, 4.2],
+  thorn: ["TRANSMUTATION", "Long aura thrust", 25, .62, 310, 20, 4.3],
+  dart: ["EMISSION", "Fast needle", 22, .66, 650, 16, 4],
+  wave: ["EMISSION", "Ground wave · jump clear", 24, .7, 600, 19, 4.5],
+  orbit: ["EMISSION", "Rising and falling shot", 23, .69, 600, 18, 4.3],
 };
-const RIVAL_KITS = {
-  boxer: ["ram"],
-  guard: ["ram"],
-  runner: ["lance"],
-  counter: ["lance"],
-  emitter: ["cannon"],
-  breaker: ["ram"],
-  lancer: ["lance"],
-  master: ["cannon", "ram", "lance"],
+const CONDITIONS = {
+  launch: "launches you",
+  bind: "extends hit stun",
+  vault: "rival springs back",
+  slow: "slows movement for 1.5s",
+  push: "extra knockback",
+  break: "drains 8 aura",
 };
+function signature(name, form, condition) {
+  const move = [name, ...FORMS[form]];
+  move[2] += " · " + CONDITIONS[condition];
+  return { form, condition, move };
+}
+const SIGNATURES = {
+  "Mara Flint": signature("Kiln Hammer", "drive", "launch"),
+  "Pax Mercer": signature("Slipstream", "step", "bind"),
+  "Iona Pike": signature("Tidal Step", "sweep", "vault"),
+  "Bram Slate": signature("Stonewall", "blast", "slow"),
+  "Soren Dusk": signature("Dusk Hook", "hook", "push"),
+  "Tala Keene": signature("Rose Snare", "hook", "break"),
+  "Vale Iri": signature("Blue Shift", "step", "vault"),
+  "Neri Ash": signature("Cinder Fist", "drive", "bind"),
+  "Oren Tarn": signature("Anchor Drop", "blast", "push"),
+  "Sable Wren": signature("Violet Reversal", "sweep", "slow"),
+  "Cato Lune": signature("Lunar Needle", "dart", "launch"),
+  "Nyra Sol": signature("Solar Thread", "thorn", "break"),
+  "Kestrel Moss": signature("Briar Rush", "drive", "vault"),
+  "Asha Rook": signature("Mirror Fang", "hook", "launch"),
+  "Dara Holt": signature("Winter Bastion", "blast", "break"),
+  "Vesper Quill": signature("Night Quill", "thorn", "launch"),
+  "Ivo Brass": signature("Brass Avalanche", "drive", "slow"),
+  "Lio Rift": signature("Rift Pulse", "wave", "bind"),
+  "Sena Crow": signature("Crimson Sweep", "sweep", "push"),
+  "Ossa Vale": signature("Grasshopper", "step", "slow"),
+  "Risa Gale": signature("Sun Dial", "thorn", "bind"),
+  "Thane Glass": signature("Glass Orbit", "orbit", "vault"),
+  "Juno Crest": signature("Golden Gate", "blast", "launch"),
+  "Nox Venn": signature("Midnight Toll", "hook", "bind"),
+  "Miko Dawn": signature("Dawn Skipper", "step", "push"),
+  "Rook Fen": signature("Fault Line", "drive", "push"),
+  "Lyra Shard": signature("Shard Rain", "wave", "vault"),
+  "Sol Basin": signature("Deep Current", "thorn", "vault"),
+  "Veda Roan": signature("Sand Veil", "sweep", "break"),
+  "Arlo Meridian": signature("Meridian Split", "drive", "break"),
+  "Nessa Coil": signature("Coil Trap", "orbit", "slow"),
+  "Cass Umber": signature("Iron Eclipse", "blast", "bind"),
+  "Teo Silt": signature("Clay Spire", "thorn", "slow"),
+  "Astra Vale": signature("Astral Verdict", "step", "break"),
+  "Edda Rune": signature("Rune Break", "step", "launch"),
+  "Iris Thorn": signature("Thorn Crown", "sweep", "launch"),
+  "Rhett Sable": signature("Black Tide", "sweep", "bind"),
+  "Nima Cross": signature("Crosswind", "blast", "vault"),
+  "Galen Holt": signature("Granite Law", "hook", "vault"),
+  "Ora Voss": signature("Hollow Star", "hook", "slow"),
+  "Ilya Fen": signature("Fen Lantern", "thorn", "push"),
+  "Sera Linn": signature("Silk Guillotine", "dart", "bind"),
+  "Dax Flint": signature("Flintlock", "dart", "vault"),
+  "Kira Morrow": signature("Borrowed Moon", "dart", "slow"),
+  "Fen Ember": signature("Ember Wheel", "dart", "push"),
+  "Arden Reed": signature("Reed Cutter", "dart", "break"),
+  "Mira Venn": signature("Velvet Gravity", "wave", "slow"),
+  "Rian Snow": signature("Snow Blind", "wave", "push"),
+  "Tova Kel": signature("Twin Bells", "wave", "break"),
+  "Perrin Dusk": signature("Dusk Compass", "wave", "launch"),
+  "Nell Wren": signature("Wren Dive", "orbit", "push"),
+  "Dorian Pike": signature("Pike Storm", "orbit", "break"),
+  "Yuna Garth": signature("Garden of Light", "orbit", "launch"),
+  "Lys Calder": signature("Final Measure", "orbit", "bind"),
+};
+function rivalSkill(rival) {
+  return SIGNATURES[rival.name.replace(/^Master /, "")];
+}
+function tierPressure(bout) {
+  if (!bout) return 0;
+  if (bout.challenge) return .16 + (bout.seat - 230) * .001;
+  if (bout.floor === 200) return .12 + (bout.arenaFloor - 200) * .001;
+  return .025 + bout.floor * .00045;
+}
+function rivalMoves(rival) {
+  const primary = rivalSkill(rival);
+  if (rival.style !== "master") return [primary];
+  const support = ["dart","drive","thorn"].filter(form => form !== primary.form);
+  return [primary, ...support.slice(0,2).map(form => signature(
+    { dart: "Comet Shot", drive: "Iron Drive", thorn: "Prism Lance" }[form], form, "push"
+  ))];
+}
 // Every canon Floor Master seat is available. The occupants are original rivals.
 const MASTER_NAMES = [
   "Astra Vale",
@@ -455,7 +511,7 @@ function towerBout(profile, seat = 230) {
 }
 function movesFor(fighter) {
   if (!fighter.rival) return FIGHTERS[fighter.id].moves;
-  return RIVAL_KITS[fighter.rival.style].map((move) => RIVAL_MOVES[move]);
+  return rivalMoves(fighter.rival).map(skill => skill.move);
 }
 function auraColor(fighter) {
   return (
@@ -513,12 +569,142 @@ const SHOP_CONTROLS = [
   },
 ];
 const SKILLS = {
-  training: { id: "lesson", name: "Aura efficiency", effect: "−2 aura per technique", costs: [50000, 120000, 220000] },
-  footwork: { id: "footwork", name: "Footwork", effect: "−2 aura per dodge", costs: [25000, 95000] },
-  flow: { id: "flow", name: "Steady Ten", effect: "+1 aura/sec in Ten", costs: [135000], requires: { training: 2 } },
-  breath: { id: "breath", name: "Quiet breath", effect: "+4 aura/sec in Zetsu", costs: [110000], requires: { footwork: 2 } },
-  mastery: { id: "mastery", name: "Ren mastery", effect: "Ren drains 1 less aura/sec", costs: [300000], requires: { flow: 1, breath: 1 } },
+  training: { id: "lesson", floors:[100,120,160], name: "Aura efficiency", effect: "−2 aura per technique", costs: [50000, 120000, 220000] },
+  footwork: { id: "footwork", floors:[100,120], name: "Footwork", effect: "−2 aura per dodge", costs: [25000, 95000] },
+  flow: { id: "flow", floors:[140], name: "Steady Ten", effect: "+1 aura/sec in Ten", costs: [135000], requires: { training: 2 } },
+  breath: { id: "breath", floors:[140], name: "Quiet breath", effect: "+4 aura/sec in Zetsu", costs: [110000], requires: { footwork: 2 } },
+  mastery: { id: "mastery", floors:[190], name: "Ren mastery", effect: "Ren drains 1 less aura/sec", costs: [300000], requires: { flow: 1, breath: 1 } },
 };
+// Each hunter learns two independent paths that meet at a final skill.
+// Keys are local to a hunter profile, never shared between saves.
+const specialties={
+  gon:[
+    ["Rock timing","Rock charges 0.18s faster."],
+    ["Long scissors","Scissors reaches 35 units farther."],
+    ["False start","Dodge during Rock to recover 12 aura and halve its remaining cooldown."],
+    ["Heavy paper","Paper deals 4 more base damage."],
+    ["Second wind","Connecting with Rock restores 10 aura."]
+  ],
+  killua:[
+    ["Static palm","Lightning Palm stuns for an extra 0.18s."],
+    ["Flash step","Dodge 34 units farther."],
+    ["Storm reach","Thunderbolt reaches 50 units farther."],
+    ["Speed of lightning","Godspeed lasts 1.5s longer."],
+    ["Whirlwind","A timed En dodge refreshes Lightning Palm."]
+  ],
+  hisoka:[
+    ["Long thread","Bungee Gum reaches 60 units farther."],
+    ["Elastic stride","Recoil reaches and travels 40 units farther."],
+    ["Snap back","After a pull, strike 0.2s sooner."],
+    ["Card control","Playing Card recovers 0.45s faster. Weapons unlock at 200."],
+    ["Sticky snare","Recoil leaves a gum trap for 4s. Crossing it slows the rival for 1.5s."]
+  ]
+};
+const paths=[[],[],[0],[1],[2,3]];
+// Unlocks follow the highest class reached, even after a demotion.
+const lessonFloors=[100,100,130,150,180];
+const tuition=[40000,40000,90000,90000,160000];
+function learned(f,n){return f.nen && !f.rival && !!(f.lessons & (1<<n));}
+function eligible(profile,n){
+  return profile.nen && profile.peak>=lessonFloors[n] && !(profile.lessons & (1<<n)) &&
+    paths[n].every(i=>profile.lessons & (1<<i));
+}
+function showSpecialties(profile){
+  const tree=specialties[selected];
+  $("#path-title").textContent=FIGHTERS[selected].name+" · Specialist training";
+  $("#path-grid").innerHTML=tree.map(([title,detail],n)=>{
+    const known=profile.lessons & (1<<n);
+    const missing=paths[n].filter(i=>!(profile.lessons & (1<<i))).map(i=>tree[i][0]);
+    const price=tuition[n];
+    const status=known?"Learned":!profile.nen?"Requires Nen":profile.peak<lessonFloors[n]?
+      "Floor "+lessonFloors[n]+" · "+price.toLocaleString()+" Jenny":missing.length?
+      "Requires "+missing.join(" + "):price.toLocaleString()+" Jenny";
+    const enabled=eligible(profile,n)&&profile.jenny>=price;
+    return '<button type="button" data-lesson="'+n+'" class="'+(known?"learned":enabled?"":"locked")+'" '+(enabled?"":"disabled")+'><strong>'+
+      (n>=2?"↓ ":"")+title+'</strong><span>'+detail+'</span><span>'+status+'</span></button>';
+  }).join("");
+}
+function study(n){
+  if(!betweenBouts()||!careerMode||practice||!Number.isInteger(n)||!paths[n])return;
+  const profile=careerFor(selected);
+  if(!eligible(profile,n)||profile.jenny<tuition[n])return;
+  profile.jenny-=tuition[n];
+  profile.lessons|=1<<n;
+  saveCareer(profile);
+  refreshCareer();
+  $("#career-message").textContent=specialties[selected][n][0]+" learned for ranked fights and training.";
+}
+$("#path-grid").onclick=e=>{
+  const button=e.target.closest("[data-lesson]");
+  if(button)study(Number(button.dataset.lesson));
+};
+
+const disciplines={
+  g:{name:"Gyo",cost:10,duration:5,rest:8,zone:"Eyes",hint:"Read their reach and windup. Strike during a tell for +25%."},
+  h:{name:"Ko",cost:22,duration:2.5,rest:6,zone:"Fist",hint:"Next J has 23 base damage. You take 50% more until release."},
+  b:{name:"Ken",cost:20,duration:3,rest:8,zone:"Full body",hint:"Halve incoming damage. You move slower and lose attack power."},
+  n:{name:"En",cost:16,duration:5,rest:9,zone:"Field",hint:"Dodge a nearby windup in its last 0.35s to recover aura and counter."}
+};
+function attackShare(f){
+  return f.artKey==="h"?100:f.artKey==="b"?20:splits[f.focus];
+}
+function auraRate(f){
+  return [4+(f.flow||0),-7+(f.mastery||0),19+4*(f.breath||0)][f.stance];
+}
+function clearDiscipline(f){f.artKey="";f.artTime=0;}
+function channel(key){
+  const move=disciplines[key];
+  if(player.stance===2)return toast("Leave Zetsu to channel aura.");
+  if(player.attack||player.stun>0||player.dodge>0)return toast("Finish your action first.");
+  if(player.rests[key]>0)return toast(move.name+" is recovering.");
+  if(player.aura<move.cost)return toast("Need "+move.cost+" aura.");
+  player.aura-=move.cost;
+  player.artKey=key;
+  player.artTime=move.duration;
+  player.rests[key]=move.rest;
+  toast(move.name+" · "+move.hint);
+}
+// Subtracting 1/120 repeatedly can leave a few extra trillionths at the boundary.
+function enWindow(attack){return !!attack && attack.t<=.35+1e-9;}
+function senses(f,other){
+  return f.artKey==="n" && Math.hypot(f.x-other.x,f.y-other.y)<=205;
+}
+function auraHint(){
+  const k=player.artKey,a=enemy.attack;
+  if(!player.nen)return "";
+  if(k==="g" && a)return (a.kind==="strike"?"Strike":movesFor(enemy)[a.i][0])+" · "+a.t.toFixed(1)+"s · "+
+    (Math.abs(enemy.x-player.x)<=a.range?"In reach · interrupt or dodge":"Outside reach");
+  if(senses(player,enemy)&&a)return enWindow(a)?"En · Dodge now → J to counter":"En · Incoming in "+a.t.toFixed(1)+"s";
+  if(k)return disciplines[k].name+" · "+player.artTime.toFixed(1)+"s · "+disciplines[k].hint;
+  if(player.stance===2)return "Zetsu · Concealed beyond 245 units. Guard down. Q restores Ten.";
+  if(player.guardWindow>0 && !player.stance)return "Ten · Timed guard ready · +5 aura on contact";
+  if(player.stance===1)return "Ren · +25% power · "+(player.aura/-auraRate(player)).toFixed(1)+"s until exhaustion";
+  return "Ten · Shift F to guard just before impact for +5 aura.";
+}
+function drawDiscipline(f){
+  if(!f.artKey)return;
+  const x=f.x,y=470-f.y,c=auraColor(f);
+  ctx.save();
+  if(f.artKey==="g"){
+    glow(x+f.face*9,y-(f.id==="hisoka"?155:132),23,"#ffce5c");
+    if(enemy.attack){
+      const reach=Math.min(1200,enemy.attack.range);
+      line(enemy.x,467,enemy.x+enemy.face*reach,467,"#ffba52bd",6);
+      ring(enemy.x,370-enemy.y,58,104,"#ffe281",2);
+    }
+  }else if(f.artKey==="h"){
+    glow(x+f.face*45,y-100,46,"#ff9f32");
+    ring(x+f.face*45,y-100,23,23,"#ffe4a6",3);
+  }else if(f.artKey==="b"){
+    ring(x,y-98,74,111,"#94dbffcc",5);
+    ring(x,y-98,83,121,"#94dbff70",2);
+  }else{
+    ring(x,y-98,205,177,c+"77",2);
+    ring(x,y,205,32,senses(f,enemy)?"#ffce5c":c,3);
+  }
+  ctx.restore();
+}
+
 const PRIZE_TIERS = [
   [10, 8000],
   [50, 50000],
@@ -568,12 +754,15 @@ function careerFor(id) {
     : [];
   return {
     floor: number("floor", 1, 200),
+    peak: Math.max(number("peak",1,200),number("floor",1,200),saved.nen===true?100:1),
     nen: saved.nen === true || number("floor", 1, 200) >= NEN_FLOOR,
     jenny: number("jenny", 0, Number.MAX_SAFE_INTEGER),
     prestige: number("prestige", 0, Number.MAX_SAFE_INTEGER),
     wins: number("wins", 0, 10),
     losses: number("losses", 0, 3),
+    lastReport: typeof saved.lastReport==="string" ? saved.lastReport.slice(0,180) : "",
     bouts: number("bouts", 0, Number.MAX_SAFE_INTEGER),
+    lessons: number("lessons",0,31),
     training: number("training", 0, 3),
     footwork: number("footwork", 0, 2),
     flow: number("flow", 0, 1),
@@ -599,6 +788,7 @@ function careerFor(id) {
   };
 }
 function saveCareer(profile) {
+  profile.peak=Math.max(profile.peak||1,profile.floor);
   profiles[selected] = profile;
   try {
     localStorage.setItem(CAREER_KEY, JSON.stringify(profiles));
@@ -721,17 +911,437 @@ function pointLimit() {
 function techniqueCost(f, index) {
   return movesFor(f)[index][3] - f.discount;
 }
+const rooms = {desk:"Fight reception", dojo:"Training hall", clinic:"Medical center",
+  suite:"My room", store:"Outfitter", board:"Floor Masters"};
+let destination = "desk";
+
+// The lobby has its own movement state. Combat and career data stay untouched.
+const hall = $("#walkway");
+const traveler = {room:null,x:600,y:437,face:1,step:0,target:null,held:new Set(),talk:null};
+const doors = Object.keys(rooms).map((room,i)=>({
+  room,x:[102,263,411,789,938,1100][i],y:308,
+  label:["Reception","Training","Medical","My room","Outfitter","Rankings"][i]
+}));
+const hosts = ["Rin","Taro","Dr. Sora","Kei","Mika","Ren"];
+let atrium, residentSheet;
+const guides = [
+  {name:"Aya",row:0,x:135,y:365},{name:"Bo",row:1,x:525,y:383},
+  {name:"Nao",row:2,x:692,y:420},{name:"Jun",row:3,x:1105,y:443}
+];
+const attendants=hosts.map((name,i)=>({name,row:[0,3,2,1,0,1][i],x:650,y:337}));
+const exchanges=[
+  [["Did you get a bout?","I’m up next!"],["How was training?","My legs are jelly."]],
+  [["Keep your guard up.","Yes, doc!"],["Ten points, right?","Or a knockout."]]
+];
+const meetings=[
+  {pair:guides.slice(0,2),time:0,round:0,stops:[[298,401],[460,385],[145,413],[382,398]]},
+  {pair:guides.slice(2),time:0,round:0,stops:[[917,436],[737,409],[1024,432],[823,456]]}
+];
+function walkResident(p,x,y,dt){
+  const d=Math.hypot(x-p.x,y-p.y),step=Math.min(d,dt*94);
+  p.moving=d>1;
+  if(!p.moving)return true;
+  p.face=Math.sign(x-p.x)||p.face;
+  p.x+=(x-p.x)*step/d;p.y+=(y-p.y)*step/d;
+  p.stride=(p.stride||0)+step;
+  return false;
+}
+function socialStep(dt){
+  const chosen=traveler.talk||traveler.target?.obj;
+  for(const p of people()){
+    p.line=null;p.gesture=0;p.moving=false;
+    p.engaged=p===chosen;
+    if(p.engaged){p.face=traveler.x<p.x?-1:1;p.gesture=4;}
+  }
+  if(traveler.room){
+    const host=people()[0];
+    if(!host.engaged){
+      if(!reduced && !traveler.target && Math.abs(traveler.x-host.x)>120){
+        if(walkResident(host,host.left?540:745,337,dt)){
+          host.wait=(host.wait||0)+dt;
+          if(host.wait>3){host.left=!host.left;host.wait=0;}
+        }
+      }
+      if(!host.moving)host.face=traveler.x<host.x?-1:1;
+    }
+    return;
+  }
+  meetings.forEach((m,i)=>{
+    const [a,b]=m.pair;
+    if(m.pair.includes(chosen)||reduced)return;
+    const [x,y]=m.stops[m.round%m.stops.length];
+    const readyA=walkResident(a,x-54,y,dt);
+    const readyB=walkResident(b,x+54,y+7,dt);
+    if(readyA)a.face=1;
+    if(readyB)b.face=-1;
+    if(!readyA||!readyB)return;
+    m.time+=dt;
+    const turn=m.time<2.35?0:1;
+    const speaker=m.pair[turn];
+    speaker.gesture=m.time<.55?5:4;
+    speaker.line=exchanges[i][m.round%2][turn];
+    if(m.time>5){m.time=0;m.round++;}
+  });
+}
+function drawResident(g,p){
+  ellipse(0,0,44,9,"#25192755");
+  if(!residentSheet)return;
+  const pose=p.moving?[1,2,3,2][Math.floor(p.stride/13)%4]:p.gesture||0;
+  const center=[199,487,761,1032,1301,1565][pose];
+  const top=[0,226,449,668][p.row],height=[222,218,215,219][p.row];
+  g.scale(p.face||1,1);
+  const bob=reduced?0:p.moving?Math.abs(Math.sin(p.stride*Math.PI/26))*5:Math.sin(clock*3+p.row)*1.6;
+  g.drawImage(residentSheet,center-91,top,182,height,-83,-200-bob,166,200+bob);
+}
+function sayLine(g,p){
+  const x=Math.min(1090,Math.max(110,p.x)),y=Math.max(205,p.y-181);
+  g.font="bold 16px sans-serif";g.textAlign="center";
+  const w=g.measureText(p.line).width/2+13;
+  g.fillStyle="#fff7df";g.strokeStyle="#432536";g.lineWidth=2;
+  g.beginPath();g.roundRect(x-w,y-19,w*2,33,10);g.fill();g.stroke();
+  path([[x-6,y+13],[x,y+22],[x+5,y+13]],"#fff7df",null);
+  g.fillStyle="#352437";g.fillText(p.line,x,y+3);
+}
+let panelOpen = "", inRing = false;
+function showPanel(name=""){
+  stopWalking();
+  dismissTalk();
+  panelOpen=name;
+  $("#services").hidden=name!=="service";
+  $("#fighter-sheet").hidden=name!=="fighters";
+  $(".concierge").inert=!!name;
+  $(".game-shell").inert=!!name;
+  if(name){
+    const body=name==="service"?$(".service-body"):$(".fighter-body");
+    body.scrollTop=0;
+    $(name==="service"?"#close-service":"#close-fighters").focus?.({preventScroll:true});
+  }else if(!inRing)hall.focus?.({preventScroll:true});
+}
+function setScene(ring){
+  inRing=ring;
+  $("#career").hidden=ring;
+  $(".game-shell").hidden=!ring;
+  $("#hunters").disabled=$("#career-toggle").disabled=!betweenBouts();
+  $("#practice").hidden=careerMode;
+  showPanel();
+}
+$("#close-service").onclick=$("#close-fighters").onclick=()=>showPanel();
+$("#hunters").onclick=()=>{
+  if(!betweenBouts())return;
+  if($("#arena-view").hidden)$(".nav[data-view=arena]").onclick();
+  showPanel(panelOpen==="fighters"?"":"fighters");
+};
+$("#fight-now").onclick=()=>{
+  if(!walkable())return;
+  changeScene("desk");
+  openService();
+};
+function shopTab(id){
+  for(const key of ["gear","shared","unique"])$("#shop-"+key).hidden=key!==id;
+  document.querySelectorAll("[data-shop]").forEach(b=>b.setAttribute("aria-pressed",String(id===b.dataset.shop)));
+  $("#career-message").textContent="";
+}
+document.querySelectorAll("[data-shop]").forEach(b=>b.onclick=()=>shopTab(b.dataset.shop));
+const choices=new Map();
+function fillPicker(selector,items,value){
+  choices.set(selector,items);
+  $(selector).value=String(value);
+  $(selector+"-label").textContent=items.find(([id])=>id===String(value))?.[1]||"";
+}
+function cycleChoice(selector,step){
+  const items=choices.get(selector),field=$(selector);
+  const index=items.findIndex(([id])=>id===field.value);
+  const [value]=items[(index+step+items.length)%items.length];
+  fillPicker(selector,items,value);
+  field.onchange();
+}
+document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>cycleChoice("#"+b.dataset.pick,Number(b.dataset.step)));
+
+const walkable = () => !inRing && !panelOpen && careerMode && !practice && betweenBouts() &&
+  !$("#arena-view").hidden && !$("#help-dialog").open;
+function people() {
+  if (!traveler.room) return guides;
+  return [attendants[Object.keys(rooms).indexOf(traveler.room)]];
+}
+function lobbyTargets() {
+  return [...people(),...(traveler.room ? [{exit:true,label:"Lobby",x:exitCenters[traveler.room],y:330}] : doors)];
+}
+function nearby() {
+  let best, distance=102;
+  for(const obj of lobbyTargets()){
+    const d=Math.hypot(obj.x-traveler.x,obj.y-traveler.y);
+    if(d<distance){best=obj;distance=d;}
+  }
+  return best;
+}
+function stopWalking(){
+  traveler.held.clear();
+  traveler.target=null;
+}
+function speak(person) {
+  stopWalking();
+  traveler.talk=person;
+  const progress=careerFor(selected);
+  const lines={
+    desk:"I’ve got your bout card. "+$("#scouting").textContent,
+    dojo:"Try a strike, then dodge away. Press R when you want one incoming strike.",
+    clinic:$("#recovery").textContent+" You’re clear for your next fight.",
+    suite:$("#suite-info").textContent,
+    store:"You have "+progress.jenny.toLocaleString()+" Jenny. Pick a trail or aura here. Your skill tree is here too.",
+    board:"These are the 21 title holders. Ten wins in the 200s earn you a challenge."
+  };
+  $("#speech").textContent=person.name+"  /  "+(lines[traveler.room] ||
+    (person.name==="Nao" ? "The clinic is just left of the big window. Stop by after your bout for a checkup." :
+    person.name==="Jun" ? "I’m practicing my footwork. Try dodging just before your opponent finishes winding up." :
+    person.name==="Aya" ? "Looking for your next fight? Reception is the first door on the left. Training is right next door." :
+      progress.floor<100 ? "Reach floor 100 to unlock Nen and your private room. The outfitter is second from the right." :
+      "In the 200s you fight for prestige. Visit Rankings on the far right to scout the Floor Masters."));
+  $("#speech").hidden=false;
+  $("#interact").textContent=traveler.room?"Use services ↓":"Close";
+}
+function dismissTalk(){
+  traveler.talk=null;
+  $("#speech").hidden=true;
+}
+function changeScene(room){
+  stopWalking();
+  dismissTalk();
+  const old=traveler.room;
+  traveler.room=room;
+  $("#career-message").textContent="";
+  $("#room-action").hidden=!room;
+  $("#room-action").textContent=["Bout card","Practice","Recovery report","Room details","Browse gear","Rankings"][Object.keys(rooms).indexOf(room)]||"";
+  traveler.x=room?245:doors.find(d=>d.room===old)?.x??600;
+  traveler.y=room?402:365;
+  traveler.face=traveler.x>600?-1:1;
+  visit(room||"desk");
+  $("#exit-room").hidden=!room;
+  $(".career-shop").hidden=true;
+  $(".career-progress").hidden=true;
+  hall.focus?.({preventScroll:true});
+}
+function interact(obj=nearby()){
+  if(!walkable())return;
+  if(traveler.talk){
+    dismissTalk();
+    if(traveler.room)openService();
+  } else if(obj?.name) speak(obj);
+  else if(obj?.exit) changeScene(null);
+  else if(obj?.room) changeScene(obj.room);
+}
+function openService(){
+  if(!walkable()||!traveler.room)return;
+  stopWalking();
+  dismissTalk();
+  $(".career-shop").hidden=false;
+  $(".career-progress").hidden=traveler.room!=="desk";
+  $("#service-name").textContent=rooms[traveler.room];
+  if(traveler.room==="store")shopTab("gear");
+  showPanel("service");
+}
+$("#room-action").onclick=openService;
+function approach(obj){
+  dismissTalk();
+  stopWalking();
+  traveler.target={x:obj.x+(obj.name?(traveler.x<obj.x?-66:66):0),y:obj.y+12,obj};
+  hall.focus?.({preventScroll:true});
+}
+hall.onpointerdown=e=>{
+  if(!walkable())return;
+  const box=hall.getBoundingClientRect();
+  const x=(e.clientX-box.left)*1200/box.width,y=(e.clientY-box.top)*510/box.height;
+  const obj=(!traveler.room && y>=140 && y<=181 && doors.find(d=>Math.abs(x-d.x)<68)) || lobbyTargets().find(o=>Math.abs(x-o.x)<(o.name?49:80)&&y>(o.name?o.y-150:38)&&y<o.y+28);
+  if(obj){approach(obj);return;}
+  dismissTalk();
+  hall.focus({preventScroll:true});
+  traveler.target={x:Math.max(45,Math.min(1155,x)),y:Math.max(303,Math.min(476,y))};
+};
+$("#interact").onclick=()=>interact();
+$("#exit-room").onclick=()=>changeScene(null);
+hall.onblur=()=>traveler.held.clear();
+addEventListener("blur",stopWalking);
+const walkKeys={arrowup:"w",arrowdown:"s",arrowleft:"a",arrowright:"d",w:"w",a:"a",s:"s",d:"d"};
+function walkKey(e){
+  if(!walkable()||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.("select,input,textarea,dialog"))return false;
+  const k=e.key.toLowerCase();
+  if(!walkKeys[k]&&k!=="e"&&k!=="escape")return false;
+  e.preventDefault();
+  if(e.repeat)return true;
+  if(k==="escape"){
+    if(traveler.talk)dismissTalk();
+    else if(traveler.room)changeScene(null);
+    else stopWalking();
+  }else if(k==="e")interact();
+  else {
+    hall.focus?.({preventScroll:true});
+    dismissTalk();
+    traveler.target=null;
+    traveler.held.add(walkKeys[k]);
+  }
+  return true;
+}
+addEventListener("keyup",e=>traveler.held.delete(walkKeys[e.key.toLowerCase()]));
+function stroll(dt){
+  const t=traveler,h=t.held;
+  let dx=Number(h.has("d"))-Number(h.has("a")),dy=Number(h.has("s"))-Number(h.has("w"));
+  if(t.target){dx=t.target.x-t.x;dy=t.target.y-t.y;}
+  const dist=Math.hypot(dx,dy),speed=dt*285;
+  if(t.target&&dist<=speed){
+    const goal=t.target;
+    t.x=goal.x;t.y=goal.y;t.target=null;
+    if(goal.obj?.name)t.face=goal.obj.x>t.x?1:-1;
+    if(goal.obj)interact(goal.obj);
+    return false;
+  }
+  if(!dist)return false;
+  if(dx)t.face=Math.sign(dx);
+  t.x=Math.max(45,Math.min(1155,t.x+speed*dx/dist));
+  t.y=Math.max(303,Math.min(476,t.y+speed*dy/dist));
+  t.step+=dt*12;
+  return true;
+}
+const interiorArt = {};
+const roomSheets = [
+  ["rooms-east.png","desk","dojo"],
+  ["rooms-west.png","clinic","suite"],
+  ["rooms-north.png","store","board"]
+];
+const exitCenters={desk:112,dojo:114,clinic:129,suite:129,store:106,board:106};
+const emblems={
+  desk:"M-9 5H9M-7 2A7 7 0 0 1 7 2ZM0 -5V-8M-2 -8H2",
+  dojo:"M-9 -4V4M-6 -7V7M6 -7V7M9 -4V4M-6 0H6",
+  clinic:"M-3 -8H3V-3H8V3H3V8H-3V3H-8V-3H-3Z",
+  suite:"M-9 6V-6M-9 2H9V6M-6 -2H-3M0 2V-3H7L9 2",
+  store:"M-7 -3H7L8 8H-8ZM-3 0V-5A3 3 0 0 1 3 -5V0",
+  board:"M-5 -7H5V-2Q5 4 0 4Q-5 4 -5 -2ZM-5 -5H-9Q-9 1 -4 1M5 -5H9Q9 1 4 1M0 4V8M-4 8H4",
+  exit:"M8 0H-8L-2 -6M-8 0L-2 6"
+};
+function plaque(g,x,y,label,key){
+  g.save();
+  g.translate(x,y);
+  const metal=g.createLinearGradient(0,-20,0,21);
+  ["#fff5be","#c48534","#ffe799","#865122","#efc46e"].forEach((c,i)=>metal.addColorStop(i/4,c));
+  const enamel=g.createLinearGradient(0,-16,0,16);
+  enamel.addColorStop(0,"#225057");enamel.addColorStop(1,"#081c28");
+  const bevel=(w,h)=>[[-w+7,-h],[w-7,-h],[w,-h+7],[w,h-7],[w-7,h],[7,h],[0,h+5],[-7,h],[-w+7,h],[-w,h-7],[-w,-h+7]];
+  g.shadowColor="#251411ac";g.shadowBlur=4;g.shadowOffsetY=3;
+  path(bevel(71,19),metal,"#47230e",1.5);
+  g.shadowColor="transparent";
+  path(bevel(67,15),enamel,"#52321e",1);
+  g.fillStyle="#fff1c5";g.font="bold 18px Georgia, serif";g.textAlign="center";
+  g.fillText(label,12,6,96);
+  g.translate(-50,0);g.lineWidth=1.9;g.lineJoin="round";g.strokeStyle="#ffda84";
+  g.stroke(new Path2D(emblems[key]));
+  g.restore();
+}
+
+function lobbyArt(g,room){
+  const panel=interiorArt[room];
+  g.fillStyle="#10252d";g.fillRect(0,0,1200,510);
+  if(panel){
+    const {image,bottom}=panel;
+    const half=Math.floor(image.height/2);
+    g.drawImage(image,0,bottom?half+2:1,image.width,half-3,0,0,1200,510);
+  }else if(atrium)g.drawImage(atrium,0,0,1200,510);
+  if(room)plaque(g,exitCenters[room],room==="clinic"||room==="suite"?65:93,"Lobby","exit");
+  else for(const d of doors)plaque(g,d.x,155,d.label,d.room);
+}
+let lobbyPlate,plateRoom,avatar;
+// Keep the action in view on narrow screens without changing world coordinates.
+function frameScene(surface,center,span){
+  const box=surface.parentElement;
+  if(!box || window.innerWidth>window.innerHeight)return;
+  const available=box.clientWidth;
+  const width=Math.min(box.clientHeight*1200/surface.height,available*1200/span);
+  const left=Math.max(available-width,Math.min(0,available/2-center*width/1200));
+  surface.style.setProperty("--frame-width",width+"px");
+  surface.style.setProperty("--frame-left",left+"px");
+}
+function renderLobby(dt){
+  if(!walkable()){stopWalking();return;}
+  socialStep(dt);
+  const t=traveler,moving=stroll(dt);
+  frameScene(hall,t.x,480);
+  const g=hall.getContext("2d"),main=ctx;
+  try{
+    if(!lobbyPlate||plateRoom!==t.room){
+      lobbyPlate=document.createElement("canvas");lobbyPlate.width=1200;lobbyPlate.height=510;
+      ctx=lobbyPlate.getContext("2d");lobbyArt(ctx,t.room);plateRoom=t.room;
+    }
+    ctx=g;
+    g.drawImage(lobbyPlate,0,0);
+    const near=nearby();
+    if(t.target)ring(t.target.x,t.target.y,22,9,"#fffdd8",2);
+    for(const obj of [...people(),t].sort((a,b)=>a.y-b.y)){
+      const me=obj===t,x=obj.x,y=obj.y;
+      const scale=.51+(y-300)*.00067;
+      g.save();g.translate(x,y);g.scale(scale,scale);
+      if(me){
+        ring(0,0,70,19,"#342437",7);ring(0,0,70,19,"#defe85",4);
+        if(!avatar||avatar.id!==selected)avatar={...fighter(selected,0,0),nen:false};
+        Object.assign(avatar,{face:t.face,walk:t.step,runBlend:moving ? .85 : 0,runDirection:t.face});
+        g.translate(0,-470);drawFighter(avatar);
+      }else{
+        drawResident(g,obj);
+      }
+      g.restore();
+      g.fillStyle=me?"#dbff81":"#fff2bf";g.font="bold 18px sans-serif";g.textAlign="center";
+      g.lineWidth=4;g.strokeStyle="#14202b";
+      const name=me?"▼":obj.name;
+      g.strokeText(name,x,y-scale*220);g.fillText(name,x,y-scale*220);
+    }
+    for(const p of people())if(p.line)sayLine(g,p);
+    if(!t.talk){
+      const prompt=near?(near.name?"Talk to "+near.name:"Enter "+near.label):"Move closer";
+      if($("#interact").textContent!==prompt)$("#interact").textContent=prompt;
+      $("#interact").disabled=!near;
+    }else $("#interact").disabled=false;
+  }finally{ctx=main;}
+}
+
+function visit(room) {
+  destination = room;
+  for (const key of Object.keys(rooms)) $("#room-" + key).hidden = key !== room;
+  document.querySelectorAll("[data-room]").forEach(button =>
+    button.setAttribute("aria-pressed", String(button.dataset.room === room)));
+  $("#room-name").textContent = rooms[traveler.room] || "Grand concourse";
+}
+document.querySelectorAll("[data-room]").forEach(button =>
+  button.onclick = () => { if (walkable()) changeScene(button.dataset.room); });
+function returnToLobby() {
+  if (!betweenBouts() && !practice) return;
+  if (practice && !betweenBouts()) $("#reset").onclick();
+  if (practice) $("#practice").onclick();
+  else $("#reset").onclick();
+  changeScene(null);
+  setScene(false);
+}
+$("#leave-dojo").onclick = $("#back-lobby").onclick = returnToLobby;
+$("#to-ring").onclick = () => {
+  if (practice && betweenBouts()) $("#practice").onclick();
+  if(betweenBouts()&&!$("#start").disabled)$("#start").onclick();
+};
+$("#spar").onclick = () => {
+  if (!betweenBouts()) return;
+  if (!practice) $("#practice").onclick();
+  if (!$("#start").disabled) $("#start").onclick();
+  else setScene(true);
+};
 function refreshCareer() {
   const progress = careerFor(selected);
-  $("#career").hidden = !careerMode;
+  $("#career").hidden = inRing || !careerMode;
+  fillPicker("#master-floor",FLOOR_MASTERS.map((m,i)=>[String(230+i),(230+i)+" · "+m.name]),masterSeat);
+  $("#to-ring").textContent=progress.wins===10&&!progress.master?"Challenge Floor Master ↗":
+    progress.floor===200&&!progress.registered?"Register & fight ↗":"Start ranked bout ↗";
   $("#career-toggle").textContent = careerMode
-    ? "Switch to exhibition"
-    : "Play tower career";
+    ? "Exhibition"
+    : "Tower career";
   $("#career-fighter").textContent = FIGHTERS[selected].name;
   $("#career-floor").textContent = progress.master
     ? `Floor Master · ${progress.masterFloor}`
     : `Floor ${progress.floor}`;
   $("#career-jenny").textContent = `${progress.jenny.toLocaleString()} Jenny`;
+  $("#wallet").textContent = $("#career-jenny").textContent;
   $("#career-prestige").textContent = `${progress.prestige} prestige`;
   $("#career-detail").textContent =
     progress.floor === 1
@@ -744,6 +1354,32 @@ function refreshCareer() {
             ? "You qualify to challenge a Floor Master."
             : `${progress.wins}/10 qualifying wins · ${progress.losses}/4 losses · Wins earn prestige.`;
   const next = towerBout(progress, masterSeat);
+  const tier = progress.master ? 4 : progress.floor >= 200 ? 3 :
+    progress.floor >= 150 ? 2 : progress.floor >= 100 ? 1 : 0;
+  $(".vista").style.backgroundImage = 'linear-gradient(95deg,#0b1719 4%,#111e26ac 46%,transparent),url("' +
+    ART_URLS[["gym","courtyard","skyline","observatory","crown"][tier]] + '")';
+  $("#room-status").textContent = FIGHTERS[selected].name + "  /  " +
+    $("#career-floor").textContent + "  /  " + progress.bouts + " bouts";
+  $("#suite-tier").textContent = ["Shared quarters","Private room","Sky suite","Penthouse","Master’s residence"][tier];
+  $("#suite-info").textContent = ["A private room opens on floor 100.",
+    "Private training available. Reach 150 for a sky suite.", "Reach 200 for a penthouse.",
+    "Win a title for a Master’s residence.", "You hold a Floor Master title."][tier];
+  $("#recovery").textContent = progress.lastReport || "No ranked bouts recorded yet.";
+  $("#store-funds").textContent=progress.jenny.toLocaleString()+" Jenny · "+progress.prestige+" prestige";
+  $("#ranking-status").textContent=progress.master ? "You hold floor "+progress.masterFloor :
+    next.challenge ? "Select a title to challenge at reception." :
+    progress.floor<200 ? "Reach floor 200 to begin qualifying." : progress.wins+" / 10 wins toward a title challenge";
+  $("#scouting").textContent = next.rival.name + " · " + (next.floor === 1 ?
+    "Win by knockout. Keep your health high for better placement." :
+    "Watch for " + rivalSkill(next.rival).move[0] + ". Win by knockout or reach ten points.");
+  $("#ladder").innerHTML = FLOOR_MASTERS.map((m,i) => {
+    const mine = progress.master && progress.masterFloor === 230+i;
+    return '<div><b>' + (230+i) + '</b> ' + (mine ? FIGHTERS[selected].name + " · YOU" :
+      m.name + ' <small>' + rivalSkill(m).move[0] + '</small>') +
+      (next.challenge ? ' <button data-seat="'+(230+i)+'">Challenge</button>' : '') + '</div>';
+  }).reverse().join("");
+  visit(destination);
+
   $("#private-room").hidden = progress.floor < 100;
   $("#master-select").hidden = !next.challenge;
   $("#prep-controls").hidden =
@@ -761,7 +1397,12 @@ function refreshCareer() {
       ? `${next.venue.name} · Floor ${next.arenaFloor}`
       : next.venue.name;
   $("#career-rival").textContent =
-    next.rival.name + " · " + RIVAL_STYLE[next.rival.style].label;
+    next.rival.name + " · " + RIVAL_STYLE[next.rival.style].label +
+    " · " + rivalSkill(next.rival).move[0] + " · " +
+    (progress.floor < NEN_FLOOR
+      ? "Physical · " + (rivalSkill(next.rival).condition === "break" && !progress.nen
+        ? "Guard stagger" : CONDITIONS[rivalSkill(next.rival).condition])
+      : rivalSkill(next.rival).move[2]);
   $("#career-track").value = progress.floor;
   $("#career-unlock").textContent = progress.nen
     ? "Nen unlocked"
@@ -771,16 +1412,20 @@ function refreshCareer() {
     const button = $("#career-" + skill.id);
     const rank = progress[key];
     const price = skill.costs[rank];
-    const lock = skillLock(skill, progress);
+    const lock = skillLock(key, progress);
     const status = !price ? "Mastered" : lock || price.toLocaleString() + " Jenny";
     button.innerHTML = `<strong>${skill.name} · ${rank}/${skill.costs.length}</strong><span>${skill.effect}</span><span>${status}</span>`;
     button.className = !price ? "learned" : lock ? "locked" : "";
     button.disabled = !price || !!lock || progress.jenny < price;
   }
+  showSpecialties(progress);
   for (const control of SHOP_CONTROLS) populateShop(control, progress);
 }
-function skillLock(skill, profile) {
+function skillLock(key, profile) {
   if (!profile.nen) return "Requires Nen";
+  const skill = SKILLS[key];
+  const required = skill.floors[profile[key]];
+  if(profile.peak<required)return "Reach floor "+required;
   const missing = Object.entries(skill.requires || {})
     .filter(([key, rank]) => profile[key] < rank)
     .map(([key, rank]) => SKILLS[key].name + " " + rank);
@@ -788,6 +1433,7 @@ function skillLock(skill, profile) {
 }
 const betweenBouts = () => mode === "ready" || mode === "over";
 function careerLobby() {
+  setScene(!careerMode||practice);
   const profile = careerFor(selected);
   if (careerMode && !practice) {
     showOverlay(
@@ -836,7 +1482,8 @@ function fighter(id, x, team) {
     trail: null,
     aura: 100,
     score: 0,
-    stance: 0,
+    reply:0,replyRest:0,chain:0,comboTime:0,
+    stance: 0, guardWindow:0, lessons:0,artKey:"",artTime:0,rests:{g:0,h:0,b:0,n:0},snare:null,
     focus: 0,
     lastMove: -1,
     release: 0,
@@ -960,7 +1607,19 @@ $("#crowd-volume").onclick = () => {
   } catch {}
 };
 
+let intro = 0, impactShot = null, finale = null, cracks = [];
 function reset() {
+  intro = shake = 0;
+  impactShot = finale = null;
+  cracks = [];
+  $("#walk-zone").hidden = practice;
+  if(practice){
+    $(".career-shop").hidden=true;
+    $(".career-progress").hidden=true;
+  }
+  stopWalking();
+  dismissTalk();
+  $("#leave-dojo").hidden = !practice || !careerMode;
   stopCrowdSound();
   crowdReaction = null;
   $("#crowd-reaction").hidden = true;
@@ -971,13 +1630,22 @@ function reset() {
     1,
   );
   const profile = careerMode && !practice ? careerFor(selected) : null;
-  const bout = careerMatch || (profile ? towerBout(profile) : null);
+  if(careerMode){
+    const loadout=careerFor(selected);
+    player.lessons=loadout.lessons;
+    if(practice){
+      player.auraColor=SHOP_ITEMS[loadout.color]?.color||null;
+      player.trail=loadout.trail;
+    }
+  }
+  const bout = careerMatch || (profile ? towerBout(profile,masterSeat) : null);
   activeVenue = bout?.venue || null;
   if (bout) {
     enemy.rival = bout.rival;
+    enemy.pressure = tierPressure(bout);
     if (bout.floor < 200) {
       enemy.hp = enemy.maxHp =
-        bout.floor === 1 ? 43 : 55 + Math.round(bout.floor / 8);
+        bout.floor === 1 ? 46 : 58 + Math.round(bout.floor / 7);
     }
     player.weapons = enemy.weapons = bout.floor === 200;
     player.nen = profile.nen;
@@ -1051,7 +1719,9 @@ function showOverlay(title, sub, button) {
   $("#overlay").classList[
     mode === "over" && effects.some((e) => e.kind === "hit") ? "add" : "remove"
   ]("after-impact");
-  $("#overlay").hidden = false;
+  $("#back-lobby").hidden = !careerMode || mode !== "over";
+  $("#hunters").disabled=$("#career-toggle").disabled=!betweenBouts();
+  $("#overlay").hidden = !!finale;
   $("#overlay h2").textContent = title;
   $("#overlay p").textContent = sub;
   $("#start").innerHTML = button + " <span>↗</span>";
@@ -1097,13 +1767,14 @@ $("#start").onclick = () => {
             : 3;
   }
   reset();
+  intro = reduced || practice ? 0 : 1.13;
   mode = "playing";
   $("#overlay").hidden = true;
-  $(".game-shell").scrollIntoView?.({ block: "center" });
+  setScene(true);
   hud();
   toast(
     practice
-      ? "TRAINING · Your rival will not attack"
+      ? "TRAINING · R requests one incoming strike"
       : careerMatch
         ? `FLOOR ${careerMatch.arenaFloor} · FIGHT`
         : "ROUND " + round + " · FIGHT",
@@ -1150,6 +1821,7 @@ $("#practice").onclick = () => {
 };
 $("#career-toggle").onclick = () => {
   if (!betweenBouts()) return;
+  if($("#arena-view").hidden)$(".nav[data-view=arena]").onclick();
   careerMode = !careerMode;
   saveLobby();
   careerMatch = null;
@@ -1162,10 +1834,15 @@ $("#career-toggle").onclick = () => {
   reset();
   careerLobby();
 };
-$("#master-floor").innerHTML = FLOOR_MASTERS.map(
-  (master, i) =>
-    `<option value="${230 + i}">${230 + i} · ${master.name}</option>`,
-).join("");
+$("#ladder").onclick = e => {
+  const seat=e.target.dataset.seat;
+  if(!seat||!betweenBouts()||inRing||!towerBout(careerFor(selected)).challenge)return;
+  showPanel();
+  $("#master-floor").value=seat;
+  $("#master-floor").onchange();
+  changeScene("desk");
+  openService();
+};
 $("#master-floor").onchange = () => {
   if (!betweenBouts()) return;
   const chosen = Number($("#master-floor").value);
@@ -1178,6 +1855,7 @@ $("#master-floor").onchange = () => {
   reset();
   refreshCareer();
   careerLobby();
+  if(traveler.room==="desk") openService();
 };
 $("#prep-register").onclick = () => {
   if (!betweenBouts() || !careerMode) return;
@@ -1186,6 +1864,7 @@ $("#prep-register").onclick = () => {
   saveCareer({ ...profile, registered: true, prepDay: 0 });
   refreshCareer();
   careerLobby();
+  if(traveler.room==="desk") openService();
   $("#career-message").textContent =
     "Registered for the 200s. You have 90 in-game days to fight.";
 };
@@ -1205,18 +1884,18 @@ $("#prep-wait").onclick = () => {
   reset();
   refreshCareer();
   careerLobby();
+  if(traveler.room==="desk") openService();
   $("#career-message").textContent = message;
 };
 $("#private-training").onclick = () => {
-  if (betweenBouts() && !practice) $("#practice").onclick();
-  if (betweenBouts()) $(".game-shell").scrollIntoView?.({ block: "center" });
+  if(careerFor(selected).floor>=100)$("#spar").onclick();
 };
 for (const [key, skill] of Object.entries(SKILLS)) {
   $("#career-" + skill.id).onclick = () => {
     if (!betweenBouts()) return;
     const profile = careerFor(selected);
     const price = skill.costs[profile[key]];
-    if (!price || skillLock(skill, profile) || profile.jenny < price) return;
+    if (!price || skillLock(key, profile) || profile.jenny < price) return;
     profile.jenny -= price;
     profile[key]++;
     saveCareer(profile);
@@ -1228,38 +1907,30 @@ function shopButton(control, profile) {
   const id = $(control.select).value;
   const item = SHOP_ITEMS[id];
   const button = $(control.button);
-  if (!item || profile.owned.includes(id)) {
+  if(id===profile[control.slot]){
+    button.textContent="Equipped";
+  } else if (!item || profile.owned.includes(id)) {
     button.textContent = `Equip ${control.slot === "color" ? "aura" : "trail"}`;
   } else if (item.prestige && profile.prestige < item.prestige) {
     button.textContent = `Requires ${item.prestige} prestige`;
   } else {
-    button.textContent = `Buy · ${item.price.toLocaleString()} Jenny`;
+    button.textContent = profile.jenny<item.price ? "Need "+(item.price-profile.jenny).toLocaleString()+" more" : "Buy · "+item.price.toLocaleString()+" Jenny";
   }
   button.disabled =
     id === profile[control.slot] ||
     (!!item &&
       !profile.owned.includes(id) &&
-      (item.prestige || 0) > profile.prestige);
+      ((item.prestige || 0) > profile.prestige || profile.jenny<item.price));
 }
 function populateShop(control, profile) {
-  const select = $(control.select);
   const options = Object.entries(SHOP_ITEMS).filter(
     ([, item]) => item.slot === control.slot,
   );
-  select.innerHTML =
-    `<option value="${control.free}">${control.label}</option>` +
-    options
-      .map(([id, item]) => {
-        const owned = profile.owned.includes(id);
-        const detail = owned
-          ? "Owned"
-          : item.prestige > profile.prestige
-            ? `${item.prestige} prestige`
-            : `${item.price.toLocaleString()} Jenny`;
-        return `<option value="${id}">${item.name} · ${detail}</option>`;
-      })
-      .join("");
-  select.value = profile[control.slot];
+  fillPicker(control.select,[[control.free,control.label],...options.map(([id,item])=>{
+    const status=profile.owned.includes(id)?"Owned":item.prestige>profile.prestige?
+      item.prestige+" prestige":item.price.toLocaleString()+" Jenny";
+    return [id,item.name+" · "+status];
+  })],profile[control.slot]);
   shopButton(control, profile);
 }
 for (const control of SHOP_CONTROLS) {
@@ -1298,6 +1969,7 @@ document.querySelectorAll(".nav").forEach(
   (b) =>
     (b.onclick = () => {
       if (mode === "playing") togglePause();
+      showPanel();
       $(".nav.active").classList.remove("active");
       b.classList.add("active");
       $("#arena-view").hidden = b.dataset.view !== "arena";
@@ -1305,6 +1977,10 @@ document.querySelectorAll(".nav").forEach(
     }),
 );
 const codex = [
+  ["Gyo / 凝","Focus aura in the eyes","G reveals attack timing and range. Strike before release to interrupt a charge. A dodge can bait the counter."],
+  ["Ko / 硬","Concentrate on one fist","H primes your next J for 2.5 seconds with no guard. Dodge the punch or punish the open stance."],
+  ["Ken / 堅","Sustain full-body defense","B halves incoming damage for 3 seconds. Movement and damage drop, so wait out the shell or take the point with a quick strike."],
+  ["En / 円","Expand a detection field","N senses attackers within 205 units. Dodge in the last 0.35 seconds of their windup to recover 8 aura and reset your strike. Stay outside the circle to deny the counter."],
   [
     "Ryu / 流",
     "Shift aura during combat",
@@ -1318,7 +1994,7 @@ const codex = [
   [
     "Zetsu / 絶",
     "Close the aura nodes",
-    "Suppressing aura hides presence and relieves fatigue, but leaves you exposed to Nen. Here, recovery accelerates, damage taken rises, and Nen attacks are disabled.",
+    "Suppressing aura speeds recovery and stops rivals starting new ranged techniques beyond 245 units. It does not stop attacks already in flight. Your guard drops and Nen attacks are disabled.",
   ],
   [
     "Ren / 練",
@@ -1360,17 +2036,20 @@ function bias(f) {
   return f.stance === 2 ? 0 : (splits[f.focus] - 50) / 150;
 }
 function output(f) {
-  return (f.stance === 1 ? 1.25 : 1) * (1 + bias(f));
+  return (f.stance === 1 ? 1.25 : 1) * (1 + bias(f)) * (f.artKey==="b" ? .7 : 1);
 }
 function technique(f) {
+  if(f.attack?.counter)return [f.attack.damage>=20?"Heavy counter":"Counter", "Dodge · "+f.attack.t.toFixed(1)+"s"];
   if (!f.nen)
     return [
-      "Hand-to-hand",
+      f.rival && f.attack?.signature ? rivalSkill(f.rival).move[0] : "Hand-to-hand",
       f.rival
         ? RIVAL_STYLE[f.rival.style].label
         : `Nen unlocks at floor ${NEN_FLOOR}`,
     ];
   if (f.stance === 2) return ["Zetsu", "Suppressed"];
+  if(f.attack?.ko)return ["Ko","Fist · committed"];
+  if(f.artKey && !f.attack)return [disciplines[f.artKey].name,disciplines[f.artKey].zone+" "+f.artTime.toFixed(1)+"s"];
   const charge = f.attack?.kind === "ability";
   const i = charge
     ? f.attack.i
@@ -1386,9 +2065,7 @@ function technique(f) {
         ? f.god.toFixed(1) + "s"
         : "";
     const zone = f.rival
-      ? RIVAL_KITS[f.rival.style][i] === "ram"
-        ? "Shoulder"
-        : "Palm"
+      ? rivalMoves(f.rival)[i].form === "drive" ? "Shoulder" : "Palm"
       : targets[f.id][i];
     return [movesFor(f)[i][0], zone + " " + phase];
   }
@@ -1400,13 +2077,13 @@ function technique(f) {
 function readout(w, f) {
   const [tech, zone] = technique(f),
     off = !f.nen || f.stance === 2,
-    pct = splits[f.focus];
+    pct = attackShare(f);
   $("#" + w + "-state").textContent = f.nen
     ? stances[f.stance].toUpperCase() +
       " · " +
       Math.ceil(f.aura) +
       " / 100 · " +
-      ["+4/s", "−7/s", "+19/s"][f.stance]
+      (auraRate(f)>0?"+":"")+auraRate(f)+"/s"
     : "NEN LOCKED";
   $("#" + w + "-tech").textContent = tech;
   $("#" + w + "-target").textContent = zone;
@@ -1427,21 +2104,40 @@ function dodgeCost(f) {
   return f.nen ? 12 - f.footwork * 2 : 0;
 }
 function action(k) {
+  if (intro > 0) return;
   if (player.pull || enemy.pull || intermission > 0) return;
   if (
     mode === "playing" &&
     !player.nen &&
-    ["q", "f", "k", "l", "i"].includes(k)
+    ["q", "f", "k", "l", "i","g","h","b","n"].includes(k)
   ) {
     toast(`Nen unlocks at floor ${NEN_FLOOR}.`);
     return;
   }
+  if(mode==="playing" && Object.hasOwn(disciplines,k))return channel(k);
+  if(mode==="playing" && k==="r" && practice){
+    if(enemy.attack||enemy.stun>0||enemy.pull)return;
+    enemy.x=player.x+(player.x>980?-88:88);
+    enemy.face=enemy.x>player.x?-1:1;
+    enemy.attackCool=0;
+    enemy.shove=null;
+    enemy.inv=0;
+    strike(enemy);
+    if(enemy.attack){
+      enemy.attack.t=enemy.windup=1.15;
+      enemy.attack.damage=4;
+      toast("DRILL · Read the windup, then counter");
+    }
+    return;
+  }
   if (mode === "playing" && k === "f") {
+    if(player.artKey==="h"||player.artKey==="b")return toast("Finish Ko or Ken before shifting aura.");
     if (player.stance === 2) {
       toast("Leave Zetsu to shift aura");
       return;
     }
     player.focus = (player.focus + 1) % 3;
+    player.guardWindow=player.focus===2&&player.stance===0 ? .35 : 0;
     toast(
       [
         "Balanced · Equal distribution",
@@ -1454,8 +2150,11 @@ function action(k) {
 
   if (mode !== "playing" || intermission > 0) return;
   if (k === "q") {
+    if(player.attack?.ko)return toast("Finish your Ko strike first.");
+    clearDiscipline(player);
     player.stance = (player.stance + 1) % 3;
     if (player.stance === 2) {
+      player.snare=null;
       player.attack = null;
       player.god = 0;
       player.release = 0;
@@ -1479,7 +2178,19 @@ function action(k) {
     (!player.nen || player.aura >= dodgeCost(player)) &&
     player.stun <= 0
   ) {
+    if(player.attack?.ko)clearDiscipline(player);
     player.aura -= dodgeCost(player);
+    if(senses(player,enemy)&&enWindow(enemy.attack)){
+      player.aura=Math.min(100,player.aura+8);
+      player.attackCool=0;
+      if(player.id==="killua"&&learned(player,4))player.cool[0]=0;
+      toast("EN · Counter ready · +8 aura");
+    }
+    if(player.id==="gon"&&learned(player,2)&&player.attack?.kind==="ability"&&player.attack.i===0){
+      player.cool[0]*=.5;
+      player.aura=Math.min(100,player.aura+12);
+      toast("FEINT · Rock recovery halved");
+    }
     player.dodge = DODGE_TIME;
     player.velocityX = 0;
     player.dodgeDir = keys.has("a") ? -1 : keys.has("d") ? 1 : player.face;
@@ -1492,10 +2203,15 @@ const normalize = (k) =>
   ({ ArrowLeft: "a", ArrowRight: "d", ArrowUp: "w", ArrowDown: "s" })[k] ||
   k.toLowerCase();
 addEventListener("keydown", (e) => {
-  if ($("#help-dialog").open) return;
+  if($("#help-dialog").open)return;
+  if(panelOpen){
+    if(e.key==="Escape"){e.preventDefault();showPanel();}
+    return;
+  }
+  if(walkKey(e))return;
   const k = normalize(e.key);
   if (
-    ["a", "d", "w", "s", "j", "k", "l", "i", "q", "f", " ", "p"].includes(k) &&
+    ["a", "d", "w", "s", "j", "k", "l", "i", "q", "f", "g","h","b","n","r"," ", "p"].includes(k) &&
     !$("#arena-view").hidden
   ) {
     if (
@@ -1536,7 +2252,7 @@ document.querySelectorAll("[data-key]").forEach((b) => {
 function strike(f) {
   if (f.pull || (f === player ? enemy : player).pull?.source === f) return;
   if (f.attackCool > 0 || f.attack || f.stun > 0) return;
-  f.attackCool = f.god > 0 ? 0.42 : 0.76;
+  f.attackCool = f.god > 0 ? 0.55 : 0.76;
   const style = f.rival && RIVAL_STYLE[f.rival.style];
   f.windup = style?.windup ?? (f.team ? 0.44 : 0.13);
   f.punch = 0;
@@ -1544,8 +2260,21 @@ function strike(f) {
     kind: "strike",
     t: f.windup,
     range: style?.range ?? 105,
-    damage: style?.damage ?? (f.god > 0 ? 10 : 8),
+    damage: style?.damage ?? (f.god > 0 ? 9 : 8),
   };
+  if (f.rival && !f.nen && f.cool[0] <= 0) {
+    f.attack.signature = true;
+    const skill = rivalSkill(f.rival);
+    f.attack.t += skill.move[4] * .24;
+    f.attack.range += Math.round((skill.move[5] - 190) / 5);
+    f.windup = f.attack.t;
+    f.cool[0] = 6;
+  }
+  if(f.artKey==="h"){
+    f.attack.damage=23;
+    f.attack.t=f.windup=.32;
+    f.attack.ko=true;
+  }
   f.pose = f.attack.t + 0.19;
 }
 function ability(f, i) {
@@ -1554,6 +2283,7 @@ function ability(f, i) {
     toast("Weapons are permitted from floor 200.");
     return;
   }
+  if(f.artKey==="h")return toast("Ko is primed · J to release");
   const m = movesFor(f)[i];
   const cost = techniqueCost(f, i);
   if (f.pull || (f === player ? enemy : player).pull?.source === f) return;
@@ -1576,6 +2306,19 @@ function ability(f, i) {
     damage: m[6],
     total: m[4] + (f.team ? 0.28 : 0),
   };
+  if(!f.rival){
+    if(f.id==="gon"){
+      if(i===0&&learned(f,0)){f.attack.total-=.18;f.attack.t=f.attack.total;}
+      if(i===1&&learned(f,1))f.attack.range+=35;
+      if(i===2&&learned(f,3))f.attack.damage+=4;
+    }else if(f.id==="killua"){
+      if(i===1&&learned(f,2))f.attack.range+=50;
+    }else{
+      if(i===0&&learned(f,0))f.attack.range+=60;
+      if(i===2&&learned(f,1))f.attack.range+=40;
+      if(i===1&&learned(f,3))f.cool[i]-=.45;
+    }
+  }
   f.pose = f.attack.total + 0.3;
   if (f.team === 0) {
     playSfx(f.id === "gon" && i === 0 ? "jajanken" : f.id === "killua" && i === 0 ? "godspeed" : f.id === "hisoka" && i === 0 ? "gum" : "nen");
@@ -1593,13 +2336,56 @@ function burst(x, y, n, color) {
       color,
     });
 }
+// The rival can hold a short guard after a combo, then answer a predictable
+// approach. Stepping out, jumping or dodging leaves it open during recovery.
+function planResponse(f,kind){
+  const repeated=kind==="strike" && f.lastHit==="strike" && f.comboTime>0;
+  f.chain=f.comboTime>0?f.chain+1:1;
+  f.comboTime=2.15;
+  f.lastHit=kind;
+  const pressure=f.pressure;
+  const defensive=["guard","counter","master"].includes(f.rival.style);
+  const chance=.17+pressure*2+(defensive ? .12 : 0)+(repeated ? .4 : 0);
+  if(f.replyRest<=0 && (f.chain>=3 || Math.random()<chance)){
+    f.reply=1.4+f.stun;
+    f.retreat=0;
+    // Heavy punishes become gradually more common, never a guaranteed response.
+    const heavyChance=Math.min(.84,Math.max(0,(pressure-.048)*10));
+    f.heavy=repeated && Math.random()<heavyChance;
+    aiTimer=f.stun;
+  }else{
+    f.retreat=.32+Math.random()*.22;
+    aiTimer=Math.max(f.stun,.46+Math.random()*.25-pressure);
+  }
+}
+function respond(f,d){
+  if(f.reply<=0 || f.pull || f.stun>0 || f.attack)return false;
+  if(d>150 || f.y>0 || f.knockdown>0 || boutElapsed<2.45)return false;
+  const wind=.57-f.pressure;
+  f.stance=0;
+  f.focus=0;
+  f.reply=0;
+  f.chain=0;
+  f.windup=wind;
+  f.attack={kind:"strike",counter:true,t:wind,range:154,damage:f.heavy?20:12};
+  f.pose=wind+.19;
+  f.replyRest=2.65-f.pressure*5;
+  aiTimer=wind+1;
+  toast(f.heavy?"HEAVY COUNTER · Dodge or jump":"COUNTER · Dodge or step away");
+  return true;
+}
 function hit(a, b, damage, kind, power = output(a), contact) {
-  if (b.inv > 0 || (kind !== "projectile" && Math.abs(a.y - b.y) > 110))
+  if (kind !== "projectile" && Math.abs(a.y - b.y) > 110)return false;
+  if (b.attack?.counter) {
+    burst(b.x+b.face*33,366-b.y,6,"#ffc65a");
     return false;
+  }
+  if(b.inv>0)return false;
   const amount =
     damage *
     power *
-    (1 + bias(b)) *
+    (a.artKey==="g" && b.attack && kind==="strike" ? 1.25 : 1) *
+    (b.artKey==="h" ? 1.5 : (1 + bias(b)) * (b.artKey==="b" ? .5 : 1)) *
     (b.nen ? (b.stance === 0 ? 0.78 : b.stance === 2 ? 1.55 : 1) : 1);
   b.hp = Math.max(0, b.hp - amount);
   const critical = damage >= 20;
@@ -1612,13 +2398,27 @@ function hit(a, b, damage, kind, power = output(a), contact) {
     );
   b.stun = down ? 0.65 : kind === "electric" ? 0.72 : 0.22;
   if (down) b.knockdown = 0.65;
-  b.inv = b.team ? (a.god > 0 ? 0.39 : 0.92) : 1.18;
+  // Godspeed accelerates movement and basic strikes, not the recovery
+  // between successive Nen hits or the window for scoring critical points.
+  b.inv = b.team ? (a.god>0 && kind==="strike" && !critical ? .72 : .92) : 1.18;
   if (!practice) enemy.retreat = Math.max(enemy.retreat, b.team ? 0.84 : 1.08);
-  if (b.team) aiTimer = Math.max(aiTimer, 1.18);
+  if(b.rival && !practice && careerMatch?.floor>1)planResponse(b,kind);
+  else if (b.team) aiTimer = Math.max(aiTimer, 1.18);
   if (b.attack?.kind === "strike") b.attack = null;
+  if(b.artKey==="h")clearDiscipline(b);
+  if(b.nen && b.stance===0 && b.focus===2 && b.guardWindow>0 && !b.artKey){
+    b.aura=Math.min(100,b.aura+5);
+    b.guardWindow=0;
+    if(!b.team)toast("TEN · Timed guard · +5 aura");
+  }
   const direction = contact?.direction ?? a.face;
   const x = contact?.x ?? b.x - direction * 20;
   const y = contact?.y ?? 366 - b.y;
+  if (critical || down || b.hp <= 0) {
+    cracks.push({x:b.x,size:down || !b.hp ? 1.3 : .85,age:0,air:b.y>0?b:null});
+    if (cracks.length > 9) cracks.shift();
+    if (!reduced && critical) impactShot = {x,age:0};
+  }
   b.impact = 0.23;
   b.impactDirection = direction;
   b.dodge = 0;
@@ -1667,8 +2467,21 @@ function resolve(f, a) {
   const dist = Math.abs(f.x - target.x);
   const forward = (target.x - f.x) * f.face > 0;
   if (a.kind === "strike") {
+    if(a.counter){
+      f.retreat=.68;
+      f.inv=0;
+      f.attackCool=.8;
+    }
     f.punch = 0.23;
-    if (dist < a.range && forward) hit(f, target, a.damage, "strike");
+    if(a.ko)clearDiscipline(f);
+    if (!a.signature) {
+      if (dist < a.range && forward) hit(f, target, a.damage, "strike");
+      return;
+    }
+    const skill = rivalSkill(f.rival);
+    if (skill.form === "sweep" && target.y > 34) return;
+    if (dist < a.range && forward && hit(f, target, a.damage, "strike"))
+      applyCondition(f, target, skill);
     return;
   }
   f.release = 1;
@@ -1689,7 +2502,7 @@ function resolve(f, a) {
       Math.abs(f.y - target.y) <= 110,
   );
   if (id === "killua" && i === 2) {
-    f.god = 6;
+    f.god = learned(f,3)?7.5:6;
     burst(f.x, 365 - f.y, 24, "#95edff");
     return;
   }
@@ -1707,9 +2520,10 @@ function resolve(f, a) {
     return;
   }
   if (id === "hisoka" && i === 2) {
+    if(learned(f,4))f.snare={x:f.x,time:4};
     f.x = Math.max(
       85,
-      Math.min(1115, f.x + f.face * Math.min(170, Math.max(0, dist - 65))),
+      Math.min(1115, f.x + f.face * Math.min(learned(f,1)?210:170, Math.max(0, dist - 65))),
     );
   }
   if (dist < a.range && forward) {
@@ -1718,39 +2532,70 @@ function resolve(f, a) {
         target.pull = { source: f, origin: target.x, side: f.face, t: 0 };
         target.stun = 0.52;
         f.retreat = 0;
-        f.attackCool = 0.48;
+        f.attackCool = learned(f,2) ? .28 : .48;
       }
-    } else hit(f, target, a.damage, id === "killua" ? "electric" : "nen");
+    } else if(hit(f,target,a.damage,id==="killua"?"electric":"nen") && i===0){
+      if(id==="gon"&&learned(f,4))f.aura=Math.min(100,f.aura+10);
+      if(id==="killua"&&learned(f,0))target.stun+=.18;
+    }
   }
 }
+function applyCondition(f, target, skill) {
+  const direction = Math.sign(target.x - f.x) || f.face;
+  const shove = (who, distance) => {
+    const end = Math.max(85, Math.min(1115, who.x + distance));
+    who.shove = { time: 0, distance: end - who.x, duration: .23 };
+  };
+  if (skill.form === "hook" && skill.condition !== "push")
+    shove(target, -direction * Math.max(0, Math.abs(target.x-f.x)-64));
+  switch (skill.condition) {
+    case "launch":
+      target.y = Math.max(.1, target.y);
+      target.vy = 370;
+      break;
+    case "bind":
+      target.stun = Math.max(target.stun, .48);
+      break;
+    case "vault":
+      shove(f, -direction * 125);
+      break;
+    case "slow":
+      target.slow = 1.5;
+      break;
+    case "push":
+      shove(target, direction * 132);
+      break;
+    case "break":
+      if (target.nen) target.aura = Math.max(0, target.aura - 8);
+      else target.stun += .1;
+      break;
+  }
+  toast(skill.move[0] + " · " + (skill.condition === "break" && !target.nen ? "Guard stagger" : CONDITIONS[skill.condition]));
+}
 function resolveRivalMove(f, target, attack, dist, forward) {
-  const move = RIVAL_KITS[f.rival.style][attack.i];
+  const skill = rivalMoves(f.rival)[attack.i];
+  const { form } = skill;
+  const speed = { dart: 540, wave: 385, orbit: 425 }[form];
+  const rush = form === "drive" || form === "step";
   effects.push({
-    kind: "rival-" + move,
-    from: f,
-    x: f.x,
-    y: 367 - f.y,
-    face: f.face,
-    duration: 0.42,
-    life: 0.42,
+    kind: speed ? "rival-cannon" : rush ? "rival-ram" : "rival-lance",
+    form, reach: attack.range, from: f, x: f.x, y: (form === "sweep" ? 440 : 367) - f.y,
+    face: f.face, duration: .42, life: .42,
   });
-  if (move === "cannon") {
+  if (speed) {
+    const y = (form === "wave" ? 424 : 365) - f.y;
     projectiles.push({
-      x: f.x + f.face * 46,
-      y: 365 - f.y,
-      dir: f.face,
-      owner: f,
-      power: output(f),
-      damage: attack.damage,
-      life: 1.5,
-      speed: 450,
+      x: f.x + f.face * 46, y, baseY: y, skill, age: 0,
+      dir: f.face, owner: f, power: output(f), damage: attack.damage,
+      life: attack.range / speed, speed,
     });
     return;
   }
-  if (!forward || dist >= attack.range) return;
-  if (move === "ram" && Math.abs(f.y - target.y) <= 110)
-    f.x += f.face * Math.min(150, Math.max(0, dist - 80));
-  hit(f, target, attack.damage, "nen");
+  if ((!forward && form !== "blast") || dist >= attack.range) return;
+  if (form === "sweep" && target.y > 34) return;
+  if (rush && Math.abs(f.y-target.y) <= 110)
+    f.x += f.face * Math.min(form === "drive" ? 150 : 100, Math.max(0, dist-80));
+  if (hit(f, target, attack.damage, "nen")) applyCondition(f, target, skill);
 }
 // Effect positions are in arena space. Projectiles and the gum tether use live combat positions.
 function colorEffect(f, a, target, connected) {
@@ -1994,6 +2839,21 @@ function drawRelease(e) {
   ctx.restore();
 }
 function updateFighter(f, dt) {
+  for(const k in f.rests)f.rests[k]=Math.max(0,f.rests[k]-dt);
+  if(f.artKey){
+    f.artTime=Math.max(0,f.artTime-dt);
+    if(f.stance===2||(!f.artTime&&!f.attack?.ko))clearDiscipline(f);
+  }
+  if(f.snare){
+    f.snare.time-=dt;
+    if(f.snare.time<=0)f.snare=null;
+    else if(enemy.y<20 && enemy.inv<=0 && Math.abs(enemy.x-f.snare.x)<46){
+      enemy.slow=1.5;
+      burst(enemy.x,462,12,auraColor(f));
+      f.snare=null;
+      toast("GUM TRAP · Rival slowed");
+    }
+  }
   f.retreat = Math.max(0, f.retreat - dt);
   if (f.shove) {
     const shove = f.shove;
@@ -2027,6 +2887,8 @@ function updateFighter(f, dt) {
   f.attackCool = Math.max(0, f.attackCool - dt);
   f.cool = f.cool.map((c) => Math.max(0, c - dt));
   for (const key of [
+    "reply", "replyRest", "comboTime",
+    "guardWindow",
     "stun",
     "inv",
     "pose",
@@ -2040,12 +2902,18 @@ function updateFighter(f, dt) {
     "lunge",
   ])
     f[key] = Math.max(0, f[key] - dt);
+  f.slow = Math.max(0, (f.slow || 0) - dt);
   if (!f.nen) f.aura = 0;
   else if (f.stance === 1) {
-    f.aura = Math.max(0, f.aura - dt * (7 - (f.mastery || 0)));
-    if (f.aura === 0) f.stance = 0;
+    f.aura = Math.max(0, f.aura + dt*auraRate(f));
+    if (f.aura === 0) {
+      f.stance = 0;
+      if(f.attack?.ko)f.attack=null;
+      clearDiscipline(f);
+      if(!f.team)toast("REN · Reserve depleted · Ten restored");
+    }
   } else {
-    const rate = f.stance === 2 ? 19 + 4 * (f.breath || 0) : 4 + (f.flow || 0);
+    const rate = auraRate(f);
     f.aura = Math.min(100, f.aura + dt * rate);
   }
   if (f.y > 0 || f.vy > 0) {
@@ -2059,7 +2927,7 @@ function updateFighter(f, dt) {
   if (previousDodge > 0) {
     const glide = (left) => ease(1 - left / DODGE_TIME);
     f.x +=
-      (f.dodgeDir || f.face) * 146 * (glide(f.dodge) - glide(previousDodge));
+      (f.dodgeDir || f.face) * (f.id==="killua"&&learned(f,1)?180:146) * (glide(f.dodge) - glide(previousDodge));
   }
   if (f.attack) {
     f.attack.t -= dt;
@@ -2072,13 +2940,20 @@ function updateFighter(f, dt) {
   f.x = Math.max(85, Math.min(1115, f.x));
 }
 // Advance the run cycle by distance and ease the pose into and out of it.
+function stepDistance(f) {
+  return f.rival ? 55*f.rival.build : {gon:72,hisoka:82,killua:54}[f.id];
+}
 function animateRun(f, velocity, dt) {
   const speed = Math.abs(velocity);
-  const target = Math.min(1, speed / 190) * (f.y > 0 ? 0.22 : 1);
+  const target = f.y > 0 || speed < 3 ? 0 : Math.min(1, .42 + speed / 360);
   const blend = 1 - Math.exp(-dt * (target > f.runBlend ? 16 : 20));
   f.runBlend += (target - f.runBlend) * blend;
   f.runDirection += (Math.sign(velocity) - f.runDirection) * blend;
-  f.walk += (speed / 31 + f.runBlend * 4) * dt;
+  if (target) {
+    // One half-cycle per footfall. Slow approaches use shorter steps.
+    const length = stepDistance(f) * Math.max(.62,target);
+    f.walk += Math.PI * speed * dt / length;
+  }
   if (f.trail && f.trail !== "none" && (speed > 70 || f.dodge > 0)) {
     f.trailClock -= dt;
     if (f.trailClock <= 0) {
@@ -2127,8 +3002,8 @@ function tick(dt, renderHud = true) {
     if (player.dodge <= 0) {
       playerSpeed =
         move *
-        FIGHTERS[player.id].speed *
-        (player.god > 0 ? 1.75 : 1) *
+        FIGHTERS[player.id].speed * (player.artKey==="b" ? .7 : 1) * (player.slow > 0 ? .72 : 1) *
+        (player.god > 0 ? 1.55 : 1) *
         (player.attack?.kind === "ability" ? 0.28 : 1);
     }
     if (keys.has("w") && player.y === 0 && !player.attack) {
@@ -2143,12 +3018,17 @@ function tick(dt, renderHud = true) {
     const rival = enemy.rival;
     const style = rival && RIVAL_STYLE[rival.style];
     const rawRange = style?.range ?? 104;
-    const ranged = rival?.style === "emitter" || rival?.style === "master";
-    if (enemy.stun <= 0 && !enemy.attack && !player.pull) {
+    const pressure = enemy.pressure || 0;
+    const primary = rival && rivalSkill(rival).move;
+    // Zetsu obscures distant targeting, but nearby opponents still see the fighter.
+    const hiddenAtRange=player.nen && player.stance===2 && d>245;
+    const ranged = !hiddenAtRange && primary && primary[5] > 410 && enemy.cool[0] <= 0;
+    if(!player.pull)respond(enemy,d);
+    if (enemy.stun <= 0 && !enemy.attack && !player.pull && !enemy.pull) {
       // Open at walking speed, hold space between exchanges, then commit.
       const recovery = enemy.retreat > 0 || enemy.stance === 2;
       const spacing =
-        ranged && enemy.aura >= 22
+        ranged && enemy.aura >= primary[3]
           ? 310
           : rival?.style === "counter" && player.attack
             ? rawRange - 8
@@ -2171,10 +3051,10 @@ function tick(dt, renderHud = true) {
         dir *
         enemy.face *
         speed *
-        (style?.speed ?? 1) *
+        (style?.speed ?? 1) * (1 + pressure) * (enemy.slow>0 ? .72 : 1) *
         (enemy.god > 0 ? 1.38 : 1);
 
-      if (aiTimer <= 0 && enemy.retreat <= 0) {
+      if (aiTimer <= 0 && enemy.retreat <= 0 && !(enemy.reply>0 && boutElapsed<2.45)) {
         enemy.focus = enemy.nen
           ? rival?.style === "guard" || enemy.hp < 35
             ? 2
@@ -2198,7 +3078,7 @@ function tick(dt, renderHud = true) {
             .map((m, i) => ({ m, i }))
             .filter(
               ({ m, i }) =>
-                enemy.nen &&
+                enemy.nen && !hiddenAtRange &&
                 enemy.cool[i] <= 0 &&
                 enemy.aura >= m[3] &&
                 (m[5] >= d || !m[5]),
@@ -2208,14 +3088,18 @@ function tick(dt, renderHud = true) {
             (!options.length || Math.random() < (ranged ? 0.32 : 0.62))
           )
             strike(enemy);
-          else if (options.length && d < 410)
-            ability(
-              enemy,
-              options[Math.floor(Math.random() * options.length)].i,
-            );
+          else if (options.length && d < 410) {
+            const signatureReady = rival && options[0].i === 0;
+            const closing = rival?.style === "master" && enemy.cool[0] <= 0 &&
+              enemy.aura >= primary[3] && d > primary[5] && d > rawRange;
+            if (!closing) {
+              const choice = signatureReady ? options[0] : options[Math.floor(Math.random() * options.length)];
+              ability(enemy, choice.i);
+            }
+          }
           aiTimer = enemy.attack
             ? enemy.attack.t +
-              (style?.rest ?? 1.95) +
+              (style?.rest ?? 1.95) * (1 - pressure) +
               Math.random() * 0.7 -
               (round - 1) * 0.18
             : 0.22;
@@ -2223,6 +3107,7 @@ function tick(dt, renderHud = true) {
       }
     }
   }
+  const startX = [player.x, enemy.x];
   for (const [f, speed] of [
     [player, playerSpeed],
     [enemy, enemySpeed],
@@ -2240,7 +3125,7 @@ function tick(dt, renderHud = true) {
       f.velocityX += (speed - f.velocityX) * (1 - Math.exp(-dt * response));
       f.x += f.velocityX * dt;
     }
-    animateRun(f, f.velocityX, dt);
+
   }
   player.x = Math.max(85, Math.min(1115, player.x));
   enemy.x = Math.max(85, Math.min(1115, enemy.x));
@@ -2249,8 +3134,17 @@ function tick(dt, renderHud = true) {
     player.x = mid - player.face * 27;
     enemy.x = mid + player.face * 27;
   }
+  for (const f of [player,enemy]) {
+    const dx = f.x-startX[f.team];
+    const travel = Math.sign(dx)===Math.sign(f.velocityX) ? Math.min(Math.abs(dx),Math.abs(f.velocityX)*dt) : 0;
+    animateRun(f,dt>0 ? Math.sign(dx)*travel/dt : 0,dt);
+  }
   for (const p of projectiles) {
     const previousX = p.x;
+    if (p.skill?.form === "orbit") {
+      p.age += dt;
+      p.y = p.baseY - 65 * Math.sin(p.age * 9);
+    }
     p.x += p.dir * (p.speed ?? 560) * dt;
     p.life -= dt;
     const t = p.owner === player ? enemy : player;
@@ -2260,25 +3154,17 @@ function tick(dt, renderHud = true) {
       Math.abs(p.y - (365 - t.y)) < 76
     ) {
       const contactX = t.x - p.dir * 22;
-      hit(p.owner, t, p.damage, "projectile", p.power, {
+      const connected = hit(p.owner, t, p.damage, "projectile", p.power, {
         x: contactX,
         y: p.y,
         direction: p.dir,
       });
+      if (connected && p.skill) applyCondition(p.owner, t, p.skill);
       p.life = 0;
     }
   }
   projectiles = projectiles.filter((p) => p.life > 0 && p.x > 0 && p.x < 1200);
-  for (const p of particles) {
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.vy += 300 * dt;
-    p.life -= dt;
-  }
-  particles = particles.filter((p) => p.life > 0);
-  effects.forEach((e) => (e.life -= dt));
-  effects = effects.filter((e) => e.life > 0);
-  shake = Math.max(0, shake - dt * 35);
+  ageEffects(dt);
   if (
     careerMatch?.floor > 1 &&
     careerMatch.floor < 200 &&
@@ -2296,7 +3182,9 @@ function tick(dt, renderHud = true) {
       f.x = f.team ? 860 : 340;
       f.face = f.team ? -1 : 1;
       f.y = f.vy = f.stun = f.knockdown = f.dodge = f.pose = f.inv = 0;
-      f.pull = f.attack = f.shove = null;
+      clearDiscipline(f);
+      f.reply=f.replyRest=f.chain=f.comboTime=0;
+      f.pull = f.attack = f.shove = f.snare = null;
       f.lunge = f.impact = f.velocityX = 0;
     }
     projectiles = [];
@@ -2306,6 +3194,7 @@ function tick(dt, renderHud = true) {
   }
   if (practice) {
     if (enemy.hp <= 0) enemy.hp = 100;
+    if (player.hp <= 0) player.hp=player.maxHp;
     player.score = enemy.score = 0;
   } else if (
     player.hp <= 0 ||
@@ -2338,6 +3227,11 @@ function finish(forced) {
     (placement || (player.score === enemy.score && player.hp === enemy.hp));
   if (!forced && !draw) {
     const knockout = player.hp <= 0 || enemy.hp <= 0;
+    if (!reduced) {
+      finale = {age:0, winner:win ? 0 : 1, ko:knockout};
+      impactShot = null;
+      projectiles = [];
+    }
     reactCrowd(
       "finish",
       knockout
@@ -2348,12 +3242,15 @@ function finish(forced) {
     );
   }
   if (careerMatch) {
+    const report = (forced ? "Forfeit" : win ? "Win" : draw ? "Draw" : "Loss") + " vs " + careerMatch.rival.name + " · " +
+      Math.ceil(player.hp) + " HP remaining · " + player.score + "–" + enemy.score + " points";
     const { next, message } = careerResult(
       careerFor(selected),
       careerMatch,
       win ? "win" : draw ? "draw" : "loss",
       { seconds: boutElapsed, health: player.hp },
     );
+    next.lastReport=report;
     saveCareer(next);
     refreshCareer();
     $("#career-message").textContent = message;
@@ -2406,6 +3303,17 @@ function hud() {
     $(`#${who}-score`).textContent = obj.score;
   }
 
+  $("#drill").hidden=!practice;
+  $("#advanced").hidden=!player.nen;
+  if(player.nen){
+    $("#aura-hint").textContent=auraHint();
+    for(const [key,move] of Object.entries(disciplines)){
+      const button=$("#key-"+key),rest=player.rests[key];
+      button.classList[player.artKey===key?"add":"remove"]("channeled");
+      $("#key-"+key+" small").textContent=player.stance===2?"Sealed":
+        player.artKey===key?player.artTime.toFixed(1)+"s":rest>0?rest.toFixed(1)+"s":move.cost+" aura";
+    }
+  }
   readout("player", player);
   readout("enemy", enemy);
   $("#key-q small").textContent = player.nen
@@ -2454,7 +3362,7 @@ function hud() {
   $("#round-label").textContent = floor
     ? `FLOOR ${floor}`
     : "ROUND " + String(round).padStart(2, "0");
-  $("#match-kind").textContent = floor
+  $("#match-kind").textContent = practice ? "TRAINING" : floor
     ? careerMatch?.challenge
       ? "FLOOR MASTER"
       : "RANKED BOUT"
@@ -3064,11 +3972,13 @@ function drawGon(parts, f, stride, charge, hit, land) {
   const cock = f.punch > 0 ? 1 - ease(punchTime / 0.052) : windup;
   const run = f.runBlend * (1 - tuck);
   const lean = run * f.runDirection * f.face;
-  const rearSwing = Math.max(0, -stride);
-  const nearSwing = Math.max(0, stride);
+  // Bend only the recovering knee as it passes the planted leg.
+  const passing = Math.cos(f.walk)*run;
+  const rearSwing = Math.max(0,-passing);
+  const nearSwing = Math.max(0,passing);
 
   ctx.save();
-  ctx.translate(-progress * 12 + follow * 13, 0);
+  ctx.translate(-progress * 12 + follow * 13, 4 + 9*stride*stride);
   ctx.scale(
     1 + 0.038 * land,
     1 - 0.12 * progress - 0.1 * land + 0.05 * descent * tuck,
@@ -3181,8 +4091,25 @@ function drawGon(parts, f, stride, charge, hit, land) {
   });
   ctx.restore();
 }
+// Cache the last occupied scanline once per animation cel, ignoring transparent gutters.
+const soles = new WeakMap();
+function footInset(frame){
+  if( soles.has(frame))return soles.get(frame);
+  if(!frame.getContext)return 0;
+  const w=frame.width,h=frame.height;
+  const pixels=frame.getContext("2d").getImageData(0,0,w,h).data;
+  let inset=0;
+  for(let y=h-1;y>h*.7;y--){
+    let solid=0;
+    for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>128)solid++;
+    if(solid>=3)break;
+    inset++;
+  }
+  soles.set(frame,inset);
+  return inset;
+}
 let fighterSurface;
-function renderFighterLighting(paint) {
+function renderFighterLighting(f, paint) {
   if (!document.createElement) {
     paint();
     return;
@@ -3215,6 +4142,16 @@ function renderFighterLighting(paint) {
   g.globalCompositeOperation = "source-atop";
   g.fillStyle = grade;
   g.fillRect(0, 0, fighterSurface.width, fighterSurface.height);
+  // Clip fabric scuffs to the moving sprite, keeping the face clear.
+  g.translate(originX,originY);
+  for (let i=0;i<Math.floor((1-f.hp/f.maxHp)*5);i++) {
+    const x = [7,-14,-9,12,-18][i], y = [-83,-50,-109,-91,-68][i];
+    g.fillStyle = "#171825ad";
+    g.beginPath();
+    g.moveTo(x-8,y+6);g.lineTo(x+7,y-5);g.lineTo(x+2,y+2);g.fill();
+    g.strokeStyle = "#fff1ccaa";g.lineWidth = 1;
+    g.beginPath();g.moveTo(x-6,y+7);g.lineTo(x+6,y+1);g.stroke();
+  }
   g.restore();
   main.save();
   main.shadowColor = lights.light + "80";
@@ -3266,16 +4203,23 @@ function drawFighter(f) {
   const gait = (1 - Math.cos(2 * f.walk)) * 0.5 * f.runBlend;
   const bob = reduced
     ? 0
-    : Math.sin(clock * 4) * (1 - f.runBlend) * 1.8 - gait * 7;
+    : Math.sin(clock * 4) * (1 - f.runBlend) * 1.4 + gait * 4;
   const rush = f.punch > 0 ? Math.sin((Math.PI * f.punch) / 0.23) : 0;
   ctx.save();
   const spring = ease(f.lunge / 0.17);
+  const tired = reduced ? 0 : Math.max(0,1-f.hp/(f.maxHp*.42));
   const recoil = ease(f.impact / 0.23);
   ctx.translate(
     f.x + f.face * f.lungeDistance * spring + f.impactDirection * recoil * 11,
     470 - f.y,
   );
   ctx.scale(f.face, 1);
+  if (!reduced && !f.knockdown) {
+    const breath = tired*(.5+.5*Math.sin(clock*7));
+    const wind = f.attack?.kind === "strike" ? Math.sin(Math.PI*f.attack.t/f.windup) : 0;
+    ctx.rotate(.065*tired-.09*wind+.055*spring);
+    ctx.scale(1+.035*wind,1-.055*wind-.035*breath);
+  }
   if (f.knockdown <= 0) ctx.rotate(recoil * f.impactDirection * f.face * 0.16);
   if (f.knockdown > 0) {
     const fall = Math.min(1, (0.65 - f.knockdown) * 13, f.knockdown * 7);
@@ -3285,7 +4229,7 @@ function drawFighter(f) {
   if (f.nen && f.stance !== 2) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    const guard = (100 - splits[f.focus]) / 100;
+    const guard = (100 - attackShare(f)) / 100;
     const intense = charge || f.stance === 1 || f.god > 0;
     const height = f.id === "hisoka" || f.rival ? 208 : 186;
     const width = 46 + guard * 13;
@@ -3333,8 +4277,10 @@ function drawFighter(f) {
     }
     ctx.restore();
   }
-  ctx.translate(hit * 12 + rush * 7 - f.stun * 18, bob + (charge ? 8 : 0));
-  renderFighterLighting(() => {
+  ctx.translate(hit * 12 + rush * 7 - f.stun * 18, 0);
+  // Bend into the contact around the feet instead of translating both boots.
+  ctx.scale(1,1-(bob+(charge ? 8 : 0))/185);
+  renderFighterLighting(f, () => {
     if (f.rival) drawTowerRival(f, stride, 0, rush, charge);
     else if (f.id === "gon")
       drawGon(a, f, stride, charge, f.punch > 0 ? 0 : hit, land);
@@ -3371,13 +4317,13 @@ function drawFighter(f) {
       }
       if (f.id === "killua" && f.god > 0 && !charge && !hit && !f.stun)
         img = moving
-          ? a.run[Math.floor(clock * 17) % 3]
+          ? a.run[Math.floor(f.walk * 3 / (2*Math.PI)) % 3]
           : a.idle[Math.floor(clock * 7) % 4];
       // Keep the supplied sheets on the same visual baseline. Their source
       // crops have different amounts of headroom, so a shared scale makes
       // Hisoka's head float above his shoulders and Killua's sit too low.
       const scale = f.id === "hisoka" ? 1.62 : f.id === "killua" ? 1.49 : 1.535;
-      const spriteLift = f.id === "hisoka" ? 7 : f.id === "killua" ? 3 : 0;
+      const spriteLift = footInset(img)*scale;
       ctx.save();
       ctx.rotate(
         stride * 0.07 +
@@ -3408,7 +4354,7 @@ function drawFighter(f) {
     !player.pull
   ) {
     const zone = technique(f)[1].split(" ")[0],
-      attack = splits[f.focus] / 100;
+      attack = attackShare(f) / 100;
     const px =
       zone === "Full" || zone === "Torso" || zone === "Legs"
         ? 0
@@ -3697,7 +4643,148 @@ function towerBackground(venue) {
   ctx.restore();
 }
 
+function look(top, bottom, mass, spread, bend, leadX, leadY, rearX, rearY) {
+  return { top, bottom, mass, spread, bend, leadX, leadY, rearX, rearY };
+}
+const RIVAL_LOOKS = {
+  "Mara Flint": look("tank", "shorts", 110, 26, 6, 8, -62, 32, -65),
+  "Pax Mercer": look("zip", "tights", 88, 38, 17, -25, -13, 42, -38),
+  "Iona Pike": look("wrap", "split", 82, 32, 10, -14, -20, 52, -49),
+  "Bram Slate": look("plate", "wide", 121, 33, 9, 16, -66, 33, -69),
+  "Soren Dusk": look("jacket", "cuffs", 103, 24, 4, 5, -56, 40, -62),
+  "Tala Keene": look("wrap", "wide", 96, 40, 14, 0, -24, 55, -56),
+  "Vale Iri": look("tank", "tights", 86, 27, 13, -19, -24, 43, -45),
+  "Neri Ash": look("vest", "shorts", 115, 31, 7, 13, -51, 31, -68),
+  "Oren Tarn": look("robe", "split", 118, 37, 12, 20, -55, 41, -54),
+  "Sable Wren": look("zip", "cuffs", 94, 33, 7, -6, -38, 48, -60),
+  "Cato Lune": look("vest", "coat", 91, 22, 2, 7, -24, 48, -39),
+  "Nyra Sol": look("robe", "tights", 84, 41, 13, -12, -27, 56, -50),
+  "Kestrel Moss": look("vest", "wide", 119, 39, 16, -15, -20, 36, -45),
+  "Asha Rook": look("jacket", "split", 89, 30, 3, 4, -34, 53, -61),
+  "Dara Holt": look("plate", "tights", 107, 28, 6, 18, -58, 39, -71),
+  "Vesper Quill": look("robe", "coat", 93, 36, 8, -16, -17, 56, -42),
+  "Ivo Brass": look("plate", "shorts", 125, 35, 12, -7, -39, 41, -50),
+  "Lio Rift": look("zip", "shorts", 80, 28, 9, 9, -30, 48, -54),
+  "Sena Crow": look("tank", "split", 90, 36, 12, 12, -48, 51, -44),
+  "Ossa Vale": look("wrap", "shorts", 92, 40, 18, -24, -15, 40, -31),
+  "Risa Gale": look("zip", "coat", 87, 39, 13, -9, -30, 58, -49),
+  "Thane Glass": look("robe", "wide", 99, 25, 2, 1, -24, 45, -47),
+  "Juno Crest": look("plate", "split", 113, 32, 10, 20, -59, 29, -66),
+  "Nox Venn": look("jacket", "wide", 98, 38, 6, -7, -41, 53, -38),
+  "Miko Dawn": look("tank", "cuffs", 81, 35, 15, -18, -16, 47, -38),
+  "Rook Fen": look("tank", "wide", 123, 41, 14, -3, -35, 38, -52),
+  "Lyra Shard": look("zip", "split", 85, 24, 4, 7, -32, 47, -55),
+  "Sol Basin": look("vest", "tights", 101, 42, 11, -14, -32, 58, -46),
+  "Veda Roan": look("wrap", "cuffs", 95, 32, 5, 1, -46, 54, -56),
+  "Arlo Meridian": look("jacket", "shorts", 116, 34, 10, -12, -23, 39, -49),
+  "Nessa Coil": look("robe", "cuffs", 86, 22, 1, 11, -39, 46, -41),
+  "Cass Umber": look("plate", "coat", 128, 36, 11, 19, -62, 38, -60),
+  "Teo Silt": look("vest", "split", 106, 39, 9, -9, -25, 55, -46),
+  "Astra Vale": look("robe", "royal", 88, 23, 2, -12, -24, 32, -40),
+  "Edda Rune": look("plate", "royal", 95, 32, 7, -5, -33, 37, -44),
+  "Iris Thorn": look("jacket", "royal", 102, 41, 12, 2, -42, 42, -48),
+  "Rhett Sable": look("wrap", "royal", 109, 31, 4, 9, -51, 47, -52),
+  "Nima Cross": look("vest", "royal", 116, 40, 9, 16, -60, 52, -56),
+  "Galen Holt": look("tank", "royal", 90, 30, 14, -7, -30, 33, -60),
+  "Ora Voss": look("zip", "royal", 97, 39, 6, 0, -39, 38, -64),
+  "Ilya Fen": look("robe", "drape", 104, 29, 11, 7, -48, 43, -40),
+  "Sera Linn": look("plate", "drape", 111, 38, 3, 14, -57, 48, -44),
+  "Dax Flint": look("jacket", "drape", 118, 28, 8, -9, -27, 53, -48),
+  "Kira Morrow": look("wrap", "drape", 92, 37, 13, -2, -36, 34, -52),
+  "Fen Ember": look("vest", "drape", 99, 27, 5, 5, -45, 39, -56),
+  "Arden Reed": look("tank", "drape", 106, 36, 10, 12, -54, 44, -60),
+  "Mira Venn": look("zip", "drape", 113, 26, 2, -11, -24, 49, -64),
+  "Rian Snow": look("robe", "silk", 120, 35, 7, -4, -33, 54, -40),
+  "Tova Kel": look("plate", "silk", 94, 25, 12, 3, -42, 35, -44),
+  "Perrin Dusk": look("jacket", "silk", 101, 34, 4, 10, -51, 40, -48),
+  "Nell Wren": look("wrap", "silk", 108, 24, 9, 17, -60, 45, -52),
+  "Dorian Pike": look("vest", "silk", 115, 33, 14, -6, -30, 50, -56),
+  "Yuna Garth": look("tank", "silk", 89, 23, 6, 1, -39, 55, -60),
+  "Lys Calder": look("zip", "silk", 96, 32, 11, 8, -48, 36, -64),
+};
+let rivalSheet;
+const rivalFrames = new Map();
+const rivalRows = { hood: 0, wraps: 1, ponytail: 2, helmet: 3, visor: 3, mask: 4, crown: 5 };
+
+// The atlas has hand-spaced gutters. Keep the feet on the same ground line.
+function rivalFrame(rival, design, pose) {
+  const key = rival.name + pose;
+  if (rivalFrames.has(key)) return rivalFrames.get(key);
+  const row = rivalRows[rival.cut];
+  const columns = [0, 199, 410, 625, 840, 1070, 1254];
+  const rows = [0, 209, 425, 635, 838, 1046, 1254];
+  const x = columns[pose], y = rows[row];
+  const frame = document.createElement("canvas");
+  const w = frame.width = columns[pose + 1] - x;
+  const h = frame.height = rows[row + 1] - y;
+  const g = frame.getContext("2d");
+  g.drawImage(rivalSheet, x, y, w, h, 0, 0, w, h);
+  const pixels = g.getImageData(0, 0, w, h);
+  const data = pixels.data;
+  const rgb = rival.color.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+  const contrast = { plate: .48, robe: .58, vest: .65, tank: .74, wrap: .8, jacket: .88, zip: .95 }[design.top];
+  const trousers = {
+    shorts: [105,42,55], tights: [27,50,78], wide: [94,76,108],
+    split: [66,47,73], cuffs: [65,90,104], coat: [42,39,70],
+    royal: [110,42,78], drape: [32,48,92], silk: [195,182,194],
+  }[design.bottom];
+  for (let i = 0; i < data.length; i += 4) {
+    if (data[i + 3] < 48) {
+      data[i + 3] = 0;
+      continue;
+    }
+    const r = data[i], green = data[i + 1], b = data[i + 2];
+    const relativeY = Math.floor(i / 4 / w) / h;
+    if (relativeY > .58 && b >= green && b >= r * .85 && b > 30 && b < 150) {
+      const light = b / 96;
+      for (let channel = 0; channel < 3; channel++) {
+        data[i+channel] = data[i+channel] * .32 + trousers[channel] * light * .68;
+      }
+      continue;
+    }
+    const cloth = row === 1 || row === 5
+      ? r > green * 1.6 && b > green * .78
+      : b > r * 1.08 || (b > green * 1.12 && r > green);
+    if (!cloth || Math.max(r,green,b) < 32) continue;
+    const shade = Math.min(1.25, Math.max(r,green,b) / 162);
+    for (let channel = 0; channel < 3; channel++) {
+      data[i+channel] = data[i+channel] * (1-contrast) + rgb[channel] * shade * contrast;
+    }
+  }
+  g.putImageData(pixels,0,0);
+  if (rivalFrames.size >= 24) rivalFrames.clear();
+  rivalFrames.set(key,frame);
+  return frame;
+}
+
+function paintRivalSprite(f, design, stride, rush, charge) {
+  const winding = charge || f.attack?.kind === "strike";
+  const moving = f.runBlend > .15 || f.dodge > 0 || f.y > 0;
+  const striking = rush > .1 || f.release > .65;
+  let pose = 0;
+  if (f.stun > 0 || f.knockdown > 0) pose = 5;
+  else if (striking) pose = 4;
+  else if (winding) pose = 3;
+  else if (moving) pose = stride < 0 ? 1 : 2;
+  else if (design.leadY > -32) pose = 3;
+  const frame = rivalFrame(f.rival, design, pose);
+  const idle = !moving && !winding && !striking && !f.stun;
+  const lean = idle ? (design.bend - 7) * .009 : 0;
+  const width = Math.sqrt(design.mass / 100) * (1 + (design.spread - 30) * .006);
+  const height = f.rival.build * (idle ? 1 - design.bend * .004 : 1);
+  ctx.save();
+  ctx.transform(width, 0, -lean, height, 0, 0);
+  ctx.imageSmoothingQuality = "high";
+  const pivot = [100, 92, 99, 104, 98, 91][pose];
+  ctx.drawImage(frame, -pivot, -frame.height + footInset(frame));
+  ctx.restore();
+}
+
 function drawTowerRival(f, stride, bob, rush, charge) {
+  const design = RIVAL_LOOKS[f.rival.name.replace(/^Master /, "")];
+  if (rivalSheet) return paintRivalSprite(f, design, stride, rush, charge);
+  const { top, bottom, mass, spread, bend } = design;
+  const muscle = mass / 100;
   const { cut, build, color, style } = f.rival;
   const ink = "#101a28";
   const skin = {
@@ -3709,7 +4796,7 @@ function drawTowerRival(f, stride, bob, rush, charge) {
     helmet: "#ac7359",
     crown: "#c49977",
   }[cut];
-  const silhouette = build > 1.1 ? 1.18 : build < 0.94 ? 0.92 : 1;
+  const silhouette = Math.sqrt(muscle);
   const wind = charge
     ? ease(1 - f.attack.t / f.attack.total)
     : f.attack?.kind === "strike"
@@ -3717,58 +4804,95 @@ function drawTowerRival(f, stride, bob, rush, charge) {
       : 0;
   const attack = rush * 32 + (f.release > 0.77 ? (f.release - 0.77) * 180 : 0);
   const tuck = f.y > 0 ? 17 : 0;
-  const guard = style === "guard" ? 17 : 0;
+  const stance = (1 - Math.min(1,attack / 32)) * (1 - f.runBlend * .7);
   ctx.save();
-  ctx.translate(0, bob * 0.65 + 9 * wind);
+  ctx.translate(0, bob * 0.65);
   ctx.scale(silhouette, build);
-  const limb = (x, y, nx, ny, width, tint) => {
-    line(x, y, nx, ny, ink, width + 4);
-    line(x, y, nx, ny, tint, width);
-    const dx = nx - x,
-      dy = ny - y,
-      len = Math.hypot(dx, dy) || 1;
-    const ox = (dy / len) * width * 0.22,
-      oy = (-dx / len) * width * 0.22;
-    line(x + ox, y + oy, nx + ox, ny + oy, "#f1f4ff40", width * 0.28);
-    line(x - ox, y - oy, nx - ox, ny - oy, "#130e2a3d", width * 0.25);
-  };
-  for (const side of [-1, 1]) {
-    const hip = 17 * side;
-    const knee = hip + stride * 28 * side;
-    const foot = hip * 1.28 + stride * 49 * side;
-    const lift = Math.max(0, stride * side) * 22 + tuck;
-    limb(
-      hip,
-      -78,
-      knee,
-      -43 - lift * 0.5,
-      24,
-      side < 0 ? "#25293c" : "#41455c",
-    );
-    limb(knee, -43 - lift * 0.5, foot, -13 - lift, 15, "#262f41");
-    path(
-      [
-        [knee - 8, -51 - lift * 0.5],
-        [knee + 8, -49 - lift * 0.5],
-        [knee + 5, -38 - lift * 0.5],
-        [knee - 5, -39 - lift * 0.5],
-      ],
-      side < 0 ? "#364050" : "#687487",
-      ink,
-      2,
-    );
-    line(foot + 1, -18 - lift, foot + 11, -18 - lift, color, 3);
-    limb(
-      foot - 5,
-      -8 - lift,
-      foot + 13,
-      -8 - lift,
-      11,
-      side < 0 ? "#384255" : color,
-    );
+  const armored = cut === "helmet" || cut === "visor";
+  const trim = armored ? "#68e8ef" : color;
+  const fabric = {
+    shorts: "#322135", tights: "#192539", wide: "#453751", split: "#332943",
+    coat: "#242338", cuffs: "#374055", royal: "#532442", drape: "#222942", silk: "#b7aec0",
+  }[bottom];
+  const sleeve = ["jacket", "robe", "plate"].includes(top) ? color : skin;
+  function shape(fill, points, outline = 1.2) {
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+    for (const segment of points.slice(1)) {
+      if (segment.length === 4) ctx.quadraticCurveTo(...segment);
+      else ctx.lineTo(...segment);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (outline) {
+      ctx.strokeStyle = "#191526";
+      ctx.lineWidth = outline;
+      ctx.stroke();
+    }
   }
-  ctx.translate(0, -84);
-  ctx.rotate(0.08 * stride - 0.22 * wind + 0.21 * rush - 0.6 * f.stun);
+  function limb(x, y, nx, ny, width, tint) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.atan2(ny-y, nx-x));
+    ctx.scale(Math.hypot(nx-x,ny-y) / 40, width / 20);
+    shape(tint, [[-6,0],[-5,-11,6,-10],[18,-12,24,-8],
+      [36,-6],[45,-7,44,1],[44,8,36,7],[23,8,15,10],[0,12,-6,0]]);
+    shape("#42193368", [[-5,2],[7,9,17,3],[13,7],[26,3,43,1],
+      [42,8,36,6],[18,8,14,9],[2,11,-5,2]],0);
+    shape("#fff1da72", [[1,-6],[10,-11,20,-8],[8,-7,5,-3]],0);
+    ctx.restore();
+  }
+  const crouch = wind * 8 + rush * 4 + bend * stance;
+  const legWidth = bottom === "wide" || bottom === "silk" ? 36 : bottom === "tights" ? 21 : 27;
+  for (const side of [-1, 1]) {
+    const far = side < 0;
+    const hip = 13 * side;
+    const knee = 21 * side + 7 + stride * 25 * side + crouch;
+    const foot = (29 + (spread - 29) * stance) * side + stride * 43 * side;
+    const lift = Math.max(0, stride * side) * 22 + tuck;
+    const kneeY = -43 - lift * 0.62 + crouch * 0.4;
+    const pants = far ? "#242035" : fabric;
+    limb(hip,-79+crouch,knee,kneeY,legWidth * muscle,pants);
+    ctx.save();
+    ctx.translate(knee,kneeY);
+    ctx.rotate(-Math.atan2(foot-knee,-11-lift-kneeY));
+    ctx.scale(1,Math.hypot(foot-knee,-11-lift-kneeY)/32);
+    const shin = bottom === "shorts" ? skin : bottom === "cuffs" ? color : pants;
+    ctx.scale(legWidth / 30, 1);
+    shape(shin,[[-12,-7],[-4,-1,12,-7],[16,2,12,5],[15,18,6,25],
+      [-7,25],[-14,20,-12,9],[-17,5,-12,-7]]);
+    shape("#100a22a3",[[-12,0],[-3,5,10,3],[-6,8],[-3,15,9,12],
+      [-1,20,5,24],[-7,24],[-13,14,-11,9]],0);
+    shape("#e1d9cb",[[-8,21],[7,20],[6,34],[-6,34]]);
+    for(const y of [23,26,29]) line(-6,y,6,y+2,"#756675",.9);
+    ctx.restore();
+    ctx.save();
+    ctx.translate(foot,-lift);
+    shape(fabric,[[-7,-13],[5,-14],[11,-7,17,-7],[23,-5,19,-1],
+      [9,1,-9,-1],[-11,-6,-7,-13]]);
+    shape(color,[[-7,-12],[2,-8,13,-7],[3,-5,-6,-7]],0);
+    line(-8,-2,18,-2,"#eee0ca",1.6);
+    ctx.restore();
+  }
+  ctx.translate(0, -84 + crouch);
+  ctx.rotate(0.08 * stride - 0.22 * wind + 0.21 * rush - 0.6 * f.stun + (bend - 6) * .019 * stance);
+  ctx.scale(silhouette, 1);
+  const sway = stride * 12 - wind * 6;
+  if (["coat", "royal", "split", "drape"].includes(bottom)) {
+    const hem = { coat: 56, royal: 47, split: 26, drape: 39 }[bottom];
+    for (const side of [-1, 1]) {
+      if (bottom === "drape" && side > 0) continue;
+      const edge = side * 33 + sway;
+      shape(color, [[-3,-6],[side*19,-8],[edge,hem-7],[side*10+sway,hem],[side*6,14]]);
+      line(edge,hem-10,side*10+sway,hem-3,style==="master"?"#ffdc85":fabric,3);
+    }
+  } else if (bottom === "shorts") {
+    for (const side of [-1,1]) {
+      shape(color,[[0,-6],[20*side,-6],[30*side,19],[5*side,23],[0,13]]);
+      line(6*side,19,28*side,15,"#fff0ce",2);
+    }
+  }
   if (style === "lancer" || style === "master" || cut === "hood") {
     const flutter = stride * 16 - wind * 11;
     path(
@@ -3815,147 +4939,82 @@ function drawTowerRival(f, stride, bob, rush, charge) {
     );
     line(-51 + flutter, -61, -22, -55, "#f2e9df75", 2);
   }
-  // The back arm sits behind the jacket and shoulders.
-  limb(-24, -52, -40 - stride * 10, -29, 15, "#334052");
-  limb(-40 - stride * 10, -29, -32 + guard, -17 - guard, 12, skin);
-  path(
-    [
-      [-31, -63],
-      [17, -66],
-      [33, -48],
-      [25, -24],
-      [18, 4],
-      [-19, 4],
-      [-30, -23],
-    ],
-    color,
-    ink,
-    4,
-  );
-  path(
-    [
-      [-26, -55],
-      [16, -50],
-      [13, 0],
-      [-17, 0],
-      [-24, -26],
-    ],
-    "#1a253a",
-    null,
-  );
-  path(
-    [
-      [-29, -55],
-      [-12, -62],
-      [15, -17],
-      [10, -8],
-    ],
-    color + "cd",
-    null,
-  );
-  path(
-    [
-      [-28, -60],
-      [-15, -65],
-      [2, -46],
-      [-5, -37],
-      [-17, -48],
-      [-27, -47],
-    ],
-    "#f4eece8a",
-    null,
-  );
-  path(
-    [
-      [30, -49],
-      [25, -23],
-      [18, 3],
-      [8, -2],
-      [16, -27],
-      [17, -46],
-    ],
-    "#100b258a",
-    null,
-  );
-  line(-17, -25, -8, -19, "#d3dff96e", 1.8);
-  line(-17, -19, -10, -13, "#d3dff94a", 1.5);
-  if (style === "guard" || cut === "helmet") {
-    path(
-      [
-        [-27, -55],
-        [-8, -55],
-        [-5, -31],
-        [-22, -29],
-        [-32, -38],
-      ],
-      color,
-      ink,
-      2.2,
-    );
-    line(-24, -51, -10, -51, "#fff6d6", 2);
-  } else if (style === "emitter" || style === "master") {
-    path(
-      [
-        [3, -44],
-        [13, -35],
-        [4, -25],
-        [-5, -35],
-      ],
-      "#e1e7ec",
-      ink,
-      1.5,
-    );
-    path(
-      [
-        [3, -41],
-        [8, -35],
-        [4, -29],
-        [0, -35],
-      ],
-      color,
-      null,
-    );
+  function fist(x,y,angle) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    shape("#ede4d6",[[-20,-7],[-6,-6],[-6,6],[-20,8]]);
+    for (const offset of [-18,-14,-10]) line(offset,-6,offset+2,6,"#95828b",1);
+    shape(skin,[[-9,-5],[-6,-10,0,-8],[7,-10,8,-5],[12,-2,8,2],
+      [8,8,0,7],[-8,6,-9,-5]]);
+    shape("#5d29387a",[[-8,-2],[0,3,9,0],[7,9,-4,5]],0);
+    for(let i=-3;i<7;i+=3) line(i,-7,i+1,-4,"#703e3b",.8);
+    shape(skin,[[-7,0],[-1,-5,4,-2],[6,1,1,2],[-4,5,-7,0]],.85);
+    ctx.restore();
   }
-  line(-22, -4, 20, -4, "#dce0dc", 5);
-  line(6, -5, 12, -5, "#30343d", 6);
-  const elbowX = 37 + attack * 0.5 - wind * 17;
-  const elbowY = -34 - attack * 0.43;
-  const fistX = 51 + attack - wind * 37 + stride * 11;
-  const fistY = -21 - guard - attack * 0.75 - wind * 8;
-  limb(22, -51, elbowX, elbowY, 17, color);
-  limb(elbowX, elbowY, fistX, fistY, 13, skin);
-  path(
-    [
-      [fistX - 10, fistY - 5],
-      [fistX - 2, fistY - 10],
-      [fistX + 8, fistY - 8],
-      [fistX + 12, fistY - 2],
-      [fistX + 9, fistY + 6],
-      [fistX, fistY + 9],
-      [fistX - 8, fistY + 5],
-    ],
-    cut === "wraps" ? "#f2dcc7" : color,
-    ink,
-    2.5,
-  );
-  line(fistX + 3, fistY - 5, fistX + 8, fistY - 4, "#fff1d799", 1.6);
-  line(fistX - 3, fistY + 3, fistX + 4, fistY + 5, "#30203799", 1.4);
+  const rearX = design.rearX - wind * 16 - stride * 12;
+  const rearY = design.rearY + wind * 7;
+  const rearElbow = rearX * .6 + 6;
+  limb(15,-51,rearElbow,-27,18*muscle,sleeve);
+  limb(rearElbow,-27,rearX,rearY,14*muscle,skin);
+  fist(rearX,rearY,Math.atan2(rearY+27,rearX-rearElbow));
+  // Sleeveless crossover gi, with a tucked waist and a knotted sash.
+  shape(skin,[[-18,-60],[-10,-66,-10,-76],[10,-76],[9,-63,21,-58],
+    [7,-36],[-14,-48]]);
+  shape("#49233885",[[-10,-73],[12,-65],[3,-54],[-9,-62]],0);
+  shape(color,[[-25,-56],[-13,-65],[8,-45],[17,-61],[30,-54,26,-39],
+    [25,-33,19,-27],[14,-16,19,-12],[15,-8],[20,-3],
+    [3,5,-21,-1],[-17,-9],[-24,-14,-19,-18],[-34,-38,-25,-56]]);
+  shape("#30153687",[[-23,-55],[-2,-34,18,-34],[1,-29],[-6,-19,17,-23],
+    [-4,-11],[15,-13],[-4,-3,-19,-6],[-17,-10],[-22,-16,-19,-18]],0);
+  shape("#fff3df66",[[18,-57],[26,-54,25,-44],[23,-49,12,-39]],0);
+  if (top === "tank") {
+    shape(skin,[[-13,-63],[2,-29,18,-61],[7,-57],[-5,-58]]);
+    line(-9,-28,15,-31,"#fff4da",4);
+  } else if (top === "plate") {
+    for (let y=-53; y<-15; y+=12)
+      shape(fabric,[[-22,y],[3,y+5],[23,y],[19,y+10],[3,y+16],[-20,y+10]]);
+    line(-15,-49,16,-49,trim,2);
+  } else if (top === "zip") {
+    shape(fabric,[[-18,-61],[14,-64],[18,-55],[6,-49],[-14,-52]]);
+    line(5,-54,3,-9,"#e5efff",2);
+    line(9,-30,19,-37,ink,3);
+    line(-15,-37,-3,-29,ink,3);
+  } else if (top === "vest" || top === "jacket") {
+    shape(top==="vest"?skin:fabric,[[-12,-61],[15,-61],[9,-11],[-6,-10]]);
+    line(-13,-58,-7,-10,"#ffedbc",2);
+    line(16,-58,10,-11,"#ffedbc",2);
+    if (top === "jacket") shape(fabric,[[-25,-68],[-6,-58],[-8,-40]]);
+  } else {
+    shape(fabric,[[-19,-61],[-12,-66],[8,-47],[17,-63],[22,-58],
+      [12,-36,-15,-9],[-4,-29],[3,-41]],1);
+    line(17,-57,7,-40,trim,1.4);
+    if (top === "wrap") for(let y=-26;y<-10;y+=5) line(-16,y,15,y+2,"#f9e8d3",4);
+  }
+  shape(fabric,[[-20,-10],[3,-5,18,-11],[20,-2],[4,5,-22,0]]);
+  shape(color,[[-8,-6],[-16,14,-31,23],[-16,21],[-3,10,-3,-4]]);
+  shape(color,[[-10,-6],[-2,-9,1,-3],[0,3,-9,1]]);
+  const fistX = 14 + (design.leadX - 14) * stance + attack * 1.9 - wind * 20 - stride * 14;
+  const fistY = -43 + (design.leadY + 43) * stance - attack * .34 + wind * 9;
+  const elbowX = (fistX - 20) / 2 - 13 * stance;
+  const elbowY = (fistY - 50) / 2 + 24 * stance;
+  limb(-20,-50,elbowX,elbowY,18*muscle,sleeve);
+  shape(sleeve,[[-29,-43],[-34,-56,-24,-60],[-13,-64,-10,-50],
+    [-15,-45,-18,-45],[-20,-39,-29,-43]],0);
+  shape("#fff3dc77",[[-29,-50],[-28,-60,-18,-58],[-25,-55,-29,-50]],0);
+  if (top === "plate" || style === "master") {
+    shape(fabric,[[-37,-48],[-30,-72,-10,-58],[-6,-45],[-22,-39]]);
+    line(-33,-49,-19,-44,style==="master"?"#ffd47d":trim,3);
+  }
+  limb(elbowX,elbowY,fistX,fistY,15*muscle,top==="zip"?fabric:skin);
+  fist(fistX,fistY,Math.atan2(fistY-elbowY,fistX-elbowX));
   const headArt = rivalHeads.get(cut === "visor" ? "helmet" : cut);
   if (headArt) {
-    const height = cut === "crown" ? 69 : cut === "ponytail" ? 64 : 60;
-    const width = Math.min(63, (headArt.w / headArt.h) * height);
     const { image, left, top, w, h } = headArt;
-    ctx.drawImage(
-      image,
-      left,
-      top,
-      w,
-      h,
-      -width / 2,
-      -54 - height,
-      width,
-      height,
-    );
+    const scale = Math.min(54 / w, (cut === "crown" ? 59 : 49) / h);
+    const width = w * scale / silhouette;
+    const height = h * scale;
+    ctx.drawImage(image, left, top, w, h, 3 - width / 2, -58 - height, width, height);
   } else {
     // Hair and gear change each rival's outline, not just their palette.
     if (cut === "ponytail")
@@ -4153,7 +5212,19 @@ function drawRivalRelease(e) {
   ctx.translate(e.x, e.y);
   ctx.scale(e.face, 1);
   const reach =
-    e.kind === "rival-ram" ? 145 : e.kind === "rival-lance" ? 230 : 43;
+    e.kind === "rival-cannon" ? 43 : e.reach;
+  if (e.form === "blast") {
+    ring(0,0,reach * t,110 * t,color,5);
+    ctx.restore();
+    return;
+  }
+  if (e.form === "hook") {
+    const end = reach * (1-t);
+    line(0,0,end,0,color,4);
+    ring(end,0,18,18,color,4);
+    ctx.restore();
+    return;
+  }
   path(
     [
       [10, 7],
@@ -4299,9 +5370,157 @@ function paintBackdrop(venue) {
   ctx.drawImage(arenaBackdrops.get(key), 0, 0);
 }
 
+function ageEffects(dt) {
+  for(const mark of cracks){
+    if(mark.air){
+      if(finale ? finale.age<.70 : mark.air.y>0)continue;
+      mark.x=mark.air.x+(finale?.ko?(mark.air.shove?.distance||0):0);
+      mark.air=null;
+    }
+    mark.age+=dt;
+  }
+  for (const p of particles) {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 300 * dt;
+    p.life -= dt;
+  }
+  particles = particles.filter((p) => p.life > 0);
+  effects.forEach((e) => (e.life -= dt));
+  effects = effects.filter((e) => e.life > 0);
+  shake = Math.max(0, shake - dt * 35);
+}
+// Presentation advances in real time, independently of the match clock.
+function advanceScene(dt) {
+  if (mode === "paused") return;
+  intro = Math.max(0, intro - dt);
+  if (impactShot) {
+    impactShot.age += dt;
+    if (impactShot.age >= .58) impactShot = null;
+  }
+  if (!finale) return;
+  finale.age += dt;
+  if (finale.age >= 1.55) {
+    $("#overlay").hidden = false;
+    finale.age = Math.min(2,finale.age);
+  }
+  // Let the last contact dissipate without running AI or awarding points again.
+  ageEffects(dt * (.24 + .76 * ease((finale.age - .4) / .45)));
+}
+// Keep a full sprite margin at both boundaries even on long-range hits.
+function shotFrame(a,b,contact,amount){
+  const left=Math.min(a,b),right=Math.max(a,b),mid=(left+right)/2;
+  const zoom=Math.min(1+amount,1050/Math.max(1,right-left));
+  if(zoom<=1)return {zoom:1,focus:mid};
+  const lo=(right*zoom-1125)/(zoom-1),hi=(left*zoom-75)/(zoom-1);
+  const focus=Math.max(0,lo,Math.min(1200,hi,mid+((contact??mid)-mid)*.55));
+  return {zoom,focus};
+}
+function camera() {
+  if (reduced) return;
+  const shot = impactShot;
+  const kick = shot ? ease(shot.age / .075) * ease((.58-shot.age)/.45) : 0;
+  const finishZoom = finale ? ease(finale.age/.28) * ease((1.8-finale.age)/.7) : 0;
+  const {zoom,focus}=shotFrame(player.x,enemy.x,shot?.x,.11*ease(intro/.9)+.19*kick+.23*finishZoom);
+  ctx.translate((1-zoom)*focus, (1-zoom)*365);
+  ctx.scale(zoom,zoom);
+}
+function floorDamage() {
+  for (const mark of cracks) {
+    if(mark.air)continue;
+    ctx.save();
+    ctx.translate(mark.x,472);
+    const spread=reduced?1:ease(mark.age/.14);
+    ctx.scale(spread,spread);
+    ctx.scale(mark.size,mark.size*.28);
+    ellipse(0,0,48,39,"#24192566");
+    for (let i=0;i<9;i++) {
+      ctx.rotate(.698);
+      const y = 10*Math.sin(i*4+mark.x);
+      const end = 74+22*Math.cos(i*13+mark.x);
+      path([[0,0],[36,y-5],[end,-y],[38,y+2]],"#261f2ebd",null);
+      line(38,y+3,end,-y+1,"#ffe9bf88",1.7);
+    }
+    ctx.restore();
+  }
+}
+function stageFighter(f) {
+  if (reduced) return drawFighter(f);
+  if (intro > 0) {
+    const slide = ease((intro-.32)/.78);
+    return drawFighter({...f, x:f.x-f.face*slide*205, runBlend:Math.sin(slide*Math.PI),
+      runDirection:f.face,walk:(1-slide)*205*Math.PI/stepDistance(f), landing:.19*ease((intro-.12)/.21)});
+  }
+  if (!finale) return drawFighter(f);
+  const t = finale.age;
+  const settle = ease((t-.06)/.65);
+  const pose = {...f, attack:null, pull:null, dodge:0,runBlend:0,vy:0,y:f.y*(1-settle),
+    impact:f.impact*(1-settle),lunge:f.lunge*(1-settle),pose:f.pose*(1-settle),
+    punch:f.punch*(1-settle),stun:0,knockdown:0};
+  if (f.team !== finale.winner && finale.ko) {
+    // Leave space behind the loser for the fall at the ropes.
+    const end=Math.max(154,Math.min(1046,f.x+(f.shove?.distance??0)));
+    pose.x+=(end-f.x)*settle;
+    pose.y += 35*Math.sin(Math.PI*settle);
+    pose.knockdown = .65-.28*settle;
+    pose.stun = .25;
+  } else if (f.team === finale.winner && t > .47) {
+    const phase = Math.min(1,(t-.47)/.86);
+    const beat = Math.sin(Math.PI*phase);
+    if (!f.rival && f.id === "gon") {
+      pose.y = 55*beat;
+      pose.punch = .19*beat;
+    } else if (!f.rival && f.id === "killua") {
+      pose.god = phase<1?beat:0;
+      for (let i=0;i<5;i++) {
+        const x=f.x-52+26*i;
+        line(x,470,x+12*Math.sin(t*37+i),470-200*beat,"#a6efffbd",2);
+      }
+    } else {
+      pose.pose = .3*(1-phase);
+      if (!f.rival && phase<1) for (let i=-2;i<=2;i++) {
+        ctx.save();
+        ctx.translate(f.x+42*i*beat,365-(144-12*Math.abs(i))*beat);
+        ctx.rotate(i*.31+phase*6.28);
+        ctx.fillStyle="#fff3df";ctx.fillRect(-9,-13,18,26);
+        ctx.fillStyle="#b2245e";ctx.textAlign="center";ctx.font="16px serif";
+        ctx.fillText("♦",0,6);ctx.restore();
+      }
+    }
+  }
+  drawFighter(pose);
+}
+function panel(x,y,width,label,color,alpha) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.globalAlpha=alpha;
+  const w=width/2;
+  path([[-w+16,-27],[w,-31],[w-16,27],[-w,31]],"#101523",color,3);
+  ctx.fillStyle=color;
+  ctx.font="italic 900 32px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText(label,0,11,width-46);
+  ctx.restore();
+}
+function titles() {
+  if (intro>0) {
+    const fade=ease(intro/.21);
+    const dx=420*ease((intro-.81)/.32);
+    panel(344-dx,196,405,FIGHTERS[selected].name.toUpperCase(),"#ddff94",fade);
+    panel(856+dx,196,405,(enemy.rival?.name || FIGHTERS[enemy.id].name).toUpperCase(),"#ffbd88",fade);
+    panel(600,196,94,"VS","#fffbe3",fade);
+  } else if (finale && finale.age < 1.55) {
+    const t=finale.age;
+    panel(600,176,350,finale.ko?"KNOCKOUT":"DECISION","#ffd577",ease(t/.16)*ease((1.55-t)/.24));
+  } else if (impactShot && !finale) {
+    panel(impactShot.x>600?282:918,180,260,"CRITICAL","#ffe090",ease((.58-impactShot.age)/.24));
+  }
+}
+
 function draw() {
   ctx.save();
   ctx.clearRect(0, 0, 1200, 560);
+  camera();
   if (shake > 0)
     ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
   paintBackdrop(activeVenue);
@@ -4336,8 +5555,18 @@ function draw() {
     ctx.fillStyle = "rgba(11,10,32," + (0.1 + 0.29 * q) + ")";
     ctx.fillRect(0, 0, 1200, 560);
   }
-  drawFighter(player);
-  drawFighter(enemy);
+  floorDamage();
+  if(player.snare)ring(player.snare.x,468,46,10,auraColor(player),5);
+  stageFighter(player);
+  stageFighter(enemy);
+  if(enemy.attack?.counter && mode==="playing"){
+    const x=enemy.x,y=470-enemy.y;
+    const progress=1-enemy.attack.t/enemy.windup;
+    ring(x,y-95,75,110,"#ffc65a",3);
+    line(x,y,x+enemy.face*154,y,"#ffad56aa",6);
+    line(x,y,x+enemy.face*154*progress,y,"#fff4c4",4);
+  }
+  if(mode==="playing")drawDiscipline(player);
   for (const p of projectiles) {
     ctx.save();
     ctx.translate(p.x, p.y);
@@ -4390,6 +5619,7 @@ function draw() {
     ctx.restore();
   }
   ctx.restore();
+  titles();
 }
 function drawTrailParticle(p) {
   const t = 1 - p.life / 0.36;
@@ -4493,7 +5723,11 @@ function loop(now) {
   const elapsed = Math.min((now - (last || now)) / 1000, 0.08);
   last = now;
   if (mode !== "paused") updateCrowd(elapsed);
-  if (hitPause > 0 && mode !== "paused") {
+  const entering = intro > 0;
+  advanceScene(elapsed);
+  if (entering && mode === "playing") {
+    clock += elapsed;
+  } else if (hitPause > 0 && mode !== "paused") {
     hitPause = Math.max(0, hitPause - elapsed);
     hud();
   } else {
@@ -4506,7 +5740,12 @@ function loop(now) {
       }
     }
   }
-  draw();
+  if(inRing){
+    const span=Math.max(600,Math.abs(player.x-enemy.x)+380);
+    frameScene(canvas,(player.x+enemy.x)/2,mode==="playing" && intro<=0 ? span : 1200);
+    draw();
+  }
+  else if(document.createElement)renderLobby(elapsed);
   requestAnimationFrame(loop);
 }
 roster();
@@ -4515,13 +5754,24 @@ refreshCareer();
 careerLobby();
 if (typeof Image !== "undefined") {
   const start = $("#start");
-  start.disabled = true;
+  start.disabled = $("#to-ring").disabled = $("#spar").disabled = true;
   Object.keys(ART_URLS).forEach(loadArenaPlate);
-  loadRivalHeads();
+  for(const [url,upper,lower] of roomSheets){
+    readArtwork(url).then(image=>{
+      interiorArt[upper]={image,bottom:false};
+      interiorArt[lower]={image,bottom:true};
+      lobbyPlate=null;
+    });
+  }
+  readArtwork("concourse.png").then(image=>{atrium=image;lobbyPlate=null;});
+  readArtwork("residents.png").then(image=>{residentSheet=image;});
+  readArtwork("rival-fighters.png").then(image => {
+    rivalSheet = image;
+  }).catch(loadRivalHeads);
   Promise.all(Object.keys(FIGHTERS).map(loadHunter))
     .then(() => {
       roster();
-      start.disabled = false;
+      start.disabled = $("#to-ring").disabled = $("#spar").disabled = false;
     })
     .catch(() => {
       start.textContent = "Run node server.js to load sprites";
