@@ -2,7 +2,9 @@
 
 ## Playable kits
 
-M2b local foundation: `ABILITY_DATA` is the shared base for all nine hunter moves. `effectiveAbility` adds existing aura discounts and specialty upgrades, and `movesFor`/`techniqueCost` consume those values. This is a technical reader only; no base values or combat behavior were changed.
+Career practice copies shared skills and specialties. Exhibition uses base values. The T drill uses a 1.15-second training windup with 4 base damage and 154 reach. Ranked timing is unchanged.
+
+M2b foundation — `ABILITY_DATA` is the shared base for all nine hunter moves. `effectiveAbility` adds existing aura discounts and specialty upgrades, and `movesFor`/`techniqueCost` consume those values. This is a technical reader only; no base values or combat behavior were changed.
 
 Source — game.js FIGHTERS, strike, ability, resolve and updateFighter. Values below are the base player records in K/L/I order. Times in seconds. Range is the record value in world units. Paper and Card spawn moving projectiles with 1.5 seconds of life, so their record range is not a hard collision cutoff. Cooldown starts on commitment.
 

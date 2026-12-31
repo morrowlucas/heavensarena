@@ -1,6 +1,10 @@
 # Verification and playtesting
 
-## M2b • Local ability-data verification
+## M2b • Practice follow-up
+
+105 local tests including lessons.test.cjs. Verify each hunter’s three moves and four disciplines, unchanged storage on exit, locked Card in ranked play, T block and late dodge, and labels on return. Safari on a separate local origin covered Gon’s Codex and Rock activation on PR #1, then En from Codex, a missed T counter and Killua’s Godspeed from Fighters on the follow-up. Successful timed dodging was tested in simulation. Physical touch comfort remains unverified.
+
+## M2b • PR #1 ability-data verification
 
 99/99 tests pass on the feature branch, including five new ability-data checks. Coverage verifies all nine base ability stat tuples, upgraded and non-upgraded effective values, all four advanced Nen discipline costs/durations/recovery, Nen and weapon locks, insufficient aura, Zetsu sealing and Codex-to-combat agreement. The existing 94 tests, including legacy save and unknown-field compatibility, remain passing. `node build.js` completes a clean dist build.
 
