@@ -1,6 +1,6 @@
 # HXH Arena • repository and production audit
 
-**M2b merged. M2c in local verification** — career recovery and combat presentation are implemented. See [current evidence](TESTING.md). The audit below records historical deployment differences.
+**M2c merged. M3b underway locally** — career recovery and combat presentation are implemented. See [current evidence](TESTING.md). The audit below records historical deployment differences.
 
 ## Evidence and boundaries
 
@@ -42,7 +42,7 @@ References are to [game.js](game.js) unless marked. Working means the main path 
 | Stages and cinematics · working | lobbyArt, paintBackdrop, shotFrame, frameScene, floorDamage, finale and reactCrowd coordinate interiors, camera, entrances, impacts, cracks, reactions and celebrations. | Presentation is largely outside VM tests. Verify portrait tracking, reduced motion and KO clarity in M3. |
 | Sound · working | Two crowd WAVs and nine synthesized attack cues. Cast, release and impact are separate. Attack sound and crowd preferences persist independently. | Device-specific mix and speaker review remain. Music absent. |
 | Accessibility · partial | Keyboard shortcuts, touch deck, named controls, live status, help and prefers-reduced-motion are present. | Guarded counters and protection now have text. Review other timing cues without color. Review labels and screen reader order in M3. |
-| Startup · partial | readArtwork and loadHunter load sprites before enabling fights. Rival art has fallback. Background plates and rooms load eagerly. | A rejected hunter load leaves entry disabled with server advice on #start. Provide visible retry at reception and measure load in M3. |
+| Startup · partial | readArtwork and loadHunter load sprites before enabling fights. Rival art has fallback. Background plates and rooms load eagerly. | Retry artwork reloads missing fighters before enabling bouts. Provide visible retry at reception and measure load in M3. |
 | Distribution and tests · working locally | [Architecture](ARCHITECTURE.md) covers the local server, build and GitHub workflow. | Real input and image decoding still need browser checks. |
 
 ## Absent and explicitly deferred

@@ -6,14 +6,19 @@
 |---|---|---|---|---|---|
 | P0 | | | | | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
 | P1 | | |  | **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
-| P2 | M3 • Placement guidance, retry, focus, sound options, mobile presentation | | | Human touchscreen check of gold warning | Browser placement and reload |
+| P2 |  | | M3a • Copilot onboarding · M3b • Artwork recovery and profiling | Human touchscreen check of gold warning | Browser placement and reload |
 | P3 | M4 • Economy, rival memory, rematches and defense stakes | | | | Existing trees and seat selection |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
 | P5 | M6 • Olympia, conditions and venue evaluation | | | | |
 
 Move one milestone to Active after its decision. Verification requires test evidence, a playable walkthrough and updated docs. Verified means checked on the named build. Release status is tracked separately in CHANGELOG.md.
 
-## M2c • In verification locally on 04f0bd9
+## M3b • Started locally
+
+- [x] Missing hunter artwork can be retried without reloading. Ranked entry verified in browser.
+- [ ] Profile startup, mobile camera, frame timing, strike contact and audio controls. Review counter cues and touch access.
+
+## M2c • Merged in PR #3 at bcc5f1b
 
 - [x] Run all six ordered exhibitions and all 21 seats for each hunter at three seeds. Compare replay traces.
 - [x] Compare slower input cadences, held inputs and career strategies before balance tuning.
@@ -21,7 +26,7 @@ Move one milestone to Active after its decision. Verification requires test evid
 - [x] Retest revised exhibitions and Floor Masters in 414 cases and 1,037 career bouts. See BALANCE.md for comparisons and TESTING.md for browser evidence.
 - [x] Retest Killua in 621 cases across three cadences. Title win gap fell from 54 to 12 of 63. Browser practice, 117 local tests and static build passed.
 - [ ] Check human timing and physical touch controls before further tuning.
-- [ ] Run GitHub checks when the M2c branch is published.
+- [x] Branch, PR and post-merge checks passed. M2c branch retained for Copilot.
 
 ## M2b • Merged in PRs #1 and #2
 

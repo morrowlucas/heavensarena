@@ -1,6 +1,10 @@
 # Development roadmap
 
-## M2c in progress
+## M3b local progress
+
+M2c merged. M3a is separate. M3b artwork recovery verified locally, profiling and device checks remain.
+
+## M2c history
 
 M2b merged. M2c has two decision cadences, replayable action traces, a shared build and preview manifest, and local AI tuning. Killua’s timing gap narrowed in scripted tests. Check human and touch play before another balance pass.
 

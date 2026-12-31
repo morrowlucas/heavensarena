@@ -1,5 +1,9 @@
 # Change history
 
+## M3b local progress
+
+PR #3 merged at bcc5f1b. The local preview names unavailable fighters and retries missing artwork without reloading or writing saves.
+
 ## M2c Killua follow-up
 
 Restored normal opponent protection during Godspeed and changed Lightning Palm from 18 to 20 base damage with 0.26 s startup. Added a reproducible variable timing option to the simulator and verified the Codex and lesson in a browser.

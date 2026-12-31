@@ -1514,6 +1514,7 @@ $("#to-ring").onclick = () => {
   if(betweenBouts()&&!$("#start").disabled)$("#start").onclick();
 };
 $("#spar").onclick = () => {
+  if($("#spar").disabled)return;
   if (!betweenBouts()) return;
   if (!practice) $("#practice").onclick();
   if (!$("#start").disabled) $("#start").onclick();
@@ -1945,6 +1946,7 @@ function showOverlay(title, sub, button) {
   $("#start").innerHTML = button + " <span>↗</span>";
 }
 $("#start").onclick = () => {
+  if($("#start").disabled)return;
   prepareCrowdSound();
   if (mode === "paused") {
     togglePause();
@@ -6274,31 +6276,55 @@ roster();
 reset();
 refreshCareer();
 careerLobby();
+let loadingFighters=false;
+async function prepareFighters(){
+  if(loadingFighters)return;
+  loadingFighters=true;
+  const status=$("#art-status"), retry=$("#art-retry"), message=$("#art-message");
+  const missing=Object.keys(FIGHTERS).filter(id=>!art[id]);
+  function gate(locked){
+    $("#start").disabled=$("#to-ring").disabled=$("#spar").disabled=locked;
+    roster();
+  }
+  gate(true);
+  status.hidden=false;
+  retry.disabled=true;
+  message.textContent="Loading fighter artwork…";
+  try {
+    const results=await Promise.allSettled(missing.map(id=>loadHunter(id)));
+    const failed=missing.filter((id,i)=>results[i].status==="rejected");
+    if(failed.length){
+      message.textContent="Couldn’t load "+failed.map(id=>FIGHTERS[id].name).join(", ")+".";
+      retry.hidden=false;
+      roster();
+      return;
+    }
+    gate(false);
+    status.hidden=true;
+    message.textContent="";
+    if(document.activeElement===retry)$("#hunters").focus?.();
+  }finally{
+    retry.disabled=false;
+    loadingFighters=false;
+  }
+}
+$("#art-retry").onclick=prepareFighters;
 if (typeof Image !== "undefined") {
-  const start = $("#start");
-  start.disabled = $("#to-ring").disabled = $("#spar").disabled = true;
-  roster();
+  prepareFighters();
   Object.keys(ART_URLS).forEach(loadArenaPlate);
   for(const [url,upper,lower] of roomSheets){
     readArtwork(url).then(image=>{
       interiorArt[upper]={image,bottom:false};
       interiorArt[lower]={image,bottom:true};
       lobbyPlate=null;
-    });
+    }).catch(()=>{/* Keep the drawn room. */});
   }
-  readArtwork("concourse.png").then(image=>{atrium=image;lobbyPlate=null;});
-  readArtwork("residents.png").then(image=>{residentSheet=image;});
+  readArtwork("concourse.png").then(image=>{atrium=image;lobbyPlate=null;}).catch(()=>{/* Keep the drawn concourse. */});
+  readArtwork("residents.png").then(image=>{residentSheet=image;}).catch(()=>{/* Keep the resident fallback. */});
   readArtwork("rival-fighters.png").then(image => {
     rivalSheet = image;
   }).catch(loadRivalHeads);
-  Promise.all(Object.keys(FIGHTERS).map(loadHunter))
-    .then(() => {
-      start.disabled = $("#to-ring").disabled = $("#spar").disabled = false;
-      roster();
-    })
-    .catch(() => {
-      start.textContent = "Run node server.js to load sprites";
-    });
+
 }
 requestAnimationFrame(loop);
 // A small read-only hook makes browser smoke checks possible without altering game state.

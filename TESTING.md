@@ -1,5 +1,9 @@
 # Verification and playtesting
 
+## M3b local progress
+
+118 tests passed and build verified. On isolated localhost a single 503 for killua.png blocked ranked entry. Retry restored the button and a ranked bout launched without reloading.
+
 ## M2c Killua retest
 
 117 local tests and verified build. Run node tests/pace.cjs with arguments 18, 48 and 30 10 respectively, saving JSON separately. The last command adds up to ten frames either side of 30 using an independent seeded clock. Use tests/report.cjs to compare. The browser walkthrough used Killua’s floor 1 Codex to start Lightning Palm practice, then activated Godspeed and Palm. Both cooldowns appeared without console errors. Automated checks verify damage timing, scoring and protection. Physical touch timing remains unverified.
