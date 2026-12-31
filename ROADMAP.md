@@ -30,7 +30,7 @@ Effort is relative for one developer. S is a focused adjustment, M spans several
 | P4 M5 | Evaluate private duels using the simulation plan below. | L | Conditional | Separate approval for online infrastructure after replay parity and cost review. |
 | P5 M6 | Evaluate Olympia, conditional Nen or another venue only when each changes tactical choices. | L | Conditional | One tested encounter design with clear counterplay and no duplicate progression track. |
 
-**M2b • partial locally** — shared ability records now feed effective move tuples, roster values, Codex entries and combat activation. Existing upgrades, Nen and weapon locks are represented. The guarded-counter drill and remaining M2b presentation work remain separate.
+**M2b • foundation merged and drills verified locally** — shared ability records now feed effective move tuples, roster values, Codex entries and combat activation. Existing upgrades, Nen and weapon locks are represented. Codex and roster practice links and the guarded-counter drill are in the local follow-up.
 
 ## M2a • Combat presentation — complete locally
 
@@ -50,4 +50,4 @@ Original regression — Hisoka vs Juno Crest, floor 209, Safari desktop at appro
 
 ## Decisions
 
-M1 and M2a are complete locally. Next recommended work is M2b, effective move values and targeted drills. Major redesigns, online services, paid infrastructure, hosting changes and destructive migrations still require approval.
+M1 and M2a are complete locally. After review of the M2b practice update, M2c is next. Major redesigns, online services, paid infrastructure, hosting changes and destructive migrations still require approval.

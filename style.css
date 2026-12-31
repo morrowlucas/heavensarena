@@ -1673,3 +1673,8 @@ body {display:grid;place-items:center;background:radial-gradient(ellipse at top,
   #arena-view .deck button small {font-size:9px}
   #arena-view .deck button kbd {font-size:10px}
 }
+
+.lesson, #counter-drill, #drill {display:inline-block;background:#182e36;color:#ffde9b;border:1px solid #867045;border-radius:4px;padding:4px 9px;margin:3px;font:inherit;font-size:12px;cursor:pointer}
+.lesson:hover,.lesson:focus-visible,#counter-drill:hover {background:#304c45;color:white}
+#counter-drill[hidden],#drill[hidden]{display:none}
+@media(max-height:520px){#drill,#counter-drill{font-size:10px;margin:1px;padding:2px}}

@@ -1,6 +1,10 @@
 # Change history
 
-## M2b • Ability data foundation partial locally
+## M2b • Practice follow-up, local only
+
+Practice links in both menus, effective discipline data, career training upgrades, untimed labels and a guarded-counter drill. No save format or ranked tuning changes.
+
+## M2b • Ability data foundation merged in PR #1 at cf48a6a
 
 Added a shared source for the nine hunter abilities and effective readers for aura discounts and existing specialty upgrades. Roster and Codex data now use the combat-effective costs, startup, range, damage, cooldown and restrictions. Four advanced Nen techniques report their implemented costs, durations and recovery. Added five regression tests covering base and upgraded values, locks and insufficient aura. 99/99 tests pass and the build completes. No save-format, balance, economy, artwork or hosting change. M2b is not complete and no guarded-counter drill or later milestone behavior was added.
 

@@ -645,6 +645,7 @@ function channel(key){
   if(player.attack||player.stun>0||player.dodge>0)return toast("Finish your action first.");
   if(player.rests[key]>0)return toast(move.name+" is recovering.");
   if(player.aura<move.cost)return toast("Need "+move.cost+" aura.");
+  if(practice)lessonHint="";
   player.aura-=move.cost;
   player.artKey=key;
   player.artTime=move.duration;
@@ -1219,6 +1220,7 @@ $("#close-service").onclick=$("#close-fighters").onclick=()=>showPanel();
 $("#hunters").onclick=()=>{
   if(!betweenBouts())return;
   if($("#arena-view").hidden)$(".nav[data-view=arena]").onclick();
+  roster();
   showPanel(panelOpen==="fighters"?"":"fighters");
 };
 $("#fight-now").onclick=()=>{
@@ -1818,7 +1820,9 @@ $("#crowd-volume").onclick = () => {
 };
 
 let intro = 0, impactShot = null, finale = null, cracks = [];
+let lessonHint="";
 function reset() {
+  lessonHint="";
   intro = shake = 0;
   impactShot = finale = null;
   cracks = [];
@@ -1844,6 +1848,8 @@ function reset() {
     const loadout=careerFor(selected);
     player.lessons=loadout.lessons;
     if(practice){
+      player.discount=loadout.training*2;
+      for(const stat of ["footwork","flow","breath","mastery"])player[stat]=loadout[stat];
       player.auraColor=SHOP_ITEMS[loadout.color]?.color||null;
       player.trail=loadout.trail;
     }
@@ -1896,29 +1902,9 @@ function roster() {
   });
   $("#fighter-description").textContent = FIGHTERS[selected].description;
   $("#ability-heading").textContent = FIGHTERS[selected].heading;
-  $("#abilities").innerHTML = FIGHTERS[selected].moves
-    .map(
-      (m, i) =>
-        (() => {
-          const profile=careerFor(selected);
-          const effective=effectiveAbility({
-            id:selected,
-            nen:profile.nen,
-            lessons:profile.lessons,
-            discount:(profile.training||0)*2,
-            weapons:profile.floor>=200,
-            aura:100,
-            stance:0,
-            cool:[0,0,0]
-          },i);
-          const restriction=!profile.nen?"LOCKED · Nen at 100":
-            selected==="hisoka"&&i===1&&profile.floor<200?"LOCKED · Weapons at 200":
-            "READY";
-          const damage=effective.damage?` · ${effective.damage} DMG`:"";
-          return `<article class="ability"><kbd>${["K","L","I"][i]}</kbd><h3>${effective.name}</h3><small>${effective.category} · ${effective.cost} AURA · ${effective.startup.toFixed(2)}s · ${effective.range} RANGE${damage} · ${effective.cooldown.toFixed(1)}s CD</small><p>${effective.description}</p><small>${restriction}</small></article>`;
-        })(),
-    )
-    .join("");
+  $("#abilities").innerHTML = moveEntries(careerFor(selected)).map(([name,category,details,key])=>
+    `<article class="ability"><kbd>${key.toUpperCase()}</kbd><h3>${name}</h3><small>${category}</small><p>${details}</p>${lessonButton(key,name)}</article>`
+  ).join("");
   refreshCodex();
 }
 $("#roster").addEventListener("click", (e) => {
@@ -2205,14 +2191,12 @@ document.querySelectorAll(".nav").forEach(
       $(".nav.active").classList.remove("active");
       b.classList.add("active");
       $("#arena-view").hidden = b.dataset.view !== "arena";
+      refreshCodex();
       $("#codex-view").hidden = b.dataset.view !== "codex";
     }),
 );
 const codex = [
-  ["Gyo / 凝","Focus aura in the eyes","G costs 10 aura, lasts 5 seconds and recovers in 8 seconds. It reveals timing and range and adds 25% strike damage to an attacking target. Zetsu seals it."],
-  ["Ko / 硬","Concentrate on one fist","H costs 22 aura, lasts 2.5 seconds and recovers in 6 seconds. J becomes a 23-damage committed fist; incoming focus is 50% higher until release. Zetsu seals it."],
-  ["Ken / 堅","Sustain full-body defense","B costs 20 aura, lasts 3 seconds and recovers in 8 seconds. Incoming damage is halved, while outgoing damage and movement drop to 70%. Zetsu seals it."],
-  ["En / 円","Expand a detection field","N costs 16 aura, lasts 5 seconds and recovers in 9 seconds. A dodge in the last 0.35 seconds of a windup within 205 units recovers 8 aura and resets the strike. Zetsu seals it."],
+
   [
     "Ryu / 流",
     "Shift aura during combat",
@@ -2249,25 +2233,61 @@ const codex = [
     "Jajanken requires preparation. Electricity supplies Killua’s speed and stun. Bungee Gum combines elasticity and adhesion. Costs and durations here are chosen for a playable exhibition.",
   ],
 ];
-function codexEntries(profile){
-  const stats={id:selected,nen:profile.nen,lessons:profile.lessons||0,discount:(profile.training||0)*2,weapons:profile.floor>=200,aura:100,stance:0,cool:[0,0,0],rival:null};
-  const abilities=ABILITY_DATA[selected].map((_,i)=>{
+function moveEntries(profile){
+  const stats=careerMode ? {id:selected,nen:profile.nen,lessons:profile.lessons,discount:profile.training*2,weapons:profile.floor>=200,aura:100}
+    : {id:selected,nen:true,weapons:true,aura:100};
+  return ABILITY_DATA[selected].map((_,i)=>{
     const a=effectiveAbility(stats,i);
-    const unlock=!profile.nen?"Requires Nen · Floor 100":
-      selected==="hisoka"&&i===1&&profile.floor<200?"Weapon restriction · Floor 200":
-      "Unlocked";
-    const damage=a.damage?` · ${a.damage} damage`:"";
-    const upgrades=a.upgrades.length?` · Upgraded: ${a.upgrades.join(", ")}`:"";
-    return [a.name,a.category,`${a.cost} aura · ${a.startup.toFixed(2)}s startup · ${a.range} range${damage} · ${a.cooldown.toFixed(1)}s cooldown · ${unlock}${upgrades}. ${a.description}`];
+    const lock=abilityAvailability(stats,i);
+    const status=lock.locked ? (lock.reason==="Weapon · Floor 200"?"Weapon restriction · Floor 200":lock.reason) : "Unlocked";
+    const effect=a.duration ? a.duration+"s duration" : a.range+" range · "+a.damage+" base damage";
+    const upgrades=a.upgrades.length?" · "+a.upgrades.join(", "):"";
+    const description=a.duration?"Boost movement and strike speed.":a.description;
+    return [a.name,a.category,`${a.cost} aura · ${a.startup.toFixed(2)}s startup · ${effect} · ${+a.cooldown.toFixed(2)}s cooldown · ${status}${upgrades}. ${description}`,"kli"[i]];
   });
-  return [...codex,...abilities];
+}
+function codexEntries(profile){
+  const arts=Object.keys(disciplines).map((key,i)=>{
+    const a=effectiveDiscipline(profile,key);
+    const lock=careerMode&&!profile.nen?"Requires Nen · Floor "+a.unlockFloor:"Unlocked";
+    return [a.name+" / "+"凝硬堅円"[i],a.zone,
+      `${a.cost} aura · ${a.duration}s duration · ${a.rest}s recovery · ${lock}. ${a.hint} Leave Zetsu before channeling.`,key];
+  });
+  return [...moveEntries(profile),...arts,...codex];
+}
+function lessonButton(key,name){
+  if(!key)return "";
+  if($("#start").disabled)return "<small>Waiting for fighter artwork</small>";
+  if(!betweenBouts())return "<small>Finish the bout to practice</small>";
+  return `<button class="lesson" data-lesson="${key}" aria-label="Practice ${name}">Practice · ${key.toUpperCase()} ↗</button>`;
+}
+function startLesson(key){
+  if(!betweenBouts() || !/^[klighbn]$/.test(key) || $("#start").disabled)return;
+  showPanel();
+  if($("#arena-view").hidden)$(".nav[data-view=arena]").onclick();
+  $("#spar").onclick();
+  if(!practice||mode!=="playing")return;
+  const i="kli".indexOf(key);
+  const move=i<0?disciplines[key]:effectiveAbility(player,i);
+  const distance=move.range?Math.min(360,move.range*.8):88;
+  enemy.x=player.x+distance;
+  const tips={g:"R to read a windup",h:"J to release",b:"R to test defense",n:"R then dodge late"};
+  lessonHint=key.toUpperCase()+" · "+move.name+" · "+(tips[key]||"Try it now");
+  toast(lessonHint);
+  hud();
+}
+for(const area of ["#abilities","#codex-grid"]){
+  $(area).addEventListener("click",event=>{
+    const button=event.target.closest("[data-lesson]");
+    if(button)startLesson(button.dataset.lesson);
+  });
 }
 function refreshCodex(){
   const profile=careerFor(selected);
   $("#codex-grid").innerHTML = codexEntries(profile)
   .map(
     (c) =>
-      `<article><div class="eyebrow">${c[1]}</div><h2>${c[0]}</h2><p>${c[2]}</p></article>`,
+      `<article><div class="eyebrow">${c[1]}</div><h2>${c[0]}</h2><p>${c[2]}</p>${lessonButton(c[3],c[0])}</article>`,
   )
   .join("");
 }
@@ -2370,7 +2390,8 @@ function action(k) {
     return;
   }
   if(mode==="playing" && Object.hasOwn(disciplines,k))return channel(k);
-  if(mode==="playing" && k==="r" && practice){
+  if(mode==="playing" && (k==="r"||k==="t") && practice){
+    if(player.stun>0||player.inv>0||player.dodge>0)return toast("Wait for recovery before repeating");
     if(enemy.attack||enemy.stun>0||enemy.pull)return;
     enemy.x=player.x+(player.x>980?-88:88);
     enemy.face=enemy.x>player.x?-1:1;
@@ -2381,6 +2402,15 @@ function action(k) {
     if(enemy.attack){
       enemy.attack.t=enemy.windup=1.15;
       enemy.attack.damage=4;
+      lessonHint="";
+      if(k==="t"){
+        enemy.attack.counter=true;
+        enemy.attack.range=154;
+        enemy.attack.drill=true;
+        enemy.pose=1.34;
+        lessonHint="Guard up · Wait for the flash, then dodge or jump";
+        return toast("COUNTER · J will be blocked");
+      }
       toast("DRILL · Read the windup, then counter");
     }
     return;
@@ -2466,7 +2496,7 @@ addEventListener("keydown", (e) => {
   if(walkKey(e))return;
   const k = normalize(e.key);
   if (
-    ["a", "d", "w", "s", "j", "k", "l", "i", "q", "f", "g","h","b","n","r"," ", "p"].includes(k) &&
+    ["a", "d", "w", "s", "j", "k", "l", "i", "q", "f", "g","h","b","n","r","t"," ", "p"].includes(k) &&
     !$("#arena-view").hidden
   ) {
     if (
@@ -2551,6 +2581,7 @@ function ability(f, i) {
     if (f.team === 0) toast("Not enough aura. Use Zetsu to recover.");
     return;
   }
+  if(practice && f===player)lessonHint="";
   f.aura -= cost;
   f.attack = {
     kind: "ability",
@@ -2733,8 +2764,15 @@ function hit(a, b, damage, kind, power = output(a), contact) {
 }
 function resolve(f, a) {
   f.resolvingName=attackName(f,a);
+  const before=player.hp;
   try {return resolveAction(f,a);}
-  finally {f.resolvingName=null;}
+  finally {
+    f.resolvingName=null;
+    if(practice && a.drill){
+      lessonHint=player.hp<before?"Hit · T to retry, dodge later":"Avoided · J to punish or T to repeat";
+      toast(lessonHint);
+    }
+  }
 }
 function resolveAction(f, a) {
   const target = f === player ? enemy : player;
@@ -3581,10 +3619,12 @@ function hud() {
     $(`#${who}-score`).textContent = obj.score;
   }
 
-  $("#drill").hidden=!practice;
+  $("#drill").hidden=$("#counter-drill").hidden=!practice;
   $("#advanced").hidden=!player.nen;
   if(player.nen){
-    $("#aura-hint").textContent=auraHint();
+    $("#aura-hint").textContent=practice && enemy.attack?.drill
+      ? (enWindow(enemy.attack)?"DODGE NOW · Space": "Guarded · Dodge in "+(enemy.attack.t-.35).toFixed(1)+"s")
+      : practice && lessonHint && !player.artKey ? lessonHint : auraHint();
     for(const [key,move] of Object.entries(disciplines)){
       const button=$("#key-"+key),rest=player.rests[key];
       button.classList[player.artKey===key?"add":"remove"]("channeled");
@@ -3646,10 +3686,10 @@ function hud() {
       : "RANKED BOUT"
     : "EXHIBITION MATCH";
   const placement = (careerMatch?.floor ?? lobbyFloor) === 1;
-  $("#points-label").textContent = placement ? "KNOCKOUT" : "FIRST TO 10";
-  $("#win-label").textContent = placement
-    ? "KNOCKOUT"
-    : "10 POINTS OR KNOCKOUT";
+  $("#points-label").textContent = practice ? "FREE PRACTICE" : placement ? "KNOCKOUT" : "FIRST TO 10";
+  $("#win-label").textContent = practice ? "NO RANK CHANGE" : placement
+    ? "WIN BY KNOCKOUT"
+    : "WIN BY 10 POINTS OR KNOCKOUT";
   $("#bout-round").textContent =
     careerMatch?.floor > 1 && careerMatch.floor < 200
       ? `ROUND ${boutRound}/3`
@@ -6181,6 +6221,7 @@ careerLobby();
 if (typeof Image !== "undefined") {
   const start = $("#start");
   start.disabled = $("#to-ring").disabled = $("#spar").disabled = true;
+  roster();
   Object.keys(ART_URLS).forEach(loadArenaPlate);
   for(const [url,upper,lower] of roomSheets){
     readArtwork(url).then(image=>{
@@ -6196,8 +6237,8 @@ if (typeof Image !== "undefined") {
   }).catch(loadRivalHeads);
   Promise.all(Object.keys(FIGHTERS).map(loadHunter))
     .then(() => {
-      roster();
       start.disabled = $("#to-ring").disabled = $("#spar").disabled = false;
+      roster();
     })
     .catch(() => {
       start.textContent = "Run node server.js to load sprites";
