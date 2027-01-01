@@ -1629,17 +1629,18 @@ body {display:grid;place-items:center;background:radial-gradient(ellipse at top,
 }
 
 /* Reserve a row for recovery so warnings never cover the fight controls. */
-#console:has(#save-warning:not([hidden])) {grid-template-rows:auto auto minmax(0,1fr)}
-#save-warning {display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;background:#312712;color:#ffdf96;padding:5px 8px;font-size:13px}
-#save-warning button,#save-dialog button {padding:6px 10px;color:#fff3ca;border:1px solid #bfa061;background:#3a321e;border-radius:4px}
+#console:has(#art-status:not([hidden])):has(#save-warning:not([hidden])) {grid-template-rows:auto auto auto minmax(0,1fr)}
+#console:has(#art-status:not([hidden]),#save-warning:not([hidden])) {grid-template-rows:auto auto minmax(0,1fr)}
+#art-status,#save-warning {display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;background:#312712;color:#ffdf96;padding:5px 8px;font-size:13px}
+#art-retry,#save-warning button,#save-dialog button {padding:6px 10px;color:#fff3ca;border:1px solid #bfa061;background:#3a321e;border-radius:4px}
 #save-dialog {max-height:90dvh;width:min(94vw,480px);padding:20px;overflow:auto}
 #save-dialog h2,#save-dialog p {margin:6px 0 12px;line-height:1.4;overflow-wrap:anywhere}
 #save-dialog hr {border:none;border-top:1px solid #516350;margin:16px 0}
 #save-dialog #review-close {background:none;border-color:transparent;color:#cbdbcc}
 #save-dialog button:disabled {opacity:.5}
 @media(max-height:520px),(max-width:600px){
-  #save-warning {padding:2px 4px;gap:3px;font-size:11px}
-  #save-warning button {font-size:11px;padding:5px}
+  #art-status,#save-warning {padding:2px 4px;gap:3px;font-size:11px}
+  #art-retry,#save-warning button {font-size:11px;padding:5px}
 }
 
 /* Combat fits the same cabinet as the lobby, even with all Nen controls. */
@@ -1674,7 +1675,8 @@ body {display:grid;place-items:center;background:radial-gradient(ellipse at top,
   #arena-view .overlay .primary,#arena-view #back-lobby {padding:5px 10px;margin:2px}
   #arena-view .overlay>* {flex-shrink:0}
 }
-#sfx-volume {background:#21352f;color:var(--lime);border:1px solid #71805c;padding:6px 12px;border-radius:4px}
+#audio-status {font-size:13px;color:#efdfb6;margin:6px 0}
+#test-audio,#sfx-volume {background:#21352f;color:var(--lime);border:1px solid #71805c;padding:6px 12px;border-radius:4px}
 @media(max-height:520px) and (orientation:landscape){
   #arena-view .deck button {gap:3px}
   #arena-view .deck button small {font-size:9px}
@@ -1685,3 +1687,8 @@ body {display:grid;place-items:center;background:radial-gradient(ellipse at top,
 .lesson:hover,.lesson:focus-visible,#counter-drill:hover {background:#304c45;color:white}
 #counter-drill[hidden],#drill[hidden]{display:none}
 @media(max-height:520px){#drill,#counter-drill{font-size:10px;margin:1px;padding:2px}}
+button[data-key] { touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (max-width:620px) and (orientation:portrait) {
+  #arena-view .hud {inset:16px 8px auto}
+  #arena-view #drill, #arena-view #counter-drill {min-height:36px}
+}

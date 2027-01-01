@@ -1,5 +1,11 @@
 # Development roadmap
 
+## M3b local progress
+
+M2c merged. M3a is separate. M3b artwork recovery verified locally, profiling and device checks remain.
+
+## M2c history
+
 ## M3a in progress on the local feature branch
 
 Built from `feature/m2c-combat-balance`. M3a reuses career results and existing progression calculations for first-fight onboarding, next objectives, unlocks, milestone progress and post-battle advice. Combat balance, opponent AI and the v1 save format are unchanged. Interactive browser walkthrough remains pending; see [verification](TESTING.md).
@@ -58,4 +64,8 @@ The local branch adds a dismissible first-placement guide, a contextual career o
 
 ## Decisions
 
-M1 and M2a are complete locally. M2b is merged and M2c is the verified base for M3a. M3a remains in verification until the interactive walkthrough can be completed. Major redesigns, online services, paid infrastructure, hosting changes and destructive migrations still require approval.
+M1 and M2a are complete locally. M2b is merged and M2c is in verification. Major redesigns, online services, paid infrastructure, hosting changes and destructive migrations still require approval.
+
+## M3b local combat and input pass
+
+M3b browser profiling and warning pass complete locally. Keep device verification and strike contact ahead of M3c.

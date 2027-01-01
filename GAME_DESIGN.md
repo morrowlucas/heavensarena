@@ -27,3 +27,7 @@ Rules live in game.js towerBout, careerResult, advancePreparation, reset, tick a
 - Preserve the painted stages, character silhouettes and crowd progression. Prioritize readable contact, feet, guard, range and recovery before adding effects. Test with audio muted and reduced motion.
 - Prefer optional rematches or conditional drills using existing rivals over another level track. A future vow should exchange a visible restriction for a counterable benefit, first in practice, only after design approval. No new currencies or compulsory daily visits.
 - Keep single-player complete without a network. See [roadmap](ROADMAP.md) for decisions and gates.
+
+## M3b local combat and input pass
+
+A guarded counter shows its reach with an arrow. GUARDED changes to DODGE NOW in the final 350 ms. The bar fills toward the impact point.

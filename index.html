@@ -18,6 +18,10 @@
         <button id="career-toggle" type="button">Exhibition</button>
       </nav>
     </header>
+    <aside id="art-status" hidden aria-label="Fighter artwork">
+      <span id="art-message" role="status" aria-live="polite"></span>
+      <button type="button" id="art-retry" hidden>Retry artwork</button>
+    </aside>
     <aside id="save-warning" hidden aria-label="Save recovery">
       <span id="save-note" role="alert"></span>
       <button id="save-review" hidden>Compare saves</button>
@@ -398,6 +402,9 @@
       <div class="eyebrow">QUICK FIELD GUIDE</div>
       <h2>Read the fight.</h2>
       <button id="sfx-volume" type="button">Attack sounds · On</button>
+      <div id="profile"></div>
+      <button id="test-audio" type="button">Test sound</button>
+      <div id="audio-status" role="status" aria-live="polite"></div>
       <p><b>Gold ring · Counter</b> Rivals can guard after a hit. Repeating punches makes a heavy counter more likely upstairs. Dodge as the gold line fills, jump or leave its reach. Strike during recovery.</p>
       <p><b>G · Gyo</b> reveals range and timing for 5s. Interrupt with J for 25% extra damage.
       <b>H · Ko</b> primes a heavy J for 2.5s while exposing your guard.

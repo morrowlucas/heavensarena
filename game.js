@@ -82,7 +82,7 @@ let mode = "ready",
   particles = [],
   projectiles = [],
   effects = [],
-  keys = new Set(),
+  keys = new Set(), heldInputs = new Map(),
   last = 0,
   clock = 0,
   toastTime = 0,
@@ -653,6 +653,7 @@ function channel(key){
   toast(move.name+" · "+move.hint);
 }
 // Subtracting 1/120 repeatedly can leave a few extra trillionths at the boundary.
+function counterPrompt(attack){return enWindow(attack)?"DODGE NOW":"GUARDED";}
 function enWindow(attack){return !!attack && attack.t<=.35+1e-9;}
 function senses(f,other){
   return f.artKey==="n" && Math.hypot(f.x-other.x,f.y-other.y)<=205;
@@ -1344,6 +1345,7 @@ function changeScene(room){
   dismissTalk();
   const old=traveler.room;
   traveler.room=room;
+  if(room && typeof Image!=="undefined")loadInterior(room);
   $("#career-message").textContent="";
   $("#room-action").hidden=!room;
   $("#room-action").textContent=["Bout card","Practice","Recovery report","Room details","Browse gear","Rankings"][Object.keys(rooms).indexOf(room)]||"";
@@ -1446,6 +1448,22 @@ const roomSheets = [
   ["rooms-west.png","clinic","suite"],
   ["rooms-north.png","store","board"]
 ];
+const loadingRooms=new Map();
+function loadInterior(room){
+  if(interiorArt[room])return;
+  const sheet=roomSheets.find(([,top,bottom])=>room===top||room===bottom);
+  if(!sheet)return;
+  const [url,top,bottom]=sheet;
+  if(!loadingRooms.has(url)){
+    loadingRooms.set(url,readArtwork(url).then(image=>{
+      interiorArt[top]={image,bottom:false};
+      interiorArt[bottom]={image,bottom:true};
+      if(traveler.room===top||traveler.room===bottom)lobbyPlate=null;
+    }).catch(()=>{/* Draw the fallback until the next visit. */})
+      .finally(()=>loadingRooms.delete(url)));
+  }
+  return loadingRooms.get(url);
+}
 const exitCenters={desk:112,dojo:114,clinic:129,suite:129,store:106,board:106};
 const emblems={
   desk:"M-9 5H9M-7 2A7 7 0 0 1 7 2ZM0 -5V-8M-2 -8H2",
@@ -1568,6 +1586,7 @@ $("#to-ring").onclick = () => {
   if(betweenBouts()&&!$("#start").disabled)$("#start").onclick();
 };
 $("#spar").onclick = () => {
+  if($("#spar").disabled)return;
   if (!betweenBouts()) return;
   if (!practice) $("#practice").onclick();
   if (!$("#start").disabled) $("#start").onclick();
@@ -1784,6 +1803,8 @@ $("#sfx-volume").onclick=()=>{
   sfxMuted=!sfxMuted;
   savePreference("nen-sfx-muted",String(sfxMuted));
   showSfxSetting();
+  if(!sfxMuted)prepareCrowdSound();
+  audioStatus();
 };
 showSfxSetting();
 try {
@@ -1798,25 +1819,62 @@ function stopCrowdSound() {
   crowdSource.stop();
   crowdSource = null;
 }
-function prepareCrowdSound() {
-  if (typeof AudioContext === "undefined") return;
-  if (!crowdAudio) {
-    crowdAudio = new AudioContext();
-    for (const [cue, url] of Object.entries(CROWD_SOUNDS)) {
-      fetch(url)
-        .then((response) => {
-          if (!response.ok) throw Error("Crowd clip unavailable");
-          return response.arrayBuffer();
-        })
-        .then((data) => crowdAudio.decodeAudioData(data))
-        .then((buffer) => {
-          crowdBuffers[cue] = buffer;
-        })
-        .catch(() => {});
-    }
-  }
-  if (crowdAudio.state === "suspended") crowdAudio.resume().catch(() => {});
+let crowdLoading=null;
+function audioStatus(message){
+  $("#audio-status").textContent=message || (
+    crowdMuted && sfxMuted ? "Both sound controls are off." :
+    crowdAudio?.state!=="running" ? "Use Test sound to start audio." :
+    !crowdMuted && !crowdLoading && (!crowdBuffers.hit || !crowdBuffers.finish)
+      ? "Crowd clips unavailable. Test sound to retry." :
+      "Audio active · Crowd "+(crowdMuted?"off":"on")+" · Attacks "+(sfxMuted?"off":"on"));
 }
+function loadCrowdClips(ctx){
+  if(crowdLoading)return crowdLoading;
+  const clips=Object.entries(CROWD_SOUNDS).filter(([cue])=>!crowdBuffers[cue]);
+  if(!clips.length)return;
+  crowdLoading=Promise.allSettled(clips.map(async ([cue,url])=>{
+    const response=await fetch(url);
+    if(!response.ok)throw Error("Missing crowd clip");
+    crowdBuffers[cue]=await ctx.decodeAudioData(await response.arrayBuffer());
+  })).then(()=>{crowdLoading=null;audioStatus();});
+  return crowdLoading;
+}
+async function prepareCrowdSound(){
+  if(crowdMuted && sfxMuted)return false;
+  try{
+    const Context=window.AudioContext || window.webkitAudioContext;
+    if(!Context){audioStatus("Web Audio unavailable in this browser.");return false;}
+    if(!crowdAudio || crowdAudio.state==="closed"){
+      crowdAudio=new Context();
+      crowdAudio.onstatechange=()=>audioStatus();
+    }
+    // Start resume during the gesture, before any network or decoding work.
+    const ctx=crowdAudio;
+    const pending=ctx.state==="running"?null:ctx.resume();
+    if(!crowdMuted)loadCrowdClips(ctx);
+    if(pending)await pending;
+    audioStatus();
+    return ctx===crowdAudio && ctx.state==="running";
+  }catch{
+    audioStatus("Audio paused. Use Test sound to retry.");
+    return false;
+  }
+}
+function recoverSound(){
+  if(mode==="playing" && crowdAudio?.state!=="running" && (!sfxMuted || !crowdMuted))
+    prepareCrowdSound();
+}
+$("#test-audio").onclick=async()=>{
+  if(sfxMuted && crowdMuted)return audioStatus();
+  audioStatus("Starting audio…");
+  if(!await prepareCrowdSound())return;
+  if(!sfxMuted)playSfx("heavy");
+  if(!crowdMuted){
+    await crowdLoading;
+    if($("#help-dialog").open)playCrowd("hit",5);
+  }
+  audioStatus();
+};
 // Start and release envelopes are deliberately separate. Interrupted casts
 // never play a release or impact. Frequencies describe short sound effects.
 const abilityCues={
@@ -1854,6 +1912,10 @@ function reactCrowd(cue, label) {
   const banner = $("#crowd-reaction");
   banner.textContent = label;
   banner.hidden = false;
+  playCrowd(cue,tier);
+}
+function playCrowd(cue,tier){
+  const finish=cue==="finish";
   if (!crowdMuted && crowdAudio?.state === "running" && crowdBuffers[cue]) {
     stopCrowdSound();
     const source = crowdAudio.createBufferSource();
@@ -1883,6 +1945,7 @@ $("#crowd-volume").onclick = () => {
   else prepareCrowdSound();
   $("#crowd-volume").textContent = crowdMuted ? "Crowd: muted" : "Crowd: on";
   savePreference("nen-crowd-muted",String(crowdMuted));
+  audioStatus();
 };
 
 let intro = 0, impactShot = null, finale = null, cracks = [];
@@ -1953,7 +2016,7 @@ function reset() {
   projectiles = [];
   effects = [];
   aiTimer = 2.85;
-  keys.clear();
+  releaseControls();
   hud();
 }
 function roster() {
@@ -2012,6 +2075,7 @@ function showOverlay(title, sub, button) {
   $("#start").innerHTML = button + " <span>↗</span>";
 }
 $("#start").onclick = () => {
+  if($("#start").disabled)return;
   prepareCrowdSound();
   if (mode === "paused") {
     togglePause();
@@ -2068,10 +2132,11 @@ $("#start").onclick = () => {
 function togglePause() {
   if (mode === "playing") {
     mode = "paused";
-    keys.clear();
+    releaseControls();
     showOverlay("Take a breath.", "Your match is paused.", "RESUME MATCH");
   } else if (mode === "paused") {
     mode = "playing";
+    recoverSound();
     $("#overlay").hidden = true;
     last = performance.now();
   }
@@ -2247,6 +2312,7 @@ for (const control of SHOP_CONTROLS) {
 
 $("#help").onclick = () => {
   if (mode === "playing") togglePause();
+  audioStatus();
   $("#help-dialog").showModal();
 };
 $("#close-help").onclick = () => $("#help-dialog").close();
@@ -2425,7 +2491,7 @@ function readout(w, f) {
   protection.hidden=!(f.inv>0 || f.attack?.counter || f.defenseCue);
   const cue=f.defenseCue?.label;
   protection.textContent=f.attack?.counter
-    ? (cue==="BLOCKED"?"BLOCKED · DODGE":"⚠ COUNTER · DODGE")
+    ? (cue==="BLOCKED"?"BLOCKED · "+(enWindow(f.attack)?"DODGE NOW":"DODGE SOON"):"⚠ "+counterPrompt(f.attack))
     : cue || (f.inv>0?(f.evading>0?"DODGE":"PROTECTED")+" · "+(Math.ceil(f.inv*10)/10).toFixed(1)+"s":"");
   $("#" + w + "-tech").textContent = tech;
   $("#" + w + "-target").textContent = zone;
@@ -2573,14 +2639,32 @@ addEventListener("keydown", (e) => {
     )
       return;
     e.preventDefault();
+    if(!e.repeat)recoverSound();
     if (k === "p" && !e.repeat) togglePause();
-    if (!keys.has(k)) action(k);
-    keys.add(k);
+    if(!e.repeat)holdControl("key:"+(e.code||e.key),k);
   }
 });
-addEventListener("keyup", (e) => keys.delete(normalize(e.key)));
-addEventListener("blur", () => {
+function holdControl(id,k){
+  if(heldInputs.has(id))return;
+  heldInputs.set(id,k);
+  if(!keys.has(k)){
+    keys.add(k);
+    action(k);
+  }
+}
+function releaseControl(id){
+  const k=heldInputs.get(id);
+  if(!heldInputs.delete(id))return;
+  for(const other of heldInputs.values())if(other===k)return;
+  keys.delete(k);
+}
+function releaseControls(){
+  heldInputs.clear();
   keys.clear();
+}
+addEventListener("keyup", (e) => releaseControl("key:"+(e.code||e.key)));
+addEventListener("blur", () => {
+  releaseControls();
   if (mode === "playing") togglePause();
 });
 document.addEventListener("visibilitychange", () => {
@@ -2589,14 +2673,14 @@ document.addEventListener("visibilitychange", () => {
 document.querySelectorAll("[data-key]").forEach((b) => {
   b.onpointerdown = (e) => {
     e.preventDefault();
+    recoverSound();
     b.setPointerCapture(e.pointerId);
-    keys.add(b.dataset.key);
-    action(b.dataset.key);
+    holdControl(e.pointerId,b.dataset.key);
   };
-  b.onpointerup =
-    b.onpointercancel =
+  b.onpointerup = (e) => {releaseControl(e.pointerId);recoverSound();};
+  b.onpointercancel =
     b.onlostpointercapture =
-      () => keys.delete(b.dataset.key);
+      e => releaseControl(e.pointerId);
   b.onclick = (e) => {
     if (e.detail === 0) action(b.dataset.key);
   };
@@ -3645,7 +3729,7 @@ function tick(dt, renderHud = true) {
 }
 function finish(forced) {
   mode = "over";
-  keys.clear();
+  releaseControls();
   const placement = careerMatch?.floor === 1;
   const win =
     !forced &&
@@ -5004,7 +5088,7 @@ function drawFighter(f) {
     if(f.attack.counter){
       ctx.fillStyle="#241707";ctx.fillRect(f.x-81,211-f.y,162,32);
       ctx.font="bold 19px sans-serif";ctx.fillStyle="#ffdb85";
-      ctx.fillText("⚠ DODGE NOW",f.x,234-f.y);
+      ctx.fillText(counterPrompt(f.attack),f.x,234-f.y);
     }else ctx.fillText("!", f.x, 240 - f.y);
   }
 }
@@ -6153,8 +6237,15 @@ function draw() {
     const x=enemy.x,y=470-enemy.y;
     const progress=1-enemy.attack.t/enemy.windup;
     ring(x,y-95,75,110,"#ffc65a",3);
-    line(x,y,x+enemy.face*154,y,"#ffad56aa",6);
-    line(x,y,x+enemy.face*154*progress,y,"#fff4c4",4);
+    const reach=enemy.face*enemy.attack.range;
+    line(x,y,x+reach,y,"#10141e",12);
+    line(x,y,x+reach*progress,y,"#fff4c4",5);
+    for(const side of [-1,1]){
+      const tail=x+reach-enemy.face*17;
+      line(tail,y+side*13,x+reach,y,"#10141e",10);
+      line(tail,y+side*13,x+reach,y,"#fff4c4",4);
+    }
+
   }
   if(mode==="playing")drawDiscipline(player);
   for (const p of projectiles) {
@@ -6315,7 +6406,23 @@ function drawContact(effect) {
   ctx.strokeText(effect.text, x, labelY + 19);
   ctx.fillText(effect.text, x, labelY + 19);
 }
+// Local opt-in diagnostics. Sample raw render intervals before simulation clamping.
+const profiling=window.location?.search==="?profile";
+const intervals=[];
+function sampleFrame(now){
+  if(mode!=="playing"||intro>0||document.hidden||!last){
+    intervals.length=0;
+    return;
+  }
+  intervals.push(now-last);
+  if(intervals.length===120){
+    intervals.sort((a,b)=>a-b);
+    $("#profile").textContent="120 frames · median "+intervals[59].toFixed(1)+" ms · p95 "+intervals[113].toFixed(1)+" ms";
+    intervals.length=0;
+  }
+}
 function loop(now) {
+  if(profiling)sampleFrame(now);
   const elapsed = Math.min((now - (last || now)) / 1000, 0.08);
   last = now;
   if (mode !== "paused") updateCrowd(elapsed);
@@ -6348,31 +6455,49 @@ roster();
 reset();
 refreshCareer();
 careerLobby();
-if (typeof Image !== "undefined") {
-  const start = $("#start");
-  start.disabled = $("#to-ring").disabled = $("#spar").disabled = true;
-  roster();
-  Object.keys(ART_URLS).forEach(loadArenaPlate);
-  for(const [url,upper,lower] of roomSheets){
-    readArtwork(url).then(image=>{
-      interiorArt[upper]={image,bottom:false};
-      interiorArt[lower]={image,bottom:true};
-      lobbyPlate=null;
-    });
+let loadingFighters=false;
+async function prepareFighters(){
+  if(loadingFighters)return;
+  loadingFighters=true;
+  const status=$("#art-status"), retry=$("#art-retry"), message=$("#art-message");
+  const missing=Object.keys(FIGHTERS).filter(id=>!art[id]);
+  function gate(locked){
+    $("#start").disabled=$("#to-ring").disabled=$("#spar").disabled=locked;
+    roster();
   }
-  readArtwork("concourse.png").then(image=>{atrium=image;lobbyPlate=null;});
-  readArtwork("residents.png").then(image=>{residentSheet=image;});
+  gate(true);
+  status.hidden=false;
+  retry.disabled=true;
+  message.textContent="Loading fighter artwork…";
+  try {
+    const results=await Promise.allSettled(missing.map(id=>loadHunter(id)));
+    const failed=missing.filter((id,i)=>results[i].status==="rejected");
+    if(failed.length){
+      message.textContent="Couldn’t load "+failed.map(id=>FIGHTERS[id].name).join(", ")+".";
+      retry.hidden=false;
+      roster();
+      return;
+    }
+    if(profiling)$("#profile").textContent="Fighters ready "+Math.round(performance.now())+" ms";
+    gate(false);
+    status.hidden=true;
+    message.textContent="";
+    if(document.activeElement===retry)$("#hunters").focus?.();
+  }finally{
+    retry.disabled=false;
+    loadingFighters=false;
+  }
+}
+$("#art-retry").onclick=prepareFighters;
+if (typeof Image !== "undefined") {
+  prepareFighters();
+  Object.keys(ART_URLS).forEach(loadArenaPlate);
+  readArtwork("concourse.png").then(image=>{atrium=image;lobbyPlate=null;}).catch(()=>{/* Keep the drawn concourse. */});
+  readArtwork("residents.png").then(image=>{residentSheet=image;}).catch(()=>{/* Keep the resident fallback. */});
   readArtwork("rival-fighters.png").then(image => {
     rivalSheet = image;
   }).catch(loadRivalHeads);
-  Promise.all(Object.keys(FIGHTERS).map(loadHunter))
-    .then(() => {
-      start.disabled = $("#to-ring").disabled = $("#spar").disabled = false;
-      roster();
-    })
-    .catch(() => {
-      start.textContent = "Run node server.js to load sprites";
-    });
+
 }
 requestAnimationFrame(loop);
 // A small read-only hook makes browser smoke checks possible without altering game state.

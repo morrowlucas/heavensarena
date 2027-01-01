@@ -32,4 +32,9 @@ loop caps elapsed time at 80 ms, subdividing into steps at most 1/120 s. Entranc
 2. M2b — startLesson reuses #spar and reset. The practice-only T input marks a strike as a counter for normal hit resolution. No session hints persist.  ABILITY_DATA is the shared base record for all nine character moves. effectiveAbility applies aura discounts and specialty upgrades; abilityAvailability reports Nen, weapon, stance, cooldown and aura locks. movesFor and techniqueCost consume effective values. Codex entries reuse the same effective reader and Gyo/Ko/Ken/En records come from disciplines. No save-format or combat-balance change.
 3. When touched, isolate timing and outcome calculation from DOM updates. Record input tick and seeded random streams separately from visual effects. Require replay agreement before considering a server. No rewrite, hosting move or new dependency is necessary for the first milestone.
 4. Measure cold load and frame times before optimizing. Default requests include about 11 MiB of lobby and room PNGs plus fighters and stages. Load needed rooms first if measurements justify it. Test missing sprites, retry and slow network. Consolidate overridden CSS only with viewport evidence.
+
+## M3b local combat and input pass
+
+loadInterior shares one pending request per paired sheet and retries failed reads on re-entry. heldInputs tracks each physical key and pointer separately. The profile query enables local timing samples.
+
 5. M3a `careerGuidance` is a read-only presentation over the existing `towerBout` and career profile. The lobby recap uses `lastReport`; `finish` uses `careerResult` output and current milestone state. Dismissing onboarding only changes an in-memory flag. No career key, save schema, progression calculation, combat path or dependency changes.

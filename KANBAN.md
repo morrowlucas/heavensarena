@@ -5,13 +5,67 @@
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
 | P0 | | | | | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
-| P1 | | |  | **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
-| P2 | M3b • Loading retry, sound options, mobile presentation | | | **M3a** · 125 tests and static build pass; in-browser interaction pending approval | Browser placement and reload |
-| P3 | M4 • Economy, rival memory, rematches and defense stakes | | | | Existing trees and seat selection |
+| P1 | M3d · Mix-ups and mastery | M3c · C1 and C2 | M3c · C3 scheduled | **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
+| P2 |  | | M3a • Copilot onboarding · M3b • Artwork recovery and profiling | Human touchscreen check of gold warning | Browser placement and reload |
+| P3 | M4a · Spending and previews → M4b · Rival memory → M4c · Defense prototype | | | | Existing trees and seat selection |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
 | P5 | M6 • Olympia, conditions and venue evaluation | | | | |
 
 Move one milestone to Active after its decision. Verification requires test evidence, a playable walkthrough and updated docs. Verified means checked on the named build. Release status is tracked separately in CHANGELOG.md.
+
+## Sprint decisions
+
+**Finish M3a and M3b first.** Keep onboarding with Copilot. Keep recovery, performance and combat readability in [PR #4](https://github.com/morrowlucas/heavensarena/pull/4). The first proposed follow-up is **M3c · Learn from a loss**. Let a player see why an attack failed, practice one response and return to the same point in their career.
+
+C3 is scheduled by player request. C1 and C2 are ready for approval. Sizes estimate engineering and verification effort relative to each other. S means one contained change, M spans systems, L needs a prototype and a separate decision. Keep one active card per contributor. A reproducible save loss or duplicate payout interrupts the sprint.
+
+### Release checks before new scope
+
+- [ ] **P0 · Save continuity · S** — Run disposable M2c profiles through both M3 branches together. Include a demoted Nen user, an unregistered floor 200 fighter and a title holder with legacy equipment. Reload twice. Compare balances, skills, seat, deadlines and unknown fields. Guidance and retries must never grant a reward or spend a day.
+- [ ] **P1 · Human timing check · M** — Pair the M2c simulations with three hunters on keyboard and physical touch. Record missed inputs, time to first damage, guarded counters recognized and whether players can explain a loss. Repeat each matchup with sides swapped where available. Investigate device-specific misses before adjusting fighter stats.
+- [ ] **P2 · Interrupted play · S** — Hold movement, open help, switch apps, rotate and return. Check pause, pointer cancellation and two simultaneous touches. Require no stuck movement, accidental attack, forfeit or hidden resume button. File reproducible failures under M3b.
+
+### M3c · Sprint scope
+
+| Card | Why it matters | Smallest playable change and acceptance test |
+|---|---|---|
+| **C1 · P1 · Why did I miss? · S** | An interrupted charge and a protected rival require different responses. | Add one optional explanation to the existing result panel using the last relevant combat event. Distinguish block, dodge, protection, interruption and range. Show no diagnosis when evidence is absent. Verify one fixture per reason plus an uneventful forfeit. |
+| **C2 · P1 · Rehearse the answer · M** | Turn the explanation into a useful next move. | From C1 open the existing dojo with the current hunter. Use T for guarded counters, R for timing and the existing lesson for spacing. Show the goal and a return action. The original result, career record, Jenny and preparation days must survive three retries unchanged. |
+| **C3 · P1 · More frequent enemy dodges · M · Scheduled** | Give rivals more chances to evade predictable attacks while leaving openings for a delayed strike. | Compare identical seeded bouts with M3b for each hunter and floor band. Target 15–25% more successful enemy dodges per 100 incoming attacks overall, with an increase for each hunter. Include ordinary strikes and charged abilities. Preserve aura costs, cooldowns and vulnerability after a dodge. Check placement difficulty and keep median bout duration within 10% of baseline. |
+
+**Sprint review** — Give five first-time testers a loss scenario without instructions. Target four who can identify the cause, open the appropriate drill and return unassisted. Record actual observations, including failed attempts. If the target is missed, revise this flow before adding more prompts. Use manual notes with consent, no tracking service.
+
+### Ranked backlog · combat and accessibility
+
+| Order | Candidate sprint | Player benefit and acceptance test |
+|---|---|---|
+| 1 | **M3c stretch · P1 · Counter timing · S** | In practice only, show early, on time or late after a dodge. Use the combat clock and actual outcome. Test both sides of the 0.35 s En window and distinguish jumping clear from a timed dodge. |
+| 2 | **M3d · P1 · Mix-up drill · M** | Mix existing R and T tells so players must read the opponent. Offer five reproducible attempts, reveal each answer after resolution and allow immediate retry. No rewards or career writes. |
+| 3 | **M3d · P1 · Hunter mastery · M** | Give each hunter one optional challenge using existing skills. Feint Rock with False Start, chain En into Whirlwind, or land Gum into a follow-up. Require real contact or an actual skill trigger. Explain missing prerequisites and link to the relevant tree. |
+| 4 | **M3d · P2 · Left-handed controls · M** | Mirror movement and attack groups independently of the camera. Preserve shortcut labels, allow resetting preferences and verify simultaneous movement and dodge in both landscape orientations. |
+| 5 | **M3d · P2 · Quiet combat · S** | Add an optional reduced-effects preset using existing motion and sound controls. Keep the timing warning and strike direction readable with audio muted and shake disabled. Compare identical input traces across presets. |
+
+### Ranked backlog · tower and endgame
+
+| Order | Candidate sprint | Player benefit and acceptance test |
+|---|---|---|
+| 1 | **M4a · P3 · Try before spending · M** | Preview one eligible skill in a temporary dojo loadout. Show the exact changed values next to the owned build. Exit, loss of focus and reload must discard the preview without spending Jenny or unlocking ranked moves. |
+| 2 | **M4a · P3 · Outfitter fitting room · S** | Preview owned and unowned palettes and trails against bright and dark arena backgrounds. Cancel restores the equipped look. Purchase remains explicit and charges once. Keep rival tells legible. |
+| 3 | **M4a · P3 · Floor 200 budget review · S** | Compare three viable skill paths per hunter at floors 100, 150, 190 and 200 using existing payouts. Identify irreversible spending traps and legacy advantages before repricing anything. Preserve the no-prize rule at 200. |
+| 4 | **M4b · P3 · Rival notebook · M** | Let Medical show the last rival’s signature tell and one counter only after the player has seen it. Link to a no-stakes rematch. Never reveal an unseen move, alter qualification or consume preparation days. Depends on C1. |
+| 5 | **M4b · P3 · Living concourse · S** | Give the receptionist, coach and floor gallery distinct reactions to promotion, demotion or a first title. Use the existing career state. Check that switching hunters never shows another hunter’s achievements. |
+| 6 | **M4c · P3 · Choose a challenger · L** | Prototype two optional defense matchups using claimed seats, with different fighting styles and visible stakes. Test in practice first. Obtain approval before introducing title loss, deadlines or permanent record changes. |
+| 7 | **M5 · P4 · Practice against your own run · L** | Use recorded simulation inputs to replay a short exhibition offline. Verify identical outcomes for the same version and seed. Label it recorded play and reject incompatible traces. Gate any online work on replay evidence and cost approval. |
+| 8 | **M6 · P5 · Conditional Nen exhibition · L** | Prototype one voluntary restriction with a visible benefit, a clear failure condition and an opponent response. Compare with an unrestricted bout. Keep it out of ranked careers until design approval. |
+
+**Capacity rule** — Select at most two core cards per proposed sprint. Move remaining candidates forward after review. Defer new currencies, paid services, online rankings and additional venues until the current combat and progression goals have evidence.
+
+## M3b • Draft PR #4
+
+- [ ] **P1 · UAT failed — no audible output on localhost.** Local recovery implemented. Recorded impact and crowd output in the in-app browser using Test sound. Recheck Safari after a deliberate game interaction with sound enabled. Verify actual output for punches, all three signature abilities and crowd reactions. Test independent mute controls, reload and resume. Require an audible local retest before closing.
+
+- [x] Missing hunter artwork can be retried without reloading. Ranked entry verified in browser.
+- [ ] Profile startup, mobile camera, frame timing, strike contact and audio controls. Review counter cues and touch access.
 
 ## M3a • In verification on `feature/m3a-onboarding`
 
@@ -20,10 +74,11 @@ Move one milestone to Active after its decision. Verification requires test evid
 - [x] Explain forfeit losses and qualification resets; recommend existing training after defeats.
 - [x] Restore focus to the panel opener and clarify room interaction prompts.
 - [x] Add eight focused tests; all 125 regression tests and the static build pass.
-- [ ] Complete an interactive browser walkthrough. The browser click that enters reception was denied, so this milestone is not marked verified.
+- [x] Browser walkthrough completed. Opened reception, checked placement conditions, dismissed guide and started ranked play against Mara Flint.
 - [x] Open a draft PR targeting `feature/m2c-combat-balance` with local test/build evidence.
 
-## M2c • In verification locally on 04f0bd9
+## M2c • Merged in PR #3 at bcc5f1b
+
 
 - [x] Run all six ordered exhibitions and all 21 seats for each hunter at three seeds. Compare replay traces.
 - [x] Compare slower input cadences, held inputs and career strategies before balance tuning.
@@ -31,7 +86,7 @@ Move one milestone to Active after its decision. Verification requires test evid
 - [x] Retest revised exhibitions and Floor Masters in 414 cases and 1,037 career bouts. See BALANCE.md for comparisons and TESTING.md for browser evidence.
 - [x] Retest Killua in 621 cases across three cadences. Title win gap fell from 54 to 12 of 63. Browser practice, 117 local tests and static build passed.
 - [ ] Check human timing and physical touch controls before further tuning.
-- [ ] Run GitHub checks when the M2c branch is published.
+- [x] Branch, PR and post-merge checks passed. M2c branch retained for Copilot.
 
 ## M2b • Merged in PRs #1 and #2
 
@@ -87,3 +142,8 @@ Preserve for later evaluation — evolving rival moves, dialogue and streaks, ca
 - [x] Replayed 63 benchmark careers and nine additional reactive careers. All 57 regression tests passed.
 
 [Before-and-after results and remaining caveats](PLAYTEST.md)
+
+## M3b local combat and input pass
+
+- [x] Browser practice pass, directional counter warning, independent input holds, room loading and 120-frame samples.
+- [ ] Physical touch, Safari sound, device cold-start comparison and strike contact remain open.

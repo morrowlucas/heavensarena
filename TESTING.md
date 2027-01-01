@@ -1,5 +1,9 @@
 # Verification and playtesting
 
+## M3b local progress
+
+118 tests passed and build verified. On isolated localhost a single 503 for killua.png blocked ranked entry. Retry restored the button and a ranked bout launched without reloading.
+
 ## M3a • Local feature branch, in verification
 
 The M2c base had 117 passing tests. M3a adds eight focused checks; the complete suite passes 125/125 and `node build.js` verifies the static site. Coverage includes first-time guide dismissal with no career write, returning recap with unchanged saved bytes and unknown fields, all placement thresholds, demotion with retained Nen, floor-100 unlock, floor-200 registration/qualification, seat challenge, fourth-loss and day-90 disqualification, forfeit wording, and focus restoration.
@@ -97,3 +101,11 @@ console.log(bad.get("nen-arena-careers-v1")==="{bad") // false, expect true
 | Recovery | Denied reads and writes, full quota, invalid JSON, legacy balances, overlapping tabs, failed sprite and offline fonts. | No undetected progress loss, duplicate action or permanently disabled entry without recovery. |
 
 The check workflow includes save assertions. Future additions include source syntax, asset manifest verification and a short seeded smoke run. Keep expensive simulations out of the fast path. Browser verification must cover actual event listeners and image decoding, which the VM skips.
+
+## M3b local audio recovery
+
+Open Exhibition → Controls → Test sound on localhost. Listen for an impact followed by a cheer. Repeat with each channel muted separately and after reload. Start a bout, switch apps and resume, then verify punches, signature attacks and a knockout. Practice suppresses live crowd reactions. Record browser and actual output. A running audio context alone cannot prove audibility.
+
+## M3b local combat and input pass
+
+Open /?profile and inspect Controls for fighter readiness before practice. After 120 uninterrupted combat frames inspect Controls again. Browser practice median 16.7 ms, p95 17.7 ms desktop and 18.6 ms at 390 × 844. Also checked 844 × 390 landscape. Repeat on hardware with simultaneous move and strike, cancel one finger, pause and resume. Verify the counter arrow points toward the strike and the label changes at 350 ms. Local tests 124/124 and static build passed. Applying PR #5 code and tests in a disposable copy passed 132/132.
