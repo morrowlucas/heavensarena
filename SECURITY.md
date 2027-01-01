@@ -1,5 +1,9 @@
 # Security and data integrity
 
+## M4b · Rival notebook · PR #12
+
+Medical reads only the selected profile. Stale counts and unknown names hide the notebook. Advice requires a strict true flag and uses roster data rendered as text. Reactions use fixed dialogue. These optional local fields grant no progression or rewards.
+
 ## M4a · Outfitter preview · PR #11
 
 Only existing purchase handlers write the career. Preview data is never a purchase request. Trial start recomputes eligibility and the training copy never reaches saveCareer. Reset, focus loss, page exit and rotation discard it. Ranked fighters still use their saved loadouts. The fitting canvas uses existing assets. No network, storage key or schema change.

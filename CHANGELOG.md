@@ -1,5 +1,9 @@
 # Change history
 
+## M4b · Rival notebook · PR #12
+
+Unreleased. Added the Medical rival notebook, free practice against the previous ranked opponent, and hunter-specific dialogue after floor changes or a first title. PRs #10 and #11 merged. No release tag changed.
+
 ## M4a · Outfitter preview · PR #11
 
 Unreleased. Added a fitting room, temporary skill trials with value comparisons, and a warning when a cosmetic would leave too little Jenny for all remaining training on a clean climb. The economy and ranked rules are unchanged.

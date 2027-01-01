@@ -21,7 +21,7 @@ test("room artwork shares requests across paired rooms and retries after failure
   assert.equal(run("interiorArt.desk"),undefined);
   await run('Promise.all([loadInterior("desk"),loadInterior("dojo")])');
   run('loadInterior("dojo")');
-  assert.equal(run("calls.join()"),"rooms-east.png,rooms-east.png");
+  assert.equal(run("calls.join()"),"assets/images/rooms-east.png,assets/images/rooms-east.png");
   assert.ok(run("interiorArt.desk.image===interiorArt.dojo.image&&interiorArt.dojo.bottom&&!interiorArt.desk.bottom"));
 });
 

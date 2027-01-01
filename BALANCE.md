@@ -1,5 +1,9 @@
 # Balance baseline • ab1a22c
 
+## M4b · Rival notebook · PR #12
+
+Rematches reuse the rival and original tier pressure in untimed dojo practice. The player has training access to Nen even after placement. Ranked counters, scoring, prizes and preparation remain outside this mode. The practice opponent does not adapt across sessions.
+
 ## M4a · Outfitter preview · PR #11
 
 Run `node tests/budget.cjs` for all three hunters, three placements and three paths. Each path buys the listed upgrades when eligible at checkpoints. The table shows Jenny **after purchases** for a clean floor 50 placement, with no cosmetics. Tuition is identical across hunters. Specialist abilities differ.

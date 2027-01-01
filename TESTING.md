@@ -1,5 +1,9 @@
 # Verification and playtesting
 
+## M4b · Rival notebook · PR #12
+
+Run node --test tests/rivals.test.cjs. In a disposable career forfeit before a signature executes and check the hidden advice. Then let a signature execute and verify the note after reload. Start and end a Medical rematch. Confirm unchanged Jenny, record, preparation and next ranked opponent. Check Reception, Training and Rankings after promotion, demotion and a first title, then switch hunters.
+
 ## M4a · Outfitter preview · PR #11
 
 Run `node --test tests/*.test.cjs`, `node build.js`, `node tests/budget.cjs` and `node tests/compare-balance.cjs ../m3e .` with a trusted M3e copy. The 177-test suite covers next ranks across three hunters, eligibility, duplicate purchases, interruption, reset, reload, prestige and 27 path budgets. Run `bash tests/browser-smoke.sh` against the built game in a disposable profile for the fitting room, purchase and trials. The GitHub workflow also runs the earlier upgrade paths. On c905b92, Chrome passed fresh-profile fitting checks for all three hunters, both trial exits, one purchase, the spending warning and the M2c and rc.2 read-only rollback checks.

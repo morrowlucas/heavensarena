@@ -1,5 +1,9 @@
 # Game design • Heaven’s Arena
 
+## M4b · Rival notebook · PR #12
+
+Medical remembers the latest ranked rival for each hunter. An executed signature unlocks one tell and one counter even when dodged. The rematch uses free dojo rules with an active opponent and regenerating health. Reception, Training, Rankings and Aya react to the latest ranked floor change or first title. The next result replaces the reaction.
+
 ## M4a · Outfitter preview · PR #11
 
 Try one next rank that meets the hunter's Nen, peak floor and skill prerequisites. A shortfall in Jenny prevents purchase, but the free trial stays available. The comparison shows current and trial values. Conditional abilities explain the newly enabled effect. The dojo uses normal practice rules, including practice-only weapon access. End trial, reset or switch apps to return to the Outfitter with the owned build.
