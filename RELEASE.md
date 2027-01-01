@@ -1,7 +1,18 @@
-## Heaven’s Arena · v0.9.0-rc.1
+## Heaven’s Arena · v0.9.0-rc.2
 
-First browser release candidate. Includes career guidance, artwork and audio recovery, clearer counters, post-bout coaching, practice retries and more evasive rivals.
+This prerelease focuses on combat timing, placement and returning players.
 
-Download the game ZIP and SHA256SUMS. Verify the checksum, extract the ZIP and serve the extracted directory locally, for example with `python3 -m http.server 4173 --bind 127.0.0.1`. Visit http://localhost:4173/ in your browser. Use your original browser, hostname and port to retain access to existing local saves. Opening index.html directly can prevent audio loading.
+- Basic strikes reach full extension at contact. Killua uses a kick for airborne basic strikes without changing damage or reach.
+- From floor 100, defensive rivals can delay a guarded counter after repeated strikes. When WAIT appears, dodge on DODGE NOW or move out of range.
+- Placement explains the controls and shows your earned floor after a win.
+- Switching apps clears held controls and stops crowd playback. Arena artwork caching is bounded.
 
-Physical touchscreen, Safari audio and first-time player acceptance are pending. Local saves do not sync across devices. No network multiplayer. See ARTWORK.md for asset credits.
+### Play locally
+
+Download `heavensarena-v0.9.0-rc.2.zip` and `SHA256SUMS` into the same folder. On macOS, run `shasum -a 256 -c SHA256SUMS` there and check for OK. Extract the ZIP. In the extracted folder run `python3 -m http.server 4173 --bind 127.0.0.1`, then open [localhost:4173](http://localhost:4173/). Opening the HTML file directly can prevent audio playback.
+
+For an existing career, close older game tabs and use the same browser profile, hostname and port as before. Substitute your previous port for 4173. For a fresh test, choose an unused port. The v1 save format is unchanged. Saves remain local to your browser.
+
+### Verification
+
+The game owner reported a UAT pass for M3d. Physical multitouch, native Safari audio, hardware performance, upgrade and rollback testing, and five first-time player sessions remain open before v1.0.0. Artwork credits are in ARTWORK.md.

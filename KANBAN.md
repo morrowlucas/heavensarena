@@ -15,11 +15,11 @@ Move one milestone to Active after its decision. Verification requires test evid
 
 ## Sprint decisions
 
-**v0.9.0-rc.1 · Candidate verification** — PRs #4–6 merged. C1, C2 and C3 implemented. Verify with five new players, physical touch and Safari audio before stable promotion. Keep remaining mastery and drill work in backlog. Placement forfeits now pay zero.
+**v0.9.0-rc.2 · Candidate verification** — PRs #4–8 merged. C1, C2 and C3 implemented. Verify with five new players, physical touch and Safari audio before stable promotion. Keep remaining mastery and drill work in backlog. Placement forfeits now pay zero.
 
 Sizes estimate engineering and verification effort relative to each other. S means one contained change, M spans systems, L needs a prototype and a separate decision. Keep one active card per contributor. A reproducible save loss or duplicate payout interrupts the sprint.
 
-### M3d · Stabilization in verification · PR #8
+### M3d · Release verification after PR #8
 
 - [x] Project owner reported a UAT pass for M3d (PR #8, 1e299d1). Device, browser and individual scenarios were unspecified. Separate release checks remain open.
 

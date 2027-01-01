@@ -1,6 +1,6 @@
 # Balance baseline • ab1a22c
 
-## M3d stabilization · PR #8 · unreleased
+## v0.9.0-rc.2 · M3d stabilization
 
 A non-heavy guarded reply by a guard, counter or master style after repeated strikes has a 32% chance to add 180 ms from floor 100. This roll occurs only if the opponent has already chosen a qualifying response. No input prediction, new damage or reduced dodge window. Practice and exhibition are excluded.
 
