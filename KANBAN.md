@@ -4,7 +4,7 @@
 
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
-| P0 | | | | | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
+| P0 | | | | Save continuity · synthetic reloads passed, browser upgrade and rollback pending | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
 | P1 | M3d · Mix-ups and mastery |  | | **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
 | P2 |  | |  | Human touchscreen check of gold warning | M3a #5 and M3b #4 merged · Browser placement and reload |
 | P3 | M4a · Spending and previews → M4b · Rival memory → M4c · Defense prototype | | | | Existing trees and seat selection |
@@ -15,13 +15,13 @@ Move one milestone to Active after its decision. Verification requires test evid
 
 ## Sprint decisions
 
-**v0.9.0-rc.1 · Candidate verification** — PRs #4 and #5 merged. C1, C2 and C3 implemented. Verify with five new players, physical touch and Safari audio before stable promotion. Keep M3d in backlog. Placement forfeits now pay zero.
+**v0.9.0-rc.1 · Candidate verification** — PRs #4–6 merged. C1, C2 and C3 implemented. Verify with five new players, physical touch and Safari audio before stable promotion. Keep M3d in backlog. Placement forfeits now pay zero.
 
 Sizes estimate engineering and verification effort relative to each other. S means one contained change, M spans systems, L needs a prototype and a separate decision. Keep one active card per contributor. A reproducible save loss or duplicate payout interrupts the sprint.
 
 ### Release checks before new scope
 
-- [ ] **P0 · Save continuity · S** — Run disposable M2c profiles through both M3 branches together. Include a demoted Nen user, an unregistered floor 200 fighter and a title holder with legacy equipment. Reload twice. Compare balances, skills, seat, deadlines and unknown fields. Guidance and retries must never grant a reward or spend a day.
+- [ ] **P0 · Save continuity · S** — The synthetic v1 regression passes. Repeat on an isolated browser origin using disposable M2c saves, then check rollback on a copy. Include a demoted Nen user, an unregistered floor 200 fighter and a title holder with legacy equipment. Reload twice. Compare balances, skills, seat, deadlines and unknown fields. Guidance and retries must never grant a reward or spend a day.
 - [ ] **P1 · Human timing check · M** — Pair the M2c simulations with three hunters on keyboard and physical touch. Record missed inputs, time to first damage, guarded counters recognized and whether players can explain a loss. Repeat each matchup with sides swapped where available. Investigate device-specific misses before adjusting fighter stats.
 - [ ] **P2 · Interrupted play · S** — Hold movement, open help, switch apps, rotate and return. Check pause, pointer cancellation and two simultaneous touches. Require no stuck movement, accidental attack, forfeit or hidden resume button. File reproducible failures under M3b.
 

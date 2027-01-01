@@ -1,5 +1,9 @@
 # Change history
 
+## Unreleased
+
+Added regression coverage for three v1 careers sharing one save. No runtime or save format changes.
+
 ## v0.9.0-rc.1
 
 Integrated #4 and #5. Added career coaching, targeted rehearsal, enemy evasion tuning and a versioned browser archive. Fixed repeatable Jenny from placement forfeits. No save migration. Prior entries below are historical.

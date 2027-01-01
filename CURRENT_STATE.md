@@ -2,7 +2,9 @@
 
 ## v0.9.0-rc.1
 
-PRs #4 and #5 merged. Coaching, enemy dodging and the placement forfeit fix are in the candidate. Physical touch, Safari audio and new-player validation remain pending. Older status entries below describe previous milestones.
+PRs #4–6 merged. Main and the rc.1 tag matched `445df7e` at review. Coaching, enemy dodging and the placement forfeit fix are in the candidate. Physical touch, Safari audio and new-player validation remain pending. Older status entries below describe previous milestones.
+
+## Historical snapshots before rc.1
 
 **M2c merged. M3b underway locally** — career recovery and combat presentation are implemented. See [current evidence](TESTING.md). The audit below records historical deployment differences.
 

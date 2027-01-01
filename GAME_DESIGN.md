@@ -18,7 +18,7 @@ Combat feedback follows the resolved event. A blocked or avoided attempt awards 
 6. Each normal 200s win awards one prestige and zero Jenny. Challenge a seat from 230 through 250. A failed challenge can be retried. A win earns five prestige and the title. Olympia eligibility is displayed. The tournament is unimplemented. Subsequent matches retain the title even on defeat.
 7. Godspeed accelerates pursuit and strike recovery. The opponent keeps normal protection after contact. Lightning Palm trades a longer tell for critical scoring. In exhibitions and Floor Master challenges, a rival can dodge a long charge or anticipate pressure as protection expires. A tight combo can provoke Ko. Vary the rhythm, bait an evade or dodge the fist. This does not apply to qualification. Exhibition rotates AI hunters with 90-second bouts, three wins to finish and a separate local win counter. Practice suspends the clock and stakes. R requests one telegraphed 4-damage strike with a 1.15-second windup. T uses the same teaching pace but blocks early attacks. Dodge during the last 0.35 seconds or jump. Between bouts, the Codex and fighter panel offer practice even for career-locked moves.
 
-## M3a local branch behavior (not merged)
+## M3a career guidance in rc.1
 
 New careers can open a dismissible placement guide at reception; the existing Fight action remains available without it. Reception shows the next objective and nearest milestone. Returning careers see their latest ranked result and next objective in the lobby. Battle results reuse the existing report and career transition to explain placement, promotion, demotion, forfeit, qualification reset and next steps. Defeats point to the existing guarded-counter practice or Nen Codex. Floor 200 guidance describes registration, legal weapons, prestige, the 90-day clock and ten wins before four losses; challenges explain the 230–250 seats, title and Olympia eligibility. This is informational only: no changed rule, new currency, save field or playable Olympia.
 
@@ -32,6 +32,6 @@ Rules live in game.js towerBout, careerResult, advancePreparation, reset, tick a
 - Prefer optional rematches or conditional drills using existing rivals over another level track. A future vow should exchange a visible restriction for a counterable benefit, first in practice, only after design approval. No new currencies or compulsory daily visits.
 - Keep single-player complete without a network. See [roadmap](ROADMAP.md) for decisions and gates.
 
-## M3b local combat and input pass
+## M3b combat and input in rc.1
 
 A guarded counter shows its reach with an arrow. GUARDED changes to DODGE NOW in the final 350 ms. The bar fills toward the impact point.

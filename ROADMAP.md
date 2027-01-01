@@ -2,15 +2,15 @@
 
 ## v0.9.0-rc.1
 
-Next gate is physical device and new-player acceptance before stable release. Reassess M3d after that gate.
+Verify browser save continuity, Safari audio, physical multitouch, portrait and landscape layout, hit timing, performance and five new-player sessions before stable release. Reassess M3d after that gate.
 
-## M3b local progress
+## M3b history
 
 M2c merged. M3a is separate. M3b artwork recovery verified locally, profiling and device checks remain.
 
 ## M2c history
 
-## M3a in progress on the local feature branch
+## M3a history
 
 Built from `feature/m2c-combat-balance`. M3a reuses career results and existing progression calculations for first-fight onboarding, next objectives, unlocks, milestone progress and post-battle advice. Combat balance, opponent AI and the v1 save format are unchanged. Interactive browser walkthrough remains pending; see [verification](TESTING.md).
 
