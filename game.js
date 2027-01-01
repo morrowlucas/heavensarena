@@ -1391,6 +1391,58 @@ function stopWalking(){
   traveler.held.clear();
   traveler.target=null;
 }
+// A rollback can add bouts without adding records. Never guess the missing opponent.
+const knownRivals=new Map([...TOWER_VENUES.flatMap(v=>v.rivals||[]),...FLOOR_MASTERS]
+  .map(r=>[r.name,r]));
+function lastEncounter(){
+  const p=profiles[selected], record=p?.rankedRecord;
+  if(!record || record.through!==p.bouts)return null;
+  const entry=record.recent[0], rival=knownRivals.get(entry?.name);
+  return rival ? {entry,rival} : null;
+}
+function reaction(room){
+  const event=lastEncounter()?.entry.event;
+  const lines={
+    up:{desk:"Your promotion cleared. New bracket, new faces.",dojo:"You moved up. Test their reach before committing.",board:"The gallery’s talking about your climb!"},
+    down:{desk:"I’ve moved your card down. You can fight your way back.",dojo:"One floor at a time. Try the rematch at Medical.",board:"They remember your last fight. Give them a comeback."},
+    title:{desk:"Your first title is official, Floor Master.",dojo:"You won the seat. Now train to defend it.",board:"The gallery’s on its feet for the new Floor Master!"}
+  };
+  return Object.hasOwn(lines,event)?lines[event][room]||"":"";
+}
+function showNotebook(){
+  const last=lastEncounter();
+  $("#notebook").hidden=!last;
+  $("#rival-title").textContent=last?"Rival notebook · "+last.rival.name:"";
+  let note="";
+  if(last){
+    note="Signature unconfirmed. Watch for it in a ranked fight.";
+    if(last.entry.sawPrimary===true){
+      const {move,form}=rivalSkill(last.rival);
+      const physical=last.entry.floor<NEN_FLOOR;
+      const counter=form==="sweep"||(!physical && form==="wave")?"Jump as the attack comes out.":
+        !physical && form==="blast"?"Back out of the burst during windup.":
+        "Dodge just as the windup ends.";
+      note=move[0]+" · "+(physical?"Longer strike windup":move[2].split(" · ")[0])+" — "+counter;
+    }
+  }
+  $("#rival-note").textContent=note;
+}
+$("#rematch").onclick=()=>{
+  const last=lastEncounter();
+  if(!last||!careerMode||practice||!betweenBouts()||$("#spar").disabled||$("#start").disabled)return;
+  $("#spar").onclick();
+  if(!practice||mode!=="playing"||careerMatch)return;
+  enemy.rival=last.rival;
+  enemy.rematch=true;
+  enemy.nen=last.entry.floor>=NEN_FLOOR;
+  enemy.aura=enemy.nen?100:0;
+  enemy.pressure=tierPressure({floor:Math.min(200,last.entry.floor),arenaFloor:last.entry.floor,
+    challenge:last.rival.style==="master",seat:last.entry.floor});
+  $("#leave-dojo").textContent="End rematch";
+  lessonHint="Free rematch · Both fighters recover after a knockout";
+  toast("REMATCH · "+last.rival.name);
+  hud();
+};
 function speak(person) {
   stopWalking();
   traveler.talk=person;
@@ -1403,7 +1455,7 @@ function speak(person) {
     store:"You have "+progress.jenny.toLocaleString()+" Jenny. Pick a trail or aura here. Your skill tree is here too.",
     board:"These are the 21 title holders. Ten wins in the 200s earn you a challenge."
   };
-  $("#speech").textContent=person.name+"  /  "+(lines[traveler.room] ||
+  $("#speech").textContent=person.name+"  /  "+(reaction(traveler.room)|| (person.name==="Aya" && reaction("board")) || lines[traveler.room] ||
     (person.name==="Nao" ? "The clinic is just left of the big window. Stop by after your bout for a checkup." :
     person.name==="Jun" ? "I’m practicing my footwork. Try dodging just before your opponent finishes winding up." :
     person.name==="Aya" ? "Looking for your next fight? Reception is the first door on the left. Training is right next door." :
@@ -1721,6 +1773,7 @@ function refreshCareer() {
   $("#suite-info").textContent = ["A private room opens on floor 100.",
     "Private training available. Reach 150 for a sky suite.", "Reach 200 for a penthouse.",
     "Win a title for a Master’s residence.", "You hold a Floor Master title."][tier];
+  showNotebook();
   $("#recovery").textContent = progress.lastReport || "No ranked bouts recorded yet.";
   $("#store-funds").textContent=progress.jenny.toLocaleString()+" Jenny · "+progress.prestige+" prestige";
   $("#ranking-status").textContent=progress.master ? "You hold floor "+progress.masterFloor :
@@ -2831,7 +2884,7 @@ function action(k) {
     return;
   }
   if(mode==="playing" && Object.hasOwn(disciplines,k))return channel(k);
-  if(mode==="playing" && (k==="r"||k==="t") && practice){
+  if(mode==="playing" && (k==="r"||k==="t") && practice && !enemy.rematch){
     if(player.stun>0||player.inv>0||player.dodge>0)return toast("Wait for recovery before repeating");
     if(enemy.attack||enemy.stun>0||enemy.pull)return;
     enemy.x=player.x+(player.x>980?-88:88);
@@ -3329,6 +3382,8 @@ function resolve(f, a) {
   }
 }
 function resolveAction(f, a) {
+  if(f===enemy && careerMatch && !practice && f.rival===careerMatch.rival &&
+     (a.signature || (a.kind==="ability" && a.i===0)))careerMatch.sawPrimary=true;
   const target = f === player ? enemy : player;
   const dist = Math.abs(f.x - target.x);
   const forward = (target.x - f.x) * f.face > 0;
@@ -3882,7 +3937,7 @@ function tick(dt, renderHud = true) {
     }
     if (keys.has("j")) strike(player);
   }
-  if (!practice) {
+  if (!practice || enemy.rematch) {
     aiTimer -= dt;
     const d = Math.abs(player.x - enemy.x);
     const rival = enemy.rival;
@@ -4131,6 +4186,10 @@ function finish(forced) {
     const careerMessage = forced ? "Forfeit counted as a loss. " + message : message;
     next.rankedRecord=recordBout(profiles[selected]?.rankedRecord,careerMatch,
       win?"Win":draw?"Draw":"Loss",result.method,next.jenny-prior.jenny,player.rankedUses,next.bouts);
+    const entry=next.rankedRecord.recent[0];
+    if(careerMatch.sawPrimary)entry.sawPrimary=true;
+    if(next.master && !prior.master)entry.event="title";
+    else if(next.floor!==prior.floor)entry.event=next.floor>prior.floor?"up":"down";
     next.lastReport=[report,result.method,result.decisive,result.seconds+"s"].filter(Boolean).join(" · ").slice(0,180);
     saveCareer(next);
     refreshCareer();
@@ -4189,7 +4248,7 @@ function hud() {
     $(`#${who}-score`).textContent = obj.score;
   }
 
-  $("#drill").hidden=$("#counter-drill").hidden=!practice;
+  $("#drill").hidden=$("#counter-drill").hidden=!practice||!!enemy.rematch;
   $("#advanced").hidden=!player.nen;
   if(player.nen){
     $("#aura-hint").textContent=practice && enemy.attack?.drill
@@ -4250,7 +4309,7 @@ function hud() {
   $("#round-label").textContent = floor
     ? `FLOOR ${floor}`
     : "ROUND " + String(round).padStart(2, "0");
-  $("#match-kind").textContent = player.trial ? "SKILL TRIAL" : practice ? "TRAINING" : floor
+  $("#match-kind").textContent = enemy.rematch ? "REMATCH" : player.trial ? "SKILL TRIAL" : practice ? "TRAINING" : floor
     ? careerMatch?.challenge
       ? "FLOOR MASTER"
       : "RANKED BOUT"

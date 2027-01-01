@@ -136,6 +136,22 @@ game.onload = async () => {
       evidence.push(previous+" upgrade and read-only rollback");
     }
     if(!upgrade){
+      get("#close-service").click();
+      get('[data-room="clinic"]').click();
+      get("#room-action").click();
+      check(!get("#notebook").hidden && get("#rival-note").textContent.includes("unconfirmed"),"unseen signature");
+      for(const [width,height] of [[390,844],[844,390],[1366,768]]){
+        game.width=width;
+        game.height=height;
+        await new Promise(resolve=>setTimeout(resolve,30));
+        get("#rematch").scrollIntoView({block:"center"});
+        visible("#rematch");
+      }
+      get("#rematch").click();
+      check(state().practice && get("#match-kind").textContent==="REMATCH","practice rematch");
+      get("#leave-dojo").click();
+      check(localStorage.getItem(key)===raw,"rematch changed save");
+      evidence.push("Medical and free rematch");
       // This check owns a new disposable Chrome profile, never a live career.
       const fixture=JSON.parse(raw);
       fixture.killua={floor:100,peak:100,nen:true,jenny:12000};
