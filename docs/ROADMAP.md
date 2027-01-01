@@ -7,6 +7,10 @@
 2. **Release verification.** Check simultaneous physical inputs, Safari audio, cold start and memory on hardware. Observe five new players entering their first bout and finding the rematch. Fix missed inputs and confusing navigation before v1.0.
 3. **M5 and M6.** Require deterministic offline replay before evaluating multiplayer. Prototype one conditional Nen exhibition before expanding Battle Olympia.
 
+## Proposed M4d · Graphics improvements
+
+M4c remains next. Follow with a small visual playtest of strike contact and Nen readability in bright and dark arenas. Use the results to prioritize fighter detail, lighting and interface polish. Track acceptance criteria in the [graphics backlog](KANBAN.md#graphics-backlog--proposed-m4d). This is proposed work, separate from the existing release checks.
+
 ## M4b · Rival notebook · PR #12
 
 Medical rematches and concourse reactions merged at `c1b8cca` with the remaining player walkthrough waived. Keep native touch, Safari audio and new-player checks open before a stable release.

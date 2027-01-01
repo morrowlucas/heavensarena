@@ -5,8 +5,8 @@
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
 | P0 | | | | M3e · rc.2 round trip passed, broader legacy profiles pending | M4b production files verified · Jan 1 · **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
-| P1 | M3d · Additional drills and mastery |  | | **#8** · Contact, counter readability and physical input · **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
-| P2 |  | |  | M3e · My room records, new-player sessions and touchscreen warning | M3a #5 and M3b #4 merged · Browser placement and reload |
+| P1 | M3d · Additional drills and mastery · M4d graphics G1–G2 |  | | **#8** · Contact, counter readability and physical input · **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
+| P2 | M4d graphics G3–G5 | |  | M3e · My room records, new-player sessions and touchscreen warning | M3a #5 and M3b #4 merged · Browser placement and reload |
 | P3 | | M4c · Practice title defense | | M4a · Physical touch and fight readability | M4b · #12 merged · automated and browser checks · walkthrough waived · M4a · Outfitter UAT passed · PR #11 · Floor 200 budget audit · 27 routes |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
 | P5 | M6 • Olympia, conditions and venue evaluation | | | | |
@@ -89,6 +89,20 @@ Sizes estimate engineering and verification effort relative to each other. S mea
 | 3 | **M3d · P1 · Hunter mastery · M** | Give each hunter one optional challenge using existing skills. Feint Rock with False Start, chain En into Whirlwind, or land Gum into a follow-up. Require real contact or an actual skill trigger. Explain missing prerequisites and link to the relevant tree. |
 | 4 | **M3d · P2 · Left-handed controls · M** | Mirror movement and attack groups independently of the camera. Preserve shortcut labels, allow resetting preferences and verify simultaneous movement and dodge in both landscape orientations. |
 | 5 | **M3d · P2 · Quiet combat · S** | Add an optional reduced-effects preset using existing motion and sound controls. Keep the timing warning and strike direction readable with audio muted and shake disabled. Compare identical input traces across presets. |
+
+### Graphics backlog · proposed M4d
+
+Start with one representative exchange in the Courtyard and Observatory. Compare the same sequence before and after on desktop, mobile portrait and landscape. Preserve supplied artwork and credits. Keep hitboxes, combat timing and saves unchanged.
+
+| Order | Card | Player benefit and acceptance test |
+|---|---|---|
+| G1 | **P1 · Movement and contact · M** | Ground footwork and improve transitions between stance, strike, dodge and landing. Review all three hunters frame by frame. Contact should coincide with the hit cue within one rendered frame. Misses must produce no hit flash. |
+| G2 | **P1 · Nen and impact effects · M** | Distinguish charge, hit, guard and dodge through shape and timing as well as color. Test the brightest aura and trail against both arenas. Keep counter prompts and both fighters visible. Respect reduced motion. |
+| G3 | **P2 · Fighter detail · M** | Clean up sprite edges, scale and contact shadows. Check idle, airborne and extended poses in both directions for clipping, halos and sliding shadows. |
+| G4 | **P2 · Arena depth and lighting · M** | Match floor shadows and lighting to each venue. Pilot subtle background movement in one arena. Keep the ring edge visible and freeze decorative motion when reduced motion is enabled. |
+| G5 | **P2 · HUD and tower artwork · S** | Align icon sizes, spacing and contrast across the combat HUD, lobby and Medical. At 390×844, 844×390 and 1366×768, verify no overlap with controls or the bottom-right version label. |
+
+For each card, capture matching screenshots or short clips and compare cold load, frame times and memory on the same device. Investigate regressions before expanding the changes to other arenas.
 
 ### Ranked backlog · tower and endgame
 
