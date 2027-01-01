@@ -1727,3 +1727,26 @@ body {padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   white-space:nowrap;
   pointer-events:none;
 }
+
+/* Outfitter: one preview over two arena plates. */
+.fitting-scene {position:relative;isolation:isolate;aspect-ratio:1000/260;overflow:hidden;border-radius:6px;background:#112222}
+.fitting-scene::before,.fitting-scene::after {content:"";position:absolute;inset:0 50% 0 0;z-index:-1;background:center / cover url("tower-courtyard.jpg");filter:brightness(1.18)}
+.fitting-scene::after {inset:0 0 0 50%;background-image:url("tower-observatory.jpg");filter:brightness(.5)}
+#fitting {display:block;width:100%;height:100%;position:static;max-height:none;box-shadow:none}
+.fitting-scene span {position:absolute;top:5px;left:5px;font-size:11px;padding:2px 5px;background:#071614da;color:#fff4d3;border-radius:3px}
+.fitting-scene span+span {left:calc(50% + 5px)}
+.look-bar {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:13px;color:#ffdf9b}
+#look-budget {color:#ffdb92;font-size:13px;border-left:2px solid currentColor;padding-left:10px}
+#cancel-look {flex:none;font-size:12px}
+#trial-box {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:12px;border-left:3px solid #e7bd76;background:#0b1e1d;border-radius:4px}
+#trial-box label {font-weight:700;color:#f9d284}
+#trial-skill {background:#213830;color:white;min-width:0;max-width:100%;padding:8px;border:1px solid #618675;border-radius:4px;font:inherit}
+#trial-delta,#trial-cost {grid-column:1/-1;white-space:pre-line;line-height:1.5;font-variant-numeric:tabular-nums}
+#trial-cost {color:#e6bf86}
+#trial-skill:focus-visible {outline:2px solid #d5ef86}
+@media(max-width:560px){
+  #trial-box {grid-template-columns:minmax(0,1fr) auto;padding:8px;font-size:13px}
+  #trial-box label {grid-column:1/-1}
+  .fitting-scene span {font-size:9px}
+  #cancel-look {padding:6px;font-size:11px}
+}

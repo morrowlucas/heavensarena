@@ -172,6 +172,13 @@
             <button data-shop="unique">Specialist</button>
           </div>
           <p id="store-funds"></p>
+          <section id="trial-box" hidden aria-label="Free skill trial">
+            <label for="trial-skill">Owned → Trial</label>
+            <select id="trial-skill" aria-label="Skill to try"></select>
+            <button id="try-skill" type="button">Try free in dojo</button>
+            <output id="trial-delta" for="trial-skill"></output>
+            <small id="trial-cost"></small>
+          </section>
           <div class="skills" id="shop-shared" hidden>
 
             <div id="skill-root"></div>
@@ -188,6 +195,14 @@
             <div id="path-grid"></div>
           </div>
           <div id="shop-gear">
+            <div class="fitting-scene">
+              <canvas id="fitting" width="1000" height="260" aria-label="Aura and trail in bright and dark arenas" aria-describedby="look-label"></canvas>
+              <span>Courtyard</span><span>Observatory</span>
+            </div>
+            <div class="look-bar"><output id="look-label"></output>
+              <button type="button" id="cancel-look">Restore equipped</button>
+            </div>
+            <p id="look-budget" role="status" hidden></p>
           <div class="career-shop-row">
             <label for="career-color">Aura</label>
             <div class="picker">
@@ -465,7 +480,7 @@
         Watch the orange windup. From floor 100, some rivals fake a counter after repeated strikes. If you see WAIT, hold your dodge until DODGE NOW.
       </p>
     </dialog>
-    <small id="build-version">M3e preview · v0.9.0-rc.2</small>
+    <small id="build-version">M4a preview · v0.9.0-rc.2</small>
     <script src="game.js"></script>
   </body>
 </html>

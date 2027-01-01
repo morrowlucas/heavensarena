@@ -1,5 +1,19 @@
 # Balance baseline • ab1a22c
 
+## M4a · Outfitter preview · PR #11
+
+Run `node tests/budget.cjs` for all three hunters, three placements and three paths. Each path buys the listed upgrades when eligible at checkpoints. The table shows Jenny **after purchases** for a clean floor 50 placement, with no cosmetics. Tuition is identical across hunters. Specialist abilities differ.
+
+| Path | Floor 100 | Floor 150 | Floor 190 | Floor 200 |
+|---|---:|---:|---:|---:|
+| Efficiency, Steady Ten, first specialist branch | 222,652 | 409,852 | 872,552 | 1,092,552 |
+| Footwork, Quiet breath, second specialist branch | 247,652 | 484,852 | 1,167,552 | 1,387,552 |
+| All five specialties | 232,652 | 584,852 | 1,107,552 | 1,327,552 |
+
+Placements at 30 and 10 add 51,600 and 72,200 respectively at every checkpoint because those routes include more paying bouts. A fast placement earns 1,747,552 through floor 200. All training costs 1,475,000, leaving 272,552 for gear. All cosmetics cost 689,200, leaving a shortfall of 416,648. For example, Frost and Plasma together cost 360,000. Once at floor 200, ordinary wins earn zero Jenny. Old balances, owned gear, repeat wins after demotion and legacy awards can give more spending room.
+
+The warning uses the actual wallet and subtracts only unlearned skills. It assumes no repeat fights, uses the shortest placement route on floor one and excludes any hypothetical return to lower floors. No price changes or refunds.
+
 ## M3e · Career records and release readiness · PR #10
 
 No changes to damage, movement, timing, payouts or AI. Compared 1,656 cases per revision against rc.2 using eight seeds per matchup, three hunters, two exhibition opponents and all 21 seats at three cadences. The combat traces matched. Player wins below are scripted checks, not human win rates.

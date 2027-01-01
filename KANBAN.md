@@ -7,13 +7,27 @@
 | P0 | | | | M3e · rc.2 round trip passed, broader legacy profiles pending | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
 | P1 | M3d · Additional drills and mastery |  | | **#8** · Contact, counter readability and physical input · **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
 | P2 |  | |  | M3e · My room records, new-player sessions and touchscreen warning | M3a #5 and M3b #4 merged · Browser placement and reload |
-| P3 | M4a · Spending and previews → M4b · Rival memory → M4c · Defense prototype | | | | Existing trees and seat selection |
+| P3 | M4b · Rival memory → M4c · Defense prototype | | | M4a · Physical touch and fight readability | M4a · Outfitter UAT passed · PR #11 · Floor 200 budget audit · 27 routes |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
 | P5 | M6 • Olympia, conditions and venue evaluation | | | | |
 
 Move one milestone to Active after its decision. Verification requires test evidence, a playable walkthrough and updated docs. Verified means checked on the named build. Release status is tracked separately in CHANGELOG.md.
 
 ## Sprint decisions
+
+### M4a · UAT passed · PR #11
+
+- [x] Player accepted the Outfitter preview on 2027-01-01 at `ce4363d`. All 177 tests passed and 3,312 simulated bouts matched the M3e baseline.
+
+- [x] Automated coverage for temporary skill trials, eligibility, interruption, single-charge purchases and cosmetic restoration.
+- [x] Compare three paths per hunter from placements 10, 30 and 50. See [budget findings](BALANCE.md).
+- [ ] Verify readability of cosmetic effects during a real fight and trial controls on touch hardware. Keep M3e acceptance separate.
+
+| Order | Card | Acceptance |
+|---|---|---|
+| 1 | **M4a · P3 · Try before spending · M** | Preview one eligible skill in a temporary dojo loadout. Show the exact changed values next to the owned build. Exit, loss of focus and reload must discard the preview without spending Jenny or unlocking ranked moves. |
+| 2 | **M4a · P3 · Outfitter fitting room · S** | Preview owned and unowned palettes and trails against bright and dark arena backgrounds. Cancel restores the equipped look. Purchase remains explicit and charges once. Keep rival tells legible. |
+| 3 | **M4a · P3 · Floor 200 budget review · S** | Compare three viable skill paths per hunter at floors 100, 150, 190 and 200 using existing payouts. Identify irreversible spending traps and legacy advantages before repricing anything. Preserve the no-prize rule at 200. |
 
 ### M3e · PR #10 · In verification
 
@@ -69,9 +83,6 @@ Sizes estimate engineering and verification effort relative to each other. S mea
 
 | Order | Candidate sprint | Player benefit and acceptance test |
 |---|---|---|
-| 1 | **M4a · P3 · Try before spending · M** | Preview one eligible skill in a temporary dojo loadout. Show the exact changed values next to the owned build. Exit, loss of focus and reload must discard the preview without spending Jenny or unlocking ranked moves. |
-| 2 | **M4a · P3 · Outfitter fitting room · S** | Preview owned and unowned palettes and trails against bright and dark arena backgrounds. Cancel restores the equipped look. Purchase remains explicit and charges once. Keep rival tells legible. |
-| 3 | **M4a · P3 · Floor 200 budget review · S** | Compare three viable skill paths per hunter at floors 100, 150, 190 and 200 using existing payouts. Identify irreversible spending traps and legacy advantages before repricing anything. Preserve the no-prize rule at 200. |
 | 4 | **M4b · P3 · Rival notebook · M** | Let Medical show the last rival’s signature tell and one counter only after the player has seen it. Link to a no-stakes rematch. Never reveal an unseen move, alter qualification or consume preparation days. Depends on C1. |
 | 5 | **M4b · P3 · Living concourse · S** | Give the receptionist, coach and floor gallery distinct reactions to promotion, demotion or a first title. Use the existing career state. Check that switching hunters never shows another hunter’s achievements. |
 | 6 | **M4c · P3 · Choose a challenger · L** | Prototype two optional defense matchups using claimed seats, with different fighting styles and visible stakes. Test in practice first. Obtain approval before introducing title loss, deadlines or permanent record changes. |
