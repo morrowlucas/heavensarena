@@ -1,5 +1,9 @@
 # HXH Arena • repository and production audit
 
+## M4b · Rival notebook · PR #12
+
+PRs #10 and #11 merged into main at 8a27e75. Their branches were removed after GitHub showed zero unique commits. The published release remains v0.9.0-rc.2. PR #12 is under player review. After a ranked bout open Medical → Recovery report → Practice rematch.
+
 ## M4a · Outfitter preview · PR #11
 
 Player UAT passed on 2027-01-01 at `ce4363d`. This branch builds on PR #10 and keeps v0.9.0-rc.2 as the published baseline. Outfitter → Cosmetics compares the chosen look in the Courtyard and Observatory. Nen skills and Specialist offer temporary training with the next eligible upgrade. No prices, progression rules or save fields changed. M3e acceptance and native hardware checks remain separate.

@@ -1,12 +1,12 @@
 # Development roadmap
 
-## M4a · Outfitter preview · PR #11
+## M4b · Rival notebook · PR #12
 
-PR #11 isolates the Outfitter work on top of M3e. Keep both builds in verification until their respective acceptance checks are complete. No repricing based solely on simulated routes. Next candidate is M4b rival memory, subject to the release checks on the board.
+Medical rematches and concourse reactions are in player verification. M4c remains a separate prototype decision. Keep native touch, Safari audio and new-player checks open before a stable release.
 
-## M3e · Career records and release readiness · PR #10
+## M3e and M4a · Merged
 
-Finish release verification before further progression work. The M3e slice adds My room records, interruption handling and cross-version browser checks. Head-to-head totals can support M4b later. Rivals do not yet learn from saved history. M4a is now in verification. M4b and M4c remain in backlog. Use the Kanban stable gates before promoting a build.
+PRs #10 and #11 added career records and Outfitter previews. M4a passed player acceptance. Preserve current prices pending playtest evidence.
 
 ## v0.9.0-rc.2
 

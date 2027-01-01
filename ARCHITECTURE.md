@@ -1,5 +1,9 @@
 # Technical architecture
 
+## M4b · Rival notebook · PR #12
+
+resolveAction marks the ranked match when a physical signature or primary Nen attack executes. Settlement adds optional sawPrimary and event fields to the newest recent record in the existing checkpoint. lastEncounter checks the tracked bout count and looks up a roster entry. Practice enables the opponent AI only for enemy.rematch and leaves careerMatch null.
+
 ## M4a · Outfitter preview · PR #11
 
 trialOptions derives next ranks from skillLock and eligible. trialComparison uses effectiveAbility, dodgeCost and auraRate. The temporary practice fighter alone receives the trial ranks via applyTraining. leaveTrial clears the marker before the normal training exit reconstructs the saved build. The fitting room temporarily points the renderer at its own canvas and restores the context in finally. It uses the existing fighter and trail painters on demand without a second animation loop. trainingMargin reads prices, acquired levels and future prizeFor payouts.
