@@ -3,13 +3,33 @@
 ## January 1, 2027 · Next decisions
 
 **M4b live.** Production file checks passed January 1. See [verification details](CURRENT_STATE.md).
-1. **M4c · Practice title defense.** Let a Floor Master pick between two distinct challengers at the claimed seat. Show each fighting style and the stakes before entry. Verify both fights and exits leave the entire save unchanged. No title loss, deadlines or permanent records without approval.
+
+1. **M4c · Practice title defense · Paused.** Let a Floor Master pick between two distinct challengers at the claimed seat. Show each fighting style and the stakes before entry. Verify both fights and exits leave the entire save unchanged. No title loss, deadlines or permanent records without approval.
 2. **Release verification.** Check simultaneous physical inputs, Safari audio, cold start and memory on hardware. Observe five new players entering their first bout and finding the rematch. Fix missed inputs and confusing navigation before v1.0.
 3. **M5 and M6.** Require deterministic offline replay before evaluating multiplayer. Prototype one conditional Nen exhibition before expanding Battle Olympia.
 
 ## Proposed M4d · Graphics improvements
 
-M4c remains next. Follow with a small visual playtest of strike contact and Nen readability in bright and dark arenas. Use the results to prioritize fighter detail, lighting and interface polish. Track acceptance criteria in the [graphics backlog](KANBAN.md#graphics-backlog--proposed-m4d). This is proposed work, separate from the existing release checks.
+M4c remains paused. Follow with a small visual playtest of strike contact and Nen readability in bright and dark arenas. Use the results to prioritize fighter detail, lighting and interface polish. Track acceptance criteria in the [graphics backlog](KANBAN.md#graphics-backlog--proposed-m4d). This is proposed work, separate from the existing release checks.
+
+## Proposed Floor Master progression
+
+The [Floor Master backlog](KANBAN.md#floor-master-backlog) separates practice from changes to title ownership and qualification. The sequence is provisional.
+
+| Milestone | Player outcome |
+|---|---|
+| M4c · Paused | Scout two challengers and defend a claimed seat in practice. Review title risk, retirement and Olympia eligibility separately. |
+| M4d | Give championship bouts distinct entrances, crowd reactions and ceremonies alongside combat graphics improvements. |
+| M4e | Meet returning rivals with memories, motives and learnable counters. |
+| M4f | Personalize a private floor, display trophies and configure training. |
+| M4g | Follow reign records, independent rival fights, rankings and arena news through in-game time. |
+| M5 | Verify offline replay before evaluating private multiplayer. |
+| M6a | Test advanced Nen, voluntary conditions and ability evolution in exhibitions. |
+| M6b | Evaluate Battle Olympia brackets, scouting, damage carryover and championship recognition. |
+
+## Long-range distribution
+
+Compare [browser play and downloadable apps](KANBAN.md#long-range-platform-decision), including an installable web app. Recommend a change only if measured player benefits justify the distribution and maintenance costs and existing careers can be preserved. No platform decision or implementation date is set.
 
 ## M4b · Rival notebook · PR #12
 
