@@ -21,7 +21,9 @@ function harness(storage = new Map(), reduced = true) {
         hidden: false,
         open: false,
         dataset: {},
+        isConnected: true,
         addEventListener() {},
+        focus() { sandbox.document.activeElement = this; },
         getContext: () => context,
         showModal() {
           this.open = true;
@@ -34,6 +36,7 @@ function harness(storage = new Map(), reduced = true) {
   };
   const sandbox = {
     document: {
+      activeElement: null,
       querySelector: el,
       querySelectorAll: () => [],
       addEventListener() {},

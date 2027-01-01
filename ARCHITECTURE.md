@@ -36,3 +36,5 @@ loop caps elapsed time at 80 ms, subdividing into steps at most 1/120 s. Entranc
 ## M3b local combat and input pass
 
 loadInterior shares one pending request per paired sheet and retries failed reads on re-entry. heldInputs tracks each physical key and pointer separately. The profile query enables local timing samples.
+
+5. M3a `careerGuidance` is a read-only presentation over the existing `towerBout` and career profile. The lobby recap uses `lastReport`; `finish` uses `careerResult` output and current milestone state. Dismissing onboarding only changes an in-memory flag. No career key, save schema, progression calculation, combat path or dependency changes.

@@ -4,6 +4,10 @@
 
 PR #3 merged at bcc5f1b. The local preview names unavailable fighters and retries missing artwork without reloading or writing saves.
 
+## M3a • Onboarding and career navigation (local draft)
+
+Added optional first-placement guidance, read-only career objectives and milestones, a returning-player recap, post-battle progression/forfeit explanations and existing training suggestions after defeats. Clarified room interaction prompts and restore focus to the panel opener. Eight new tests bring the full suite to 125 passing; the static build passes. No combat balance, opponent AI, save format, assets, dependencies, currencies or hosting changed. Interactive browser walkthrough remains pending; this is not merged or shipped.
+
 ## M2c Killua follow-up
 
 Restored normal opponent protection during Godspeed and changed Lightning Palm from 18 to 20 base damage with 0.26 s startup. Added a reproducible variable timing option to the simulator and verified the Codex and lesson in a browser.

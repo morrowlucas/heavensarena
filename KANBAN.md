@@ -67,7 +67,18 @@ C3 is scheduled by player request. C1 and C2 are ready for approval. Sizes estim
 - [x] Missing hunter artwork can be retried without reloading. Ranked entry verified in browser.
 - [ ] Profile startup, mobile camera, frame timing, strike contact and audio controls. Review counter cues and touch access.
 
+## M3a • In verification on `feature/m3a-onboarding`
+
+- [x] Add an optional placement guide for new careers and a last-result/next-objective summary for returning careers.
+- [x] Reuse `towerBout`, `careerResult`, preparation state and saved reports for placement, floor advancement, Nen, registration, weapons, qualification and Floor Master guidance.
+- [x] Explain forfeit losses and qualification resets; recommend existing training after defeats.
+- [x] Restore focus to the panel opener and clarify room interaction prompts.
+- [x] Add eight focused tests; all 125 regression tests and the static build pass.
+- [x] Browser walkthrough completed. Opened reception, checked placement conditions, dismissed guide and started ranked play against Mara Flint.
+- [x] Open a draft PR targeting `feature/m2c-combat-balance` with local test/build evidence.
+
 ## M2c • Merged in PR #3 at bcc5f1b
+
 
 - [x] Run all six ordered exhibitions and all 21 seats for each hunter at three seeds. Compare replay traces.
 - [x] Compare slower input cadences, held inputs and career strategies before balance tuning.

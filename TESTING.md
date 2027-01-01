@@ -4,6 +4,12 @@
 
 118 tests passed and build verified. On isolated localhost a single 503 for killua.png blocked ranked entry. Retry restored the button and a ranked bout launched without reloading.
 
+## M3a • Local feature branch, in verification
+
+The M2c base had 117 passing tests. M3a adds eight focused checks; the complete suite passes 125/125 and `node build.js` verifies the static site. Coverage includes first-time guide dismissal with no career write, returning recap with unchanged saved bytes and unknown fields, all placement thresholds, demotion with retained Nen, floor-100 unlock, floor-200 registration/qualification, seat challenge, fourth-loss and day-90 disqualification, forfeit wording, and focus restoration.
+
+The fresh local origin at `127.0.0.1:4187` loaded the lobby. At 390 × 844, the document stayed 390 × 844 with the lobby and visible controls inside its 382 × 656 game region. An interactive click to enter reception was denied by the browser permission gate, so the first-time and returning-player browser walkthroughs are not claimed as complete. Google Fonts were unreachable in the offline check and the browser used fallback fonts; the existing favicon request returned 404. Canvas readback emitted performance warnings. No real profile or save was used.
+
 ## M2c Killua retest
 
 117 local tests and verified build. Run node tests/pace.cjs with arguments 18, 48 and 30 10 respectively, saving JSON separately. The last command adds up to ten frames either side of 30 using an independent seeded clock. Use tests/report.cjs to compare. The browser walkthrough used Killua’s floor 1 Codex to start Lightning Palm practice, then activated Godspeed and Palm. Both cooldowns appeared without console errors. Automated checks verify damage timing, scoring and protection. Physical touch timing remains unverified.
