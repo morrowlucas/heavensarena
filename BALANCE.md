@@ -1,5 +1,11 @@
 # Balance baseline • ab1a22c
 
+## M3d stabilization · PR #8 · unreleased
+
+A non-heavy guarded reply by a guard, counter or master style after repeated strikes has a 32% chance to add 180 ms from floor 100. This roll occurs only if the opponent has already chosen a qualifying response. No input prediction, new damage or reduced dodge window. Practice and exhibition are excluded.
+
+Matched rc.1 and PR #8 runs used 600 close-range bouts per revision. Successful enemy dodges changed from 254/8,236 to 251/8,237 committed attacks. Both medians were 13.03 s. The 21-seat matrix used 189 Master bouts per cadence on each build. Player wins at 18 ticks held at 184, jittered 30 rose from 168 to 170 and 48 rose from 117 to 122. Exhibition totals stayed 15/18, 15/18 and 13/18. A readable delay may help slower players. Test with people before adjusting difficulty.
+
 ## v0.9.0-rc.1
 
 600 seeded bouts per revision. Enemy DODGED events per 100 committed attacks rose from 2.508 to 3.084 (+23%). Gon 3.209 → 4.203, Killua 0.402 → 0.725, Hisoka 3.565 → 4.023. Median bout seconds 13.11 → 13.03. Repeated strike reads start at floor 100. Completed placement bouts keep their prize. Forfeits pay zero.

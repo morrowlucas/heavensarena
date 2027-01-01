@@ -1,5 +1,9 @@
 # HXH Arena • repository and production audit
 
+## M3d stabilization · PR #8 · unreleased
+
+PR #7 merged at 15a144a. The published release remains rc.1. PR #8 adds combat and input changes, plus an isolated Chrome check. See [verification](TESTING.md) for measured results. No release promotion until the device and human checks on [the board](KANBAN.md) are complete.
+
 ## v0.9.0-rc.1
 
 PRs #4–6 merged. Main and the rc.1 tag matched `445df7e` at review. Coaching, enemy dodging and the placement forfeit fix are in the candidate. Physical touch, Safari audio and new-player validation remain pending. Older status entries below describe previous milestones.

@@ -5,7 +5,7 @@
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
 | P0 | | | | Save continuity · synthetic reloads passed, browser upgrade and rollback pending | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
-| P1 | M3d · Mix-ups and mastery |  | | **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
+| P1 | M3d · Additional drills and mastery |  | | **#8** · Contact, counter readability and physical input · **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
 | P2 |  | |  | Human touchscreen check of gold warning | M3a #5 and M3b #4 merged · Browser placement and reload |
 | P3 | M4a · Spending and previews → M4b · Rival memory → M4c · Defense prototype | | | | Existing trees and seat selection |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
@@ -15,9 +15,18 @@ Move one milestone to Active after its decision. Verification requires test evid
 
 ## Sprint decisions
 
-**v0.9.0-rc.1 · Candidate verification** — PRs #4–6 merged. C1, C2 and C3 implemented. Verify with five new players, physical touch and Safari audio before stable promotion. Keep M3d in backlog. Placement forfeits now pay zero.
+**v0.9.0-rc.1 · Candidate verification** — PRs #4–6 merged. C1, C2 and C3 implemented. Verify with five new players, physical touch and Safari audio before stable promotion. Keep remaining mastery and drill work in backlog. Placement forfeits now pay zero.
 
 Sizes estimate engineering and verification effort relative to each other. S means one contained change, M spans systems, L needs a prototype and a separate decision. Keep one active card per contributor. A reproducible save loss or duplicate payout interrupts the sprint.
+
+### M3d · Stabilization in verification · PR #8
+
+- [x] Automated contact timing, interrupted holds, first victory and delayed counter checks. See [balance comparison](BALANCE.md).
+- [x] Headless Chrome placement, responsive controls, resume and two same-version reloads.
+- [ ] P1 · Verify airborne contact and delayed counters with human players. Compare slow reactions against the 48-tick matrix before tuning.
+- [ ] P1 · Native Safari audio, simultaneous physical touch, rotation and frame and memory measurements. Record device and browser.
+- [ ] P2 · Run five unassisted placement sessions. Record whether players find Training and understand placement.
+- [ ] Release · Recheck packaged files and checksums against the exact candidate before tagging.
 
 ### Release checks before new scope
 

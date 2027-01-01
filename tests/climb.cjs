@@ -69,7 +69,7 @@ function climb(id,style,seed){
         if(!wasAttacking && enemy.attack)attacks++;
         if(player.hp<hp)enemyHits++;
       }
-      return {mode,seconds:boutElapsed,hp:player.hp,win:$("#overlay h2").textContent==="Victory",floor:careerMatch.floor,uses,arts,attacks,enemyHits,dodges};
+      return {mode,seconds:boutElapsed,hp:player.hp,win:careerMatch.floor===1 ? careerFor(selected).floor>1 : $("#overlay h2").textContent==="Victory",floor:careerMatch.floor,uses,arts,attacks,enemyHits,dodges};
     })()`);
     const next=h.run("careerFor(selected)");
     assert.equal(result.mode,"over");

@@ -1,5 +1,9 @@
 # Game design • Heaven’s Arena
 
+## M3d stabilization · PR #8 · unreleased
+
+A basic strike shares one extension curve across the hunter and rival renderers. Killua transitions to a kick in the air. These poses do not change collision, range or damage. After repeated basic strikes from floor 100, some defensive rivals can dip a shoulder and delay a guarded counter. WAIT changes to DODGE NOW in the normal window. Move out or jump to avoid spending aura. Placement teaches movement, striking and dodging, then celebrates a win with the earned floor.
+
 ## v0.9.0-rc.1
 
 An optional last-miss tip on career results opens the dojo with the same hunter. Blocked attacks start T, dodges, protection and interrupted charges start R, spacing and height misses open K. Reset repeats the drill. Back to result restores the bout without settling it twice.
