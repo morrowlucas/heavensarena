@@ -1,8 +1,8 @@
 # HXH Arena • repository and production audit
 
-## M3d stabilization · PR #8 · unreleased
+## v0.9.0-rc.2 · M3d stabilization
 
-PR #7 merged at 15a144a. The published release remains rc.1. PR #8 adds combat and input changes, plus an isolated Chrome check. See [verification](TESTING.md) for measured results. No release promotion until the device and human checks on [the board](KANBAN.md) are complete.
+PR #7 merged at 15a144a and PR #8 merged at 5676039. This candidate includes combat and input changes, plus an isolated Chrome check. See [verification](TESTING.md) for measured results. No stable promotion until the device and human checks on [the board](KANBAN.md) are complete.
 
 ## v0.9.0-rc.1
 

@@ -1,10 +1,12 @@
 # Verification and playtesting
 
-## M3d stabilization · PR #8 · unreleased
+## v0.9.0-rc.2 · M3d stabilization
+
+Local rc.2 verification passed all 146 tests and the static build. The ZIP passed SHA-256 and all 24 entries matched dist byte for byte. Only the version label in index.html changed in the public build relative to M3d. Verify the published ZIP against its own SHA256SUMS because archive timestamps can differ.
 
 Project owner reported a UAT pass for M3d (PR #8, 1e299d1). Device, browser and individual scenarios were unspecified. Separate release checks remain open.
 
-On 77342b7, the Node suite passed 146 tests and the static build matched the 24-entry manifest. Local ZIP integrity and SHA-256 verification passed. Reproduce the browser test after building with `bash tests/browser-smoke.sh` on a runner with Chrome, curl and Python 3. The Actions Chrome run opened Reception, dismissed placement guidance and checked combat control centers, synthetic blur, pause and resume at 390×844, 844×390 and 1366×768. A disposable placement forfeit paid zero and the save matched across two reloads. This test uses scripted clicks and virtual time. It cannot measure real FPS, audio output or finger accuracy.
+The final M3d check on 2b80bbc passed the three Chrome viewports and verified two same-version reloads after a zero-reward forfeit. On 77342b7, the Node suite passed 146 tests and the static build matched the 24-entry manifest. Local ZIP integrity and SHA-256 verification passed. Reproduce the browser test after building with `bash tests/browser-smoke.sh` on a runner with Chrome, curl and Python 3. The Actions Chrome run opened Reception, dismissed placement guidance and checked combat control centers, synthetic blur, pause and resume at 390×844, 844×390 and 1366×768. A disposable placement forfeit paid zero and the save matched across two reloads. This test uses scripted clicks and virtual time. It cannot measure real FPS, audio output or finger accuracy.
 
 Compare `node tests/evasion.cjs` and the three pace runs below against rc.1. See [balance](BALANCE.md). The reactive climb smoke reached Master in 27 bouts per hunter. Placement wins now use career progression in the climb report because the result heading changed.
 

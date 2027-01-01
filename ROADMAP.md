@@ -1,8 +1,8 @@
 # Development roadmap
 
-## v0.9.0-rc.1
+## v0.9.0-rc.2
 
-Verify browser save continuity, Safari audio, physical multitouch, portrait and landscape layout, hit timing, performance and five new-player sessions before stable release. The M3d stabilization slice is in PR #8. Keep optional mastery challenges, drills and broader combat expansion behind the stable release gate.
+Verify browser save continuity, Safari audio, physical multitouch, portrait and landscape layout, hit timing, performance and five new-player sessions before stable release. The M3d stabilization slice merged in PR #8. Keep optional mastery challenges, drills and broader combat expansion behind the stable release gate.
 
 ## M3b history
 

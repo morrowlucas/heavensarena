@@ -1,6 +1,6 @@
 # Technical architecture
 
-## M3d stabilization · PR #8 · unreleased
+## v0.9.0-rc.2 · M3d stabilization
 
 strikeReach uses the existing punch countdown. delayCounter reads prior attack history during respond. interruptSession clears lobby movement, combat holds and crowd playback on blur, pagehide and hidden documents. Paused input cannot queue a movement. Backdrop caching retains three canvases and rival frames evict one oldest entry at 24. The ?profile panel reports load time, 120-frame intervals and an RGBA size estimate for these two caches only.
 
