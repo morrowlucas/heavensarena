@@ -38,7 +38,7 @@ game.onload = async () => {
   try {
     for (let i=0; i<150 && get("#to-ring").disabled; i++)
       await new Promise(resolve => setTimeout(resolve, 40));
-    check(!get("#to-ring").disabled, get("#art-message").textContent);
+    check(!get("#to-ring").disabled, get("#art-message")?.textContent || "fighter loading");
     const key="nen-arena-careers-v1";
     const id=state().selected;
     check(!localStorage.getItem(key),"expected a fresh profile");
@@ -68,8 +68,15 @@ game.onload = async () => {
     for (const [width,height] of [[390,844],[844,390],[1366,768]]) {
       game.width=width;
       game.height=height;
-      await new Promise(resolve => setTimeout(resolve, 30));
-      check(w.innerWidth===width,"viewport resize");
+      // Flush layout synchronously. Do not leave a live bout running while
+      // virtual-time timers wait for background asset loads.
+      const tag=get("#build-version").getBoundingClientRect();
+      const arena=get("#arena-view").getBoundingClientRect();
+      check(w.innerWidth===width && w.innerHeight===height,"viewport resize");
+      check(tag.width>0 && tag.height>0 && tag.top>=arena.bottom-1 &&
+        tag.right<=width && tag.bottom<=height && width-tag.right<=16 &&
+        height-tag.bottom<=12,"version outside bottom-right margin at "+width);
+      check(state().mode==="playing","pre-interruption state "+state().mode);
       for (const id of ["#key-a","#key-d","#key-j","#key-space","#pause"]) visible(id);
       if(width===844){
         if(w.screen.orientation?.addEventListener)
