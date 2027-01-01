@@ -1572,9 +1572,9 @@ function stroll(dt){
 }
 const interiorArt = {};
 const roomSheets = [
-  ["rooms-east.png","desk","dojo"],
-  ["rooms-west.png","clinic","suite"],
-  ["rooms-north.png","store","board"]
+  ["assets/images/rooms-east.png","desk","dojo"],
+  ["assets/images/rooms-west.png","clinic","suite"],
+  ["assets/images/rooms-north.png","store","board"]
 ];
 const loadingRooms=new Map();
 function loadInterior(room){
@@ -1925,7 +1925,7 @@ function fighter(id, x, team) {
     pull: null,
   };
 }
-const CROWD_SOUNDS = { hit: "crowd-hit.wav", finish: "crowd-ko.wav" };
+const CROWD_SOUNDS = { hit: "assets/audio/crowd-hit.wav", finish: "assets/audio/crowd-ko.wav" };
 const CROWD_SIZES = [0.19, 0.27, 0.38, 0.49, 0.62, 0.79, 1];
 let crowdReaction = null;
 let crowdAudio;
@@ -4488,9 +4488,9 @@ const GRAPHICS = {
   crown: { light: "#ffe0aa", shade: "#583947", dust: "#ffdf9e" },
 };
 const ART_URLS = Object.fromEntries(
-  Object.keys(GRAPHICS).map((key) => [key, "tower-" + key + ".jpg"]),
+  Object.keys(GRAPHICS).map((key) => [key, "assets/images/tower-" + key + ".jpg"]),
 );
-const RIVAL_HEAD_URL = "rival-heads.png";
+const RIVAL_HEAD_URL = "assets/images/rival-heads.png";
 function readArtwork(source) {
   return new Promise((resolve, reject) => {
     const image = new Image();
@@ -4882,7 +4882,7 @@ function loadHunter(id) {
         reject(error);
       }
     };
-    sheet.src = id + ".png";
+    sheet.src = "assets/images/" + id + ".png";
   });
 }
 function paintPortrait(el, id) {
@@ -6944,9 +6944,9 @@ $("#art-retry").onclick=prepareFighters;
 if (typeof Image !== "undefined") {
   prepareFighters();
   Object.keys(ART_URLS).forEach(loadArenaPlate);
-  readArtwork("concourse.png").then(image=>{atrium=image;lobbyPlate=null;}).catch(()=>{/* Keep the drawn concourse. */});
-  readArtwork("residents.png").then(image=>{residentSheet=image;}).catch(()=>{/* Keep the resident fallback. */});
-  readArtwork("rival-fighters.png").then(image => {
+  readArtwork("assets/images/concourse.png").then(image=>{atrium=image;lobbyPlate=null;}).catch(()=>{/* Keep the drawn concourse. */});
+  readArtwork("assets/images/residents.png").then(image=>{residentSheet=image;}).catch(()=>{/* Keep the resident fallback. */});
+  readArtwork("assets/images/rival-fighters.png").then(image => {
     rivalSheet = image;
   }).catch(loadRivalHeads);
 
