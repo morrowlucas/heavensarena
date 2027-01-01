@@ -1,5 +1,9 @@
 # HXH Arena • repository and production audit
 
+## M4a · Outfitter preview · PR #11
+
+This branch builds on PR #10 and keeps v0.9.0-rc.2 as the published baseline. Outfitter → Cosmetics compares the chosen look in the Courtyard and Observatory. Nen skills and Specialist offer temporary training with the next eligible upgrade. No prices, progression rules or save fields changed. M3e acceptance and native hardware checks remain separate.
+
 ## M3e · Career records and release readiness · PR #10
 
 This preview is based on published rc.2 (37d04b8). Open My room → Career records with any hunter. Ranked totals, streaks, prizes, Nen starts, head-to-head records and eight recent results are stored with the hunter. Earlier bouts keep their original total without an invented breakdown. The current published version remains v0.9.0-rc.2. See [verification](TESTING.md) and [remaining checks](KANBAN.md).

@@ -1,5 +1,9 @@
 # Security and data integrity
 
+## M4a · Outfitter preview · PR #11
+
+Only existing purchase handlers write the career. Preview data is never a purchase request. Trial start recomputes eligibility and the training copy never reaches saveCareer. Reset, focus loss, page exit and rotation discard it. Ranked fighters still use their saved loadouts. The fitting canvas uses existing assets. No network, storage key or schema change.
+
 ## M3e · Career records and release readiness · PR #10
 
 Validate rankedRecord before accepting either a career or checkpoint. Unsupported versions, invalid counts or methods, more than eight recent bouts or over 128 rival rows trigger normal save protection. A rival name is data and is displayed through textContent. Existing storage locking, original backup and conflict selection cover the same snapshot. A previously released client can retain unknown fields but cannot account for new outcomes. Close old tabs before an upgrade. Use disposable profiles for rollback tests.

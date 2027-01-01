@@ -1,5 +1,11 @@
 # Verification and playtesting
 
+## M4a · Outfitter preview · PR #11
+
+Run `node --test tests/*.test.cjs`, `node build.js`, `node tests/budget.cjs` and `node tests/compare-balance.cjs ../m3e .` with a trusted M3e copy. The 177-test suite covers next ranks across three hunters, eligibility, duplicate purchases, interruption, reset, reload, prestige and 27 path budgets. Run `bash tests/browser-smoke.sh` against the built game in a disposable profile for the fitting room, purchase and trials. The GitHub workflow also runs the earlier upgrade paths. On c905b92, Chrome passed fresh-profile fitting checks for all three hunters, both trial exits, one purchase, the spending warning and the M2c and rc.2 read-only rollback checks.
+
+For manual acceptance, compare light and dark trail contrast and verify that equipped looks leave strike cues readable in combat. Try one shared and one specialist upgrade without enough funds, switch apps, return and start ranked play. Verify the original skill levels, balance and preparation day. Check keyboard navigation and simultaneous controls on hardware. Keep physical results separate from Chrome viewport tests.
+
 ## M3e · Career records and release readiness · PR #10
 
 Local verification passed 165 tests, node build.js and a 24-file preview archive check including SHA-256. The reactive climb reached Master with each hunter. See [balance](BALANCE.md) for the 3,312-bout comparison. Run `node tests/compare-balance.cjs ../heavensarena-v0.9.0-rc.2 .` from this build with the trusted baseline directory available.

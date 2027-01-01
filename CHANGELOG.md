@@ -1,5 +1,9 @@
 # Change history
 
+## M4a · Outfitter preview · PR #11
+
+Unreleased. Added a fitting room, temporary skill trials with value comparisons, and a warning when a cosmetic would leave too little Jenny for all remaining training on a clean climb. The economy and ranked rules are unchanged.
+
 ## M3e · Career records and release readiness · PR #10
 
 Unreleased. The bottom-right label identifies the preview and its base tag. Added ranked records to My room, including legacy coverage notes and recent opponents. Updated the first-fight tip, airborne kick spark position, rotation pause and audio preview cancellation. Reduced redundant portrait layout writes. Added paired balance comparisons and disposable Chrome upgrade checks. No hosting, asset, economic or combat-rule changes.

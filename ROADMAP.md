@@ -1,8 +1,12 @@
 # Development roadmap
 
+## M4a · Outfitter preview · PR #11
+
+PR #11 isolates the Outfitter work on top of M3e. Keep both builds in verification until their respective acceptance checks are complete. No repricing based solely on simulated routes. Next candidate is M4b rival memory, subject to the release checks on the board.
+
 ## M3e · Career records and release readiness · PR #10
 
-Finish release verification before further progression work. The M3e slice adds My room records, interruption handling and cross-version browser checks. Head-to-head totals can support M4b later. Rivals do not yet learn from saved history. Keep M4a spending and previews, M4b rival memory, and M4c defense in backlog. Use the Kanban stable gates before promoting a build.
+Finish release verification before further progression work. The M3e slice adds My room records, interruption handling and cross-version browser checks. Head-to-head totals can support M4b later. Rivals do not yet learn from saved history. M4a is now in verification. M4b and M4c remain in backlog. Use the Kanban stable gates before promoting a build.
 
 ## v0.9.0-rc.2
 

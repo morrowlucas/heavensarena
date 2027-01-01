@@ -1,5 +1,11 @@
 # Game design • Heaven’s Arena
 
+## M4a · Outfitter preview · PR #11
+
+Try one next rank that meets the hunter's Nen, peak floor and skill prerequisites. A shortfall in Jenny prevents purchase, but the free trial stays available. The comparison shows current and trial values. Conditional abilities explain the newly enabled effect. The dojo uses normal practice rules, including practice-only weapon access. End trial, reset or switch apps to return to the Outfitter with the owned build.
+
+Cosmetics show the selected aura and trail on the current fighter in two lighting conditions. Restore equipped or reopen Cosmetics to discard pending selections. Previewing does not unlock Nen or bypass prestige. Buy or equip one item per action. A warning estimates whether that individual purchase leaves enough money for every remaining skill on a clean ascent. It never disables an otherwise valid purchase.
+
 ## M3e · Career records and release readiness · PR #10
 
 My room is available from floor one. The hunter’s record distinguishes career results from the ten qualifying wins on floor 200. Wins by KO and TKO are separate. Draws and forfeits break a win streak. A recorded forfeit counts as a loss. Spending never reduces the gross prize counter. The highest floor includes a claimed Master seat, not a temporary fight venue.

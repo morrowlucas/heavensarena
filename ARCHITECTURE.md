@@ -1,5 +1,9 @@
 # Technical architecture
 
+## M4a · Outfitter preview · PR #11
+
+trialOptions derives next ranks from skillLock and eligible. trialComparison uses effectiveAbility, dodgeCost and auraRate. The temporary practice fighter alone receives the trial ranks via applyTraining. leaveTrial clears the marker before the normal training exit reconstructs the saved build. The fitting room temporarily points the renderer at its own canvas and restores the context in finally. It uses the existing fighter and trail painters on demand without a second animation loop. trainingMargin reads prices, acquired levels and future prizeFor payouts.
+
 ## M3e · Career records and release readiness · PR #10
 
 Each fighter has ephemeral rankedUses counters. At finish, recordBout derives a new snapshot without mutating the previous baseline. saveCareer writes optional rankedRecord version 1 with the existing settlement. It stores through (career bout number), outcomes, wins by method, streaks, total prizes, seven technique counts, per-rival totals and eight results. Other writes retain the nested record by merging existing fields. No second storage key or migration on read. A gap after play on older clients invalidates the current streak until a new tracked result.
