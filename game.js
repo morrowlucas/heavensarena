@@ -1048,8 +1048,8 @@ function careerResult(profile, match, result, stats) {
             ? 30
             : 10;
     }
-    next.jenny += 152;
-    message = win
+    if(!stats.forfeit)next.jenny += 152;
+    message = stats.forfeit ? "Retry placement on floor 1. No prize for forfeiting." : win
       ? `Placed on floor ${next.floor} (${stats.seconds <= 20 && stats.health >= 80 ? "fast finish, 80+ HP" : stats.health >= 50 ? "50+ HP" : "under 50 HP"}). Received 152 Jenny.`
       : "Retry placement on floor 1. Received 152 Jenny.";
   } else if (match.floor < 200) {
@@ -2840,8 +2840,8 @@ function evadeCharge(f,d){
      f.aura<dodgeCost(f)||f.evadeRest>0||f.stance===2)return;
   if(pressured)f.triedEscape=true;
   if(charging||repeated)f.readAttack=a;
-  const chance=veteran && (charging||pressured) ? (careerMatch?.challenge ? .82:.60) :
-    veteran ? .05 : floor>=200 ? .03 : .01+(floor-100)*.00015;
+  const chance=veteran && (charging||pressured) ? (careerMatch?.challenge ? .80:.60) :
+    veteran ? .045 : floor>=200 ? .025 : .01+(floor-100)*.00015;
   if(Math.random()>chance)return;
   f.aura-=dodgeCost(f);
   f.dodge=DODGE_TIME;
@@ -3835,7 +3835,7 @@ function finish(forced) {
       careerFor(selected),
       careerMatch,
       win ? "win" : draw ? "draw" : "loss",
-      { seconds: boutElapsed, health: player.hp },
+      { seconds: boutElapsed, health: player.hp, forfeit:!!forced },
     );
     const careerMessage = forced ? "Forfeit counted as a loss. " + message : message;
     next.lastReport=[report,result.method,result.decisive,result.seconds+"s"].filter(Boolean).join(" · ").slice(0,180);

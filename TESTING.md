@@ -1,5 +1,9 @@
 # Verification and playtesting
 
+## v0.9.0-rc.1
+
+139 tests plus a placement forfeit regression. Verified the first guide, ranked entry, returning recap, range miss, lesson retry and return to the same result in the browser. Run node tests/evasion.cjs on this revision and with the same script on ca00790. Use 40 seeds per hunter per floor (1, 100, 150, 200 and a Master challenge). This close-range script uses J and K and does not represent all players.
+
 ## M3b local progress
 
 118 tests passed and build verified. On isolated localhost a single 503 for killua.png blocked ranked entry. Retry restored the button and a ranked bout launched without reloading.

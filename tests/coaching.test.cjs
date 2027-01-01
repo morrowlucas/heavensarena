@@ -43,3 +43,11 @@ test("repeated strike can be read once after Nen unlock but never at placement",
   assert.equal(h.run("enemy.dodge"),0);
  }
 });
+test("placement forfeits cannot farm Jenny but a completed loss still pays",()=>{
+ const h=harness();
+ h.run('for(let i=0;i<3;i++){$("#start").onclick();$("#reset").onclick()}');
+ assert.equal(h.run("careerFor(selected).jenny"),0);
+ assert.match(h.el("#overlay p").textContent,/No prize/);
+ h.run('$("#start").onclick();player.hp=0;tick(0)');
+ assert.equal(h.run("careerFor(selected).jenny"),152);
+});

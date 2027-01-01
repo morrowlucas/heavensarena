@@ -1,5 +1,9 @@
 # Change history
 
+## v0.9.0-rc.1
+
+Integrated #4 and #5. Added career coaching, targeted rehearsal, enemy evasion tuning and a versioned browser archive. Fixed repeatable Jenny from placement forfeits. No save migration. Prior entries below are historical.
+
 ## M3b local progress
 
 PR #3 merged at bcc5f1b. The local preview names unavailable fighters and retries missing artwork without reloading or writing saves.
