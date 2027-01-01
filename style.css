@@ -1694,3 +1694,36 @@ button[data-key] { touch-action: none; user-select: none; -webkit-user-select: n
 }
 #coach {max-width:540px;padding:6px 10px;background:#102922;color:#f4f5de;font-size:13px;border-left:3px solid #d8f473}
 #rehearse {margin:4px 6px;padding:7px 10px;color:#dcff89;border:1px solid #719762;background:#17372c;border-radius:4px}
+
+/* My room uses the existing service sheet and its scrolling region. */
+.fight-record {
+  margin-top:16px;
+  padding:14px 0 4px;
+  border-top:2px solid #d9b36c;
+  color:#f2f5eb;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.fight-record h3,.fight-record summary {color:#ffe09a}
+.record-line {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:6px 0 12px}
+.fight-record dl {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));margin:0;background:#0a1c1b}
+.fight-record dl>div {padding:10px 12px;border-left:2px solid #639c84}
+.fight-record dt,#record-scope {font-size:13px;color:#bfd4ca}
+.fight-record dd {margin:3px 0 0;font-size:16px;font-weight:700}
+.fight-record h4 {margin:14px 0 5px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#9fe2c3}
+#record-recent,#record-rivals {white-space:pre-line;line-height:1.8;font-size:14px}
+.fight-record summary {min-height:44px;line-height:1.5;padding:11px 0;cursor:pointer}
+.fight-record summary:focus-visible {outline:2px solid #ffe09a;outline-offset:2px}
+
+/* Keep the build label below the playfield, even on short phones. */
+body {padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#console {max-height:calc(100dvh - 16px - env(safe-area-inset-bottom,0px))}
+#build-version {
+  position:fixed;
+  right:max(10px,env(safe-area-inset-right,0px));
+  bottom:max(3px,env(safe-area-inset-bottom,0px));
+  font:500 11px/13px ui-monospace,monospace;
+  color:#b2c7c0;
+  white-space:nowrap;
+  pointer-events:none;
+}

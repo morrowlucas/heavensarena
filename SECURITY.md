@@ -1,5 +1,11 @@
 # Security and data integrity
 
+## M3e · Career records and release readiness · PR #10
+
+Validate rankedRecord before accepting either a career or checkpoint. Unsupported versions, invalid counts or methods, more than eight recent bouts or over 128 rival rows trigger normal save protection. A rival name is data and is displayed through textContent. Existing storage locking, original backup and conflict selection cover the same snapshot. A previously released client can retain unknown fields but cannot account for new outcomes. Close old tabs before an upgrade. Use disposable profiles for rollback tests.
+
+Browser checks use pinned previous revisions with checkout credentials disabled for those copies. Only public build files are served on loopback. No player data is uploaded.
+
 ## v0.9.0-rc.2 · M3d stabilization
 
 The CI browser check copies dist into a temporary directory with one test page, binds only to loopback and starts Chrome with a disposable user profile. The browser test is outside the public manifest. Run only in an isolated test environment. No personal save is needed. The test makes a placement forfeit in that temporary profile.

@@ -1,5 +1,9 @@
 # HXH Arena • repository and production audit
 
+## M3e · Career records and release readiness · PR #10
+
+This preview is based on published rc.2 (37d04b8). Open My room → Career records with any hunter. Ranked totals, streaks, prizes, Nen starts, head-to-head records and eight recent results are stored with the hunter. Earlier bouts keep their original total without an invented breakdown. The current published version remains v0.9.0-rc.2. See [verification](TESTING.md) and [remaining checks](KANBAN.md).
+
 ## v0.9.0-rc.2 · M3d stabilization
 
 PR #7 merged at 15a144a and PR #8 merged at 5676039. This candidate includes combat and input changes, plus an isolated Chrome check. See [verification](TESTING.md) for measured results. No stable promotion until the device and human checks on [the board](KANBAN.md) are complete.

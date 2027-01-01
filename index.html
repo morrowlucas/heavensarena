@@ -114,7 +114,7 @@
             <h3>Fight reception</h3>
             <aside id="career-guide" hidden aria-labelledby="career-guide-title">
               <strong id="career-guide-title">Your first climb</strong>
-              <p>Win by knockout. Move close with A/D or the arrows, then Strike (J). When your rival winds up, Dodge (Space) just before impact. Finish fast with high health to start higher.</p>
+              <p>Win by knockout. Move close with A/D or the arrows, then Strike (J). When your rival winds up, Dodge (Space) just before impact. Finish fast with high health to start higher. Check My room for your record.</p>
               <button id="career-guide-dismiss" type="button">Dismiss guide</button>
             </aside>
             <p id="scouting"></p>
@@ -137,6 +137,28 @@
             <span>Private room</span>
             <button id="private-training" type="button">Train</button>
           </div>
+            <section class="fight-record" aria-labelledby="record-name">
+              <h3 id="record-name"></h3>
+              <div class="record-line"><strong id="record-peak"></strong><span id="record-count"></span></div>
+              <p id="record-empty">Complete a ranked bout at Reception to start your record.</p>
+              <div id="record-results" hidden>
+                <dl>
+                  <div><dt>Wins · Losses · Draws</dt><dd id="record-wld"></dd></div>
+                  <div><dt>Knockout wins</dt><dd id="record-finishes"></dd></div>
+                  <div><dt>Win streak</dt><dd id="record-streak"></dd></div>
+                  <div><dt>Prize money earned</dt><dd id="record-earned"></dd></div>
+                </dl>
+                <h4>Nen techniques used</h4>
+                <p id="record-uses"></p>
+                <h4>Recent bouts</h4>
+                <div id="record-recent"></div>
+                <details id="record-history">
+                  <summary>Head-to-head records</summary>
+                  <div id="record-rivals"></div>
+                </details>
+              </div>
+              <p id="record-scope"></p>
+            </section>
           </div>
           <div id="room-board" hidden>
             <h3>Floor Masters · 230–250</h3>
@@ -407,7 +429,6 @@
       <h2>Read the fight.</h2>
       <button id="sfx-volume" type="button">Attack sounds · On</button>
       <div id="profile"></div>
-      <small>Heaven’s Arena · v0.9.0-rc.2</small>
       <button id="test-audio" type="button">Test sound</button>
       <div id="audio-status" role="status" aria-live="polite"></div>
       <p><b>Gold ring · Counter</b> Rivals can guard after a hit. Repeating punches makes a heavy counter more likely upstairs. Dodge as the gold line fills, jump or leave its reach. Strike during recovery.</p>
@@ -444,6 +465,7 @@
         Watch the orange windup. From floor 100, some rivals fake a counter after repeated strikes. If you see WAIT, hold your dodge until DODGE NOW.
       </p>
     </dialog>
+    <small id="build-version">M3e preview · v0.9.0-rc.2</small>
     <script src="game.js"></script>
   </body>
 </html>

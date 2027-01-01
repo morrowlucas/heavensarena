@@ -1,5 +1,15 @@
 # Verification and playtesting
 
+## M3e · Career records and release readiness · PR #10
+
+Local verification passed 165 tests, node build.js and a 24-file preview archive check including SHA-256. The reactive climb reached Master with each hunter. See [balance](BALANCE.md) for the 3,312-bout comparison. Run `node tests/compare-balance.cjs ../heavensarena-v0.9.0-rc.2 .` from this build with the trusted baseline directory available.
+
+The bottom-right build label must include the VERSION tag and stay clear of the arena at each viewport. On a release bump replace the preview label with the exact new tag. The release workflow and UI test use the same VERSION file.
+
+Chrome checks exercise My room at 390×844, 844×390 and 1366×768, focus on the head-to-head disclosure, a placement forfeit, two reloads and unchanged storage on view. Run `bash tests/browser-smoke.sh` after building. For disposable same-origin upgrade and read-only rollback use `bash tests/browser-smoke.sh previous/dist` for rc.2 or `bash tests/browser-smoke.sh m2c/dist m2c` for bcc5f1b. The older game creates the initial profile. M2c’s historical 152 Jenny stays in the wallet and is excluded from tracked earnings. Validate rotation events separately on hardware. Browser checks use virtual time and synthetic events.
+
+Unit checks cover simultaneous holds, stale audio previews, retry, conflicts, unknown fields, missed strikes and eligibility for records. A stationary 120-frame portrait fixture performs two property writes instead of 240. This is a write count, not a frame-rate or heap measurement. Record native Safari audio, physical multitouch, frame times, memory, manual airborne contact and player observations separately. The M3d UAT pass does not cover M3e.
+
 ## v0.9.0-rc.2 · M3d stabilization
 
 Local rc.2 verification passed all 146 tests and the static build. The ZIP passed SHA-256 and all 24 entries matched dist byte for byte. Only the version label in index.html changed in the public build relative to M3d. Verify the published ZIP against its own SHA256SUMS because archive timestamps can differ.

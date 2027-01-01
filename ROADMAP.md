@@ -1,5 +1,9 @@
 # Development roadmap
 
+## M3e · Career records and release readiness · PR #10
+
+Finish release verification before further progression work. The M3e slice adds My room records, interruption handling and cross-version browser checks. Head-to-head totals can support M4b later. Rivals do not yet learn from saved history. Keep M4a spending and previews, M4b rival memory, and M4c defense in backlog. Use the Kanban stable gates before promoting a build.
+
 ## v0.9.0-rc.2
 
 Verify browser save continuity, Safari audio, physical multitouch, portrait and landscape layout, hit timing, performance and five new-player sessions before stable release. The M3d stabilization slice merged in PR #8. Keep optional mastery challenges, drills and broader combat expansion behind the stable release gate.

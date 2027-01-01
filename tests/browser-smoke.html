@@ -12,8 +12,19 @@ function check(value, message) {
 }
 game.onload = async () => {
   const w = game.contentWindow;
-  const doc = w.document;
-  const get = selector => doc.querySelector(selector);
+  const previous=new URLSearchParams(location.search).get("previous");
+  const upgrade=game.getAttribute("src").startsWith("/previous/");
+  const get = selector => w.document.querySelector(selector);
+  async function visitBuild(path){
+    await new Promise(resolve=>{
+      game.onload=resolve;
+      game.src=path;
+    });
+    w.addEventListener("error",e=>errors.push(e.message));
+    for(let i=0;i<150 && get("#to-ring").disabled;i++)
+      await new Promise(resolve=>setTimeout(resolve,40));
+    check(!get("#to-ring").disabled,"fighter loading "+path);
+  }
   const state = () => w.NenArena.snapshot();
   w.addEventListener("error", e => errors.push(e.message));
   const evidence = [];
@@ -21,15 +32,34 @@ game.onload = async () => {
     const el = get(selector);
     const r = el.getBoundingClientRect();
     const x = r.left + r.width/2, y = r.top + r.height/2;
-    check(r.width && r.height && el.contains(doc.elementFromPoint(x,y)),
+    check(r.width && r.height && el.contains(w.document.elementFromPoint(x,y)),
       selector+" unreachable at "+w.innerWidth+"x"+w.innerHeight+" "+JSON.stringify(r));
   }
   try {
     for (let i=0; i<150 && get("#to-ring").disabled; i++)
       await new Promise(resolve => setTimeout(resolve, 40));
-    check(!get("#to-ring").disabled, get("#art-message").textContent);
+    check(!get("#to-ring").disabled, get("#art-message")?.textContent || "fighter loading");
+    const key="nen-arena-careers-v1";
+    const id=state().selected;
+    check(!localStorage.getItem(key),"expected a fresh profile");
+    let initialJenny=0;
+    if(upgrade){
+      check(!get("#record-name"),"expected previous build");
+      for(const s of ['[data-room="desk"]','#room-action','#to-ring','#reset'])get(s).click();
+      for(let i=0;i<100 && !localStorage.getItem(key+"-recovery-"+id);i++)
+        await new Promise(resolve=>setTimeout(resolve,25));
+      const prior=localStorage.getItem(key);
+      const old=JSON.parse(prior)?.[id];
+      check(old?.bouts===1,"previous save");
+      // M2c paid placement forfeits. Preserve that balance without counting it as new income.
+      initialJenny=old.jenny;
+      check(initialJenny===(previous==="m2c"?152:0),"unexpected starting balance");
+      await visitBuild("/?profile");
+      check(localStorage.getItem(key)===prior,"upgrade wrote on load");
+      check(get("#record-scope").textContent.includes("1 earlier bout"),"legacy scope");
+    }
     evidence.push(get("#profile").textContent);
-    for (const selector of ['[data-room="desk"]','#room-action','#career-guide-dismiss','#to-ring']) {
+    for (const selector of ['[data-room="desk"]','#room-action',...(upgrade?[]:['#career-guide-dismiss']),'#to-ring']) {
       get(selector).scrollIntoView({block:"center"});
       visible(selector);
       get(selector).click();
@@ -38,35 +68,73 @@ game.onload = async () => {
     for (const [width,height] of [[390,844],[844,390],[1366,768]]) {
       game.width=width;
       game.height=height;
-      await new Promise(resolve => setTimeout(resolve, 30));
-      check(w.innerWidth===width,"viewport resize");
+      // Flush layout synchronously. Do not leave a live bout running while
+      // virtual-time timers wait for background asset loads.
+      const tag=get("#build-version").getBoundingClientRect();
+      const arena=get("#arena-view").getBoundingClientRect();
+      check(w.innerWidth===width && w.innerHeight===height,"viewport resize");
+      check(tag.width>0 && tag.height>0 && tag.top>=arena.bottom-1 &&
+        tag.right<=width && tag.bottom<=height && width-tag.right<=16 &&
+        height-tag.bottom<=12,"version outside bottom-right margin at "+width);
+      check(state().mode==="playing","pre-interruption state "+state().mode);
       for (const id of ["#key-a","#key-d","#key-j","#key-space","#pause"]) visible(id);
-      w.dispatchEvent(new w.Event("blur"));
-      check(state().mode==="paused","blur pause");
+      if(width===844){
+        if(w.screen.orientation?.addEventListener)
+          w.screen.orientation.dispatchEvent(new w.Event("change"));
+        else w.dispatchEvent(new w.Event("orientationchange"));
+      }else w.dispatchEvent(new w.Event("blur"));
+      check(state().mode==="paused","interruption pause at "+width);
       visible("#start");
       get("#start").click();
       check(state().mode==="playing","resume");
       evidence.push(width+"x"+height);
     }
     // A placement forfeit is a real Web Locks write in the disposable profile.
-    const key="nen-arena-careers-v1";
-    check(!localStorage.getItem(key),"expected a fresh profile");
-    const id=state().selected;
     get("#reset").click();
-    for(let i=0;i<100 && !localStorage.getItem(key);i++)
+    for(let i=0;i<100 && !JSON.parse(localStorage.getItem(key))?.[id]?.rankedRecord;i++)
       await new Promise(resolve=>setTimeout(resolve,25));
     const raw=localStorage.getItem(key);
     const record=JSON.parse(raw)?.[id];
-    check(record?.bouts===1 && record.jenny===0,"placement forfeit settlement");
+    check(record?.bouts===(upgrade?2:1) && record.jenny===initialJenny && record.rankedRecord.earned===0 && record.rankedRecord.losses===1,"placement forfeit settlement");
     for(let i=0;i<2;i++){
       await new Promise(resolve=>{
         game.onload=resolve;
         w.location.reload();
       });
       check(state().selected===id && localStorage.getItem(key)===raw,"career changed on reload");
-      check(game.contentDocument.querySelector("#room-status").textContent.includes("1 bout"),"missing recap");
+      check(game.contentDocument.querySelector("#room-status").textContent.includes(upgrade?"2 bouts":"1 bout"),"missing recap");
     }
     evidence.push("two reloads, zero reward");
+    get('[data-room="suite"]').click();
+    get("#room-action").click();
+    check(get("#record-wld").textContent==="0 W · 1 L · 0 D","incorrect tally");
+    check(get("#record-recent").textContent.includes("Forfeit"),"missing forfeit");
+    for(const [width,height] of [[390,844],[844,390],[1366,768]]){
+      game.width=width;
+      game.height=height;
+      await new Promise(resolve=>setTimeout(resolve,30));
+      for(const selector of ["#record-wld","#record-history summary","#record-scope"]){
+        get(selector).scrollIntoView({block:"center"});
+        visible(selector);
+      }
+      const body=get(".service-body");
+      check(body.scrollWidth<=body.clientWidth+1,"records overflow "+width);
+    }
+    const history=get("#record-history summary");
+    history.focus();
+    check(w.document.activeElement===history,"history focus");
+    history.click();
+    check(get("#record-rivals").textContent.includes("1 L"),"missing opponent");
+    check(localStorage.getItem(key)===raw,"viewing records changed the save");
+    evidence.push("My room at three sizes");
+    if(upgrade){
+      await visitBuild("/previous/");
+      check(!get("#record-name") && get("#room-status").textContent.includes("2 bouts"),"rollback");
+      check(localStorage.getItem(key)===raw,"rollback changed data");
+      await visitBuild("/");
+      check(get("#record-wld").textContent.includes("1 L") && localStorage.getItem(key)===raw,"return after rollback");
+      evidence.push(previous+" upgrade and read-only rollback");
+    }
     check(!errors.length, errors.join(", "));
     result.textContent="PASS "+evidence.join(" | ");
   } catch (error) {
