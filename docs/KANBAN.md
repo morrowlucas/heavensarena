@@ -7,9 +7,9 @@
 | P0 | | | | M3e · rc.2 round trip passed, broader legacy profiles pending | M4b production files verified · Jan 1 · **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
 | P1 | M3d · Additional drills and mastery · M4d graphics G1–G2 |  | | **#8** · Contact, counter readability and physical input · **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
 | P2 | M4d graphics G3–G5 | |  | M3e · My room records, new-player sessions and touchscreen warning | M3a #5 and M3b #4 merged · Browser placement and reload |
-| P3 | | M4c · Practice title defense | | M4a · Physical touch and fight readability | M4b · #12 merged · automated and browser checks · walkthrough waived · M4a · Outfitter UAT passed · PR #11 · Floor 200 budget audit · 27 routes |
+| P3 | M4c paused · Floor Master defenses, rivalries, customization and living tower | | | M4a · Physical touch and fight readability | M4b · #12 merged · automated and browser checks · walkthrough waived · M4a · Outfitter UAT passed · PR #11 · Floor 200 budget audit · 27 routes |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
-| P5 | M6 • Olympia, conditions and venue evaluation | | | | |
+| P5 | M6a · Advanced Nen · M6b · Battle Olympia · Long range · App vs browser | | | | |
 
 Move one milestone to Active after its decision. Verification requires test evidence, a playable walkthrough and updated docs. Verified means checked on the named build. Release status is tracked separately in CHANGELOG.md.
 
@@ -114,6 +114,32 @@ For each card, capture matching screenshots or short clips and compare cold load
 
 **Capacity rule** — Select at most two core cards per proposed sprint. Move remaining candidates forward after review. Defer new currencies, paid services, online rankings and additional venues until the current combat and progression goals have evidence.
 
+## Floor Master backlog
+
+All cards are proposals. M4c is paused. Start with card 6 above when work resumes. The later title rules and tournament structure are game adaptations subject to review. Preserve current saves, qualification and title ownership until approved.
+
+| Card | Milestone | Proposed experience and acceptance check |
+|---|---|---|
+| FM01 | M4c · Practice | Offer two qualified challengers with different records, abilities and styles. Scout the stakes at the claimed floor. Verify both fights and exits leave the save unchanged. |
+| FM02 | Future defense rules | Test escalating title defenses, possible title loss, voluntary retirement and climbing back. Explain consequences before accepting. Compare defense-based Olympia qualification with current eligibility. Require approval before changing either. |
+| FM03 | M4d · Presentation | Show fighter entrances, announcer introductions, championship records and pre-fight dialogue. Let players skip straight to the bout. |
+| FM04 | M4d · Presentation | Add reactive crowds, dramatic knockouts, victory celebrations and title transfer ceremonies. Preserve reduced motion and show transfers only after an approved change of ownership. |
+| FM05 | M4e · Rivalries | Give returning challengers improved abilities and former champions a reason to seek a rematch. Use distinct personalities, ambitions and dialogue that recall actual encounters. |
+| FM06 | M4e · Adaptive opponents | React to frequently used techniques with a visible counter players can learn to beat. Verify opponents use past actions without reading current inputs. |
+| FM07 | M4f · Private floor | Walk through a private penthouse, skyline balcony, trophy room and training facility with configurable opponents. Have an attendant manage challenges. Verify access follows the selected hunter. |
+| FM08 | M4f · Customization | Preview floor lighting, banners and decorations before spending Jenny. Keep purchases cosmetic and check training affordability. |
+| FM09 | M4g · Reign history | Record defenses, longest reign, defeated challengers and former champions by seat. Verify reloads never duplicate a result or invent legacy history. |
+| FM10 | M4g · Living tower | Simulate independent rival bouts, new contenders from lower floors, other title changes and performance-based reputations. Refresh rankings monthly in game time. Offline time must never trigger losses or deadlines. |
+| FM11 | M4g · Recognition | Connect arena newspaper stories, championship announcements, spectator predictions, crowd favorites and NPC recognition to the same results and standings. |
+| FM12 | M6a · Advanced Nen | Prototype En detection, In concealment, Gyo reveals and Shu reinforcement. Demonstrate a readable response for each within the hunter’s established abilities. |
+| FM13 | M6a · Ability evolution | Extend card 8 with hunter-specific variations and optional restrictions. Show the benefit, sacrifice and failure condition before commitment. Test in exhibitions first. |
+| FM14 | M6b · Battle Olympia | Scout qualified Floor Masters in a tournament bracket. Compare round resets with optional damage carryover in a disposable tournament. Verify advancing and elimination. |
+| FM15 | M6b · Championship legacy | Award exclusive cosmetics, Hall of Fame entries and repeat champion recognition. Verify one reward per win with no combat advantage. |
+
+## Long-range platform decision
+
+**P5 · Downloadable app vs browser · Research only.** Compare the current browser, an installable web app and packaged desktop or mobile downloads. Use the same build and devices to compare startup, frame timing, memory, controls, offline launches, install size and update recovery. Test existing career transfer and rollback with disposable saves. Estimate maintenance, signing and distribution costs and review asset rights before recommending a platform. Keep browser play available during evaluation. No migration, store submission or spending is approved.
+
 ## M3b • Merged PR #4
 
 - [ ] **P1 · UAT failed — no audible output on localhost.** Local recovery implemented. Recorded impact and crowd output in the in-app browser using Test sound. Recheck Safari after a deliberate game interaction with sound enabled. Verify actual output for punches, all three signature abilities and crowd reactions. Test independent mute controls, reload and resume. Require an audible local retest before closing.
@@ -172,7 +198,7 @@ For each card, capture matching screenshots or short clips and compare cold load
 
 ## Earlier ideas on hold
 
-Preserve for later evaluation — evolving rival moves, dialogue and streaks, calendar, injuries, sponsors, popularity, achievements, save slots, New Game+, hidden conditions, scouting, expanded title defenses, Battle Olympia and a desktop installer with save migration and updates. No committed scope or monetization.
+Rival evolution, dialogue and in-game scheduling now have proposed Floor Master cards. Preserve for later evaluation — streaks, injuries, sponsors, popularity, achievements, save slots, New Game+, hidden conditions, scouting, expanded title defenses, Battle Olympia and a desktop installer with save migration and updates. No committed scope or monetization.
 
 ## Done locally
 
