@@ -135,6 +135,57 @@ game.onload = async () => {
       check(get("#record-wld").textContent.includes("1 L") && localStorage.getItem(key)===raw,"return after rollback");
       evidence.push(previous+" upgrade and read-only rollback");
     }
+    if(!upgrade){
+      // This check owns a new disposable Chrome profile, never a live career.
+      const fixture=JSON.parse(raw);
+      fixture.killua={floor:100,peak:100,nen:true,jenny:12000};
+      const initial=JSON.stringify(fixture);
+      localStorage.setItem(key,initial);
+      localStorage.setItem("nen-arena-lobby-v1",JSON.stringify({fighter:"killua"}));
+      await visitBuild("/");
+      function choose(s){
+        get(s).scrollIntoView({block:"center"});
+        visible(s);
+        check(!get(s).disabled,"disabled "+s);
+        get(s).click();
+      }
+      choose('[data-room="store"]');
+      choose("#room-action");
+      const preview=get("#fitting");
+      const look=preview.toDataURL();
+      choose('[data-pick="career-color"][data-step="1"]');
+      choose('[data-pick="career-trail"][data-step="1"]');
+      check(look!==preview.toDataURL(),"fitting did not change");
+      for(const [width,height] of [[390,844],[844,390],[1366,768]]){
+        game.width=width;game.height=height;
+        const body=get(".service-body");
+        check(body.scrollWidth<=body.clientWidth+1,"outfitter overflow "+width);
+        for(const s of ["#fitting","#cancel-look","#career-buy"]){
+          get(s).scrollIntoView({block:"center"});
+          visible(s);
+        }
+      }
+      choose("#cancel-look");
+      check(get("#look-label").textContent.includes("Default aura"),"look not restored");
+      choose('[data-shop="shared"]');
+      check(get("#trial-delta").textContent.includes("24 aura → 22 aura"),"cost mismatch");
+      choose("#try-skill");
+      check(state().practice && state().mode==="playing","trial did not start");
+      w.dispatchEvent(new w.Event("blur"));
+      check(!state().practice && !get("#services").hidden,"blur did not end trial");
+      choose('[data-shop="unique"]');
+      choose("#try-skill");
+      choose("#leave-dojo");
+      check(!state().practice && localStorage.getItem(key)===initial,"trial persisted");
+      choose('[data-shop="gear"]');
+      choose('[data-pick="career-color"][data-step="1"]');
+      choose("#career-buy");
+      for(let i=0;i<100 && localStorage.getItem(key)===initial;i++)
+        await new Promise(resolve=>setTimeout(resolve,25));
+      const funded=JSON.parse(localStorage.getItem(key)).killua;
+      check(funded.jenny===0 && funded.color==="rose" && funded.owned.length===1,"purchase settlement");
+      evidence.push("fitting, two free trials, one purchase");
+    }
     check(!errors.length, errors.join(", "));
     result.textContent="PASS "+evidence.join(" | ");
   } catch (error) {

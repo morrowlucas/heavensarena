@@ -1350,6 +1350,9 @@ function shopTab(id){
   for(const key of ["gear","shared","unique"])$("#shop-"+key).hidden=key!==id;
   document.querySelectorAll("[data-shop]").forEach(b=>b.setAttribute("aria-pressed",String(id===b.dataset.shop)));
   $("#career-message").textContent="";
+  $("#trial-box").hidden=id==="gear";
+  if(id==="gear")restoreLook();
+  else listTrials(id);
 }
 document.querySelectorAll("[data-shop]").forEach(b=>b.onclick=()=>shopTab(b.dataset.shop));
 const choices=new Map();
@@ -1648,6 +1651,7 @@ function visit(room) {
 document.querySelectorAll("[data-room]").forEach(button =>
   button.onclick = () => { if (walkable()) changeScene(button.dataset.room); });
 function returnToLobby() {
+  if(player?.trial)return leaveTrial();
   if(rehearsal)return restoreResult();
   if (!betweenBouts() && !practice) return;
   if (practice && !betweenBouts()) $("#reset").onclick();
@@ -1775,6 +1779,10 @@ function refreshCareer() {
   refreshCodex();
   showSpecialties(progress);
   for (const control of SHOP_CONTROLS) populateShop(control, progress);
+  if(panelOpen==="service" && traveler.room==="store"){
+    if($("#trial-box").hidden)paintFitting();
+    else listTrials($("#trial-skill").dataset.tab);
+  }
 }
 function skillLock(key, profile) {
   if (!profile.nen) return "Requires Nen";
@@ -2097,6 +2105,7 @@ function reset() {
   stopWalking();
   dismissTalk();
   $("#leave-dojo").hidden = !practice || !careerMode;
+  if(!rehearsal)$("#leave-dojo").textContent="Leave training";
   stopCrowdSound();
   crowdReaction = null;
   $("#crowd-reaction").hidden = true;
@@ -2111,8 +2120,7 @@ function reset() {
     const loadout=careerFor(selected);
     player.lessons=loadout.lessons;
     if(practice){
-      player.discount=loadout.training*2;
-      for(const stat of ["footwork","flow","breath","mastery"])player[stat]=loadout[stat];
+      applyTraining(player,loadout);
       player.auraColor=SHOP_ITEMS[loadout.color]?.color||null;
       player.trail=loadout.trail;
     }
@@ -2280,6 +2288,7 @@ function togglePause() {
 }
 $("#pause").onclick = togglePause;
 $("#reset").onclick = () => {
+  if(player?.trial)return leaveTrial();
   if(rehearsal){restoreResult();return rehearse();}
   if (!betweenBouts() && careerMatch) {
     finish("loss");
@@ -2390,6 +2399,135 @@ for (const [key, skill] of Object.entries(SKILLS)) {
     $("#career-message").textContent = skill.name + " learned. " + skill.effect + " in ranked bouts.";
   };
 }
+// Preview the next legal rank even when the wallet cannot cover it yet.
+function trialOptions(tab,p){
+  if(tab==="shared")return Object.entries(SKILLS).flatMap(([key,skill])=>{
+    const price=skill.costs[p[key]];
+    if(!price||skillLock(key,p))return [];
+    return [{key,title:skill.name,price,loadout:{...p,[key]:p[key]+1}}];
+  });
+  if(tab!=="unique")return [];
+  return specialties[selected].flatMap(([title,detail],n)=>eligible(p,n)
+    ? [{key:"lesson"+n,title,detail,price:tuition[n],loadout:{...p,lessons:p.lessons|(1<<n)}}]
+    : []);
+}
+function trialComparison(p,option){
+  // Use the same values as the combat engine for both sides of a comparison.
+  function stats(row){
+    const f={...row,id:selected,discount:row.training*2};
+    const values={
+      "Dodge cost":dodgeCost(f)+" aura",
+      "Ten / sec":auraRate({...f,stance:0}),
+      "Ren / sec":auraRate({...f,stance:1}),
+      "Zetsu / sec":auraRate({...f,stance:2})
+    };
+    for(let i=0;i<3;i++){
+      const m=effectiveAbility(f,i);
+      for(const field of ["cost","range","startup","damage","duration","cooldown","stunBonus"]){
+        const unit=field==="cost"?" aura":["startup","cooldown","duration","stunBonus"].includes(field)?"s":"";
+        values[m.name+" · "+(field==="stunBonus"?"extra stun":field)]=Number(m[field].toFixed(2))+unit;
+      }
+    }
+    if(selected==="killua")values["Dodge distance"]=learned(f,1)?180:146;
+    if(selected==="hisoka")values["After pull"]=learned(f,2)?"0.28s":"0.48s";
+    return values;
+  }
+  const from=stats(p),to=stats(option.loadout);
+  const changes=Object.keys(from).filter(k=>from[k]!==to[k])
+    .map(k=>k+"   "+from[k]+" → "+to[k]);
+  return changes.length?changes.join("\n"):"Inactive → "+option.detail;
+}
+function listTrials(tab){
+  const field=$("#trial-skill"),old=field.value;
+  field.dataset.tab=tab;
+  const options=trialOptions(tab,careerFor(selected));
+  field.innerHTML=options.map(o=>'<option value="'+o.key+'">'+o.title+'</option>').join("");
+  field.value=options.find(o=>o.key===old)?.key||options[0]?.key||"";
+  field.hidden=!options.length;
+  describeTrial();
+}
+function selectedTrial(){
+  const field=$("#trial-skill");
+  return trialOptions(field.dataset.tab,careerFor(selected)).find(o=>o.key===field.value);
+}
+function describeTrial(){
+  const p=careerFor(selected),option=selectedTrial();
+  $("#try-skill").disabled=!option||$("#spar").disabled;
+  $("#trial-delta").textContent=option?trialComparison(p,option):
+    !p.nen?"Reach floor 100 to try Nen skills.":"No eligible upgrades. Check the tree below for requirements.";
+  $("#trial-cost").textContent=option?("Purchase · "+option.price.toLocaleString()+" Jenny  ·  "+
+    (p.jenny>=option.price?(p.jenny-option.price).toLocaleString()+" left":"Short by "+(option.price-p.jenny).toLocaleString())):"";
+}
+function applyTraining(f,loadout){
+  f.lessons=loadout.lessons;
+  f.discount=loadout.training*2;
+  for(const stat of ["footwork","flow","breath","mastery"])f[stat]=loadout[stat];
+}
+$("#trial-skill").onchange=describeTrial;
+$("#try-skill").onclick=()=>{
+  if(!careerMode||practice||!betweenBouts()||$("#spar").disabled||$("#start").disabled)return;
+  const option=selectedTrial();
+  if(!option)return;
+  const tab=$("#trial-skill").dataset.tab;
+  $("#spar").onclick();
+  if(!practice||mode!=="playing"||careerMatch)return;
+  applyTraining(player,option.loadout);
+  player.trial={tab,title:option.title};
+  $("#leave-dojo").textContent="End trial";
+  enemy.x=player.x+86;
+  lessonHint="Trial · "+option.title+" · R for an incoming strike";
+  toast("TRIAL · "+option.title);
+  hud();
+};
+function leaveTrial(){
+  const {tab}=player.trial;
+  delete player.trial;
+  returnToLobby();
+  changeScene("store");
+  openService();
+  shopTab(tab);
+  $("#career-message").textContent="Trial ended. Your skills and Jenny are unchanged.";
+  $("#try-skill").focus?.();
+}
+function restoreLook(){
+  const p=careerFor(selected);
+  for(const control of SHOP_CONTROLS)populateShop(control,p);
+  paintFitting();
+}
+$("#cancel-look").onclick=restoreLook;
+function paintFitting(){
+  const surface=$("#fitting");
+  const p=careerFor(selected);
+  const color=$("#career-color").value,trail=$("#career-trail").value;
+  const aura=SHOP_ITEMS[color]?.color||FIGHTERS[selected].color;
+  const changed=color!==p.color||trail!==p.trail;
+  $("#cancel-look").disabled=!changed;
+  const label=(SHOP_ITEMS[color]?.name||"Default aura")+" · "+(SHOP_ITEMS[trail]?.name||"No trail");
+  $("#look-label").textContent=(changed?"Preview · ":"Equipped · ")+label;
+  if(!document.createElement||!art[selected])return;
+  // A static fitting uses a separate canvas and fighter. No game ticks or random draws.
+  const main=ctx;
+  ctx=surface.getContext("2d");
+  ctx.save();
+  try{
+    const model=fighter(selected,315,0);
+    model.auraColor=aura;
+    model.stance=1;
+    model.runBlend=.65;
+    model.runDirection=1;
+    for(const offset of [0,500]){
+      ctx.save();
+      ctx.translate(offset,0);
+      ctx.beginPath();ctx.rect(0,0,500,260);ctx.clip();
+      ctx.translate(0,-230);
+      if(SHOP_ITEMS[trail]){
+        for(let n=0;n<8;n++)drawTrailParticle({x:266-n*28,y:448-n*4,life:.36-n*.034,trail,color:SHOP_ITEMS[trail].color});
+      }
+      drawFighter(model);
+      ctx.restore();
+    }
+  }finally{ctx.restore();ctx=main;}
+}
 function shopButton(control, profile) {
   const id = $(control.select).value;
   const item = SHOP_ITEMS[id];
@@ -2421,13 +2559,16 @@ function populateShop(control, profile) {
   shopButton(control, profile);
 }
 for (const control of SHOP_CONTROLS) {
-  $(control.select).onchange = () => shopButton(control, careerFor(selected));
+  $(control.select).onchange = () => {
+    shopButton(control,careerFor(selected));
+    paintFitting();
+  };
   $(control.button).onclick = () => {
     if (!betweenBouts()) return;
     const profile = careerFor(selected);
     const id = $(control.select).value;
     const item = SHOP_ITEMS[id];
-    if (id !== control.free && (!item || item.slot !== control.slot)) return;
+    if (id===profile[control.slot] || (id !== control.free && (!item || item.slot !== control.slot))) return;
     if (item && !profile.owned.includes(id)) {
       if ((item.prestige || 0) > profile.prestige) return;
       if (profile.jenny < item.price) {
@@ -2801,6 +2942,7 @@ function releaseControls(){
 }
 addEventListener("keyup", (e) => releaseControl("key:"+(e.code||e.key)));
 function interruptSession(){
+  if(player?.trial)leaveTrial();
   stopWalking();
   releaseControls();
   cancelPreview();
@@ -4078,7 +4220,7 @@ function hud() {
   $("#round-label").textContent = floor
     ? `FLOOR ${floor}`
     : "ROUND " + String(round).padStart(2, "0");
-  $("#match-kind").textContent = practice ? "TRAINING" : floor
+  $("#match-kind").textContent = player.trial ? "SKILL TRIAL" : practice ? "TRAINING" : floor
     ? careerMatch?.challenge
       ? "FLOOR MASTER"
       : "RANKED BOUT"
@@ -6697,6 +6839,10 @@ async function prepareFighters(){
       $("#profile").textContent="Fighters ready "+readyMs+" ms";
     }
     gate(false);
+    if(panelOpen==="service" && traveler.room==="store"){
+      if($("#trial-box").hidden)paintFitting();
+      else describeTrial();
+    }
     status.hidden=true;
     message.textContent="";
     if(document.activeElement===retry)$("#hunters").focus?.();
