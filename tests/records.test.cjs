@@ -116,3 +116,54 @@ test("retry after an interrupted checkpoint does not increment the record twice"
   assert.equal(read(db).gon.jenny,152);
   assert.deepEqual(JSON.parse(db.get(key+"-recovery-gon")),read(db).gon);
 });
+
+test("a bout on an older build breaks streak continuity without changing the old best",()=>{
+  const db=new Map(),h=harness(db);
+  h.run(start+win+start+win);
+  const data=read(db);
+  data.gon.bouts++;
+  const raw=JSON.stringify(data);
+  db.set(key,raw);
+  db.set(key+"-recovery-gon",JSON.stringify(data.gon));
+  const back=harness(db);
+  assert.match(back.el("#record-streak").textContent,/Unknown now/);
+  back.run(start+win);
+  const r=read(db).gon.rankedRecord;
+  assert.deepEqual([r.streak,r.best,r.wins,r.through],[1,2,3,4]);
+});
+
+test("a denied save and its retry never mutate the prior snapshot",async()=>{
+  const db=new Map(),h=harness(db);
+  h.run(start+win);
+  const before=db.get(key),set=db.set.bind(db);
+  db.set=()=>{throw Error("denied")};
+  h.run(start+win);
+  await Promise.resolve();
+  assert.equal(db.get(key),before);
+  assert.equal(h.run("baseline.gon.rankedRecord.wins"),1);
+  db.set=set;
+  h.el("#save-retry").onclick();
+  assert.equal(read(db).gon.rankedRecord.wins,2);
+});
+
+test("a stale tab cannot erase or double count a rival result",()=>{
+  const db=new Map(),a=harness(db),b=harness(db);
+  a.run(start+win);
+  b.run(start+'finish("loss")');
+  assert.equal(b.run('conflicts.has("gon")'),true);
+  assert.equal(read(db).gon.rankedRecord.wins,1);
+  assert.equal(read(db).gon.rankedRecord.losses,0);
+});
+
+test("saved opponent strings render as text and unknown nested fields survive",()=>{
+  const db=new Map();
+  harness(db).run(start+win);
+  const data=read(db), record=data.gon.rankedRecord;
+  record.recent[0].name="<b>legacy</b>";
+  record.future={label:"kept"};
+  const h=harness(new Map([[key,JSON.stringify(data)]]));
+  assert.match(h.el("#record-recent").textContent,/<b>legacy<\/b>/);
+  assert.equal(h.el("#record-recent").innerHTML,"");
+  h.run(start+win);
+  assert.equal(h.run("profiles.gon.rankedRecord.future.label"),"kept");
+});

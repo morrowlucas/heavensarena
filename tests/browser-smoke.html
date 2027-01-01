@@ -65,8 +65,12 @@ game.onload = async () => {
       await new Promise(resolve => setTimeout(resolve, 30));
       check(w.innerWidth===width,"viewport resize");
       for (const id of ["#key-a","#key-d","#key-j","#key-space","#pause"]) visible(id);
-      w.dispatchEvent(new w.Event("blur"));
-      check(state().mode==="paused","blur pause");
+      if(width===844){
+        if(w.screen.orientation?.addEventListener)
+          w.screen.orientation.dispatchEvent(new w.Event("change"));
+        else w.dispatchEvent(new w.Event("orientationchange"));
+      }else w.dispatchEvent(new w.Event("blur"));
+      check(state().mode==="paused","interruption pause at "+width);
       visible("#start");
       get("#start").click();
       check(state().mode==="playing","resume");
@@ -103,7 +107,10 @@ game.onload = async () => {
       const body=get(".service-body");
       check(body.scrollWidth<=body.clientWidth+1,"records overflow "+width);
     }
-    get("#record-history summary").click();
+    const history=get("#record-history summary");
+    history.focus();
+    check(w.document.activeElement===history,"history focus");
+    history.click();
     check(get("#record-rivals").textContent.includes("1 L"),"missing opponent");
     check(localStorage.getItem(key)===raw,"viewing records changed the save");
     evidence.push("My room at three sizes");
