@@ -53,6 +53,11 @@ test("preview accepts public GET and HEAD only and refuses metadata and symlinks
     for(const url of ["/"+f,"/"+sourcePath(f)])assert.deepEqual(await request(url),[200,f]);
   }
   assert.equal((await request("/assets/images/AGENTS.md"))[0],404);
+  fs.writeFileSync(path.join(root,"docs","KANBAN.md"),"private");
+  assert.equal((await request("/docs/KANBAN.md"))[0],404);
+  fs.renameSync(path.join(root,"docs"),path.join(root,"notes"));
+  fs.symlinkSync(path.join(root,"notes"),path.join(root,"docs"));
+  assert.equal((await request("/RESEARCH.md"))[0],404);
   fs.renameSync(path.join(root,"assets"),path.join(root,"old"));
   fs.symlinkSync(path.join(root,"old"),path.join(root,"assets"));
   assert.equal((await request("/assets/images/gon.png"))[0],404);

@@ -4,10 +4,10 @@
 
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
-| P0 | | | | M3e · rc.2 round trip passed, broader legacy profiles pending | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
+| P0 | | | Confirm production parity with main · HTML, game script and media | M3e · rc.2 round trip passed, broader legacy profiles pending | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
 | P1 | M3d · Additional drills and mastery |  | | **#8** · Contact, counter readability and physical input · **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
 | P2 |  | |  | M3e · My room records, new-player sessions and touchscreen warning | M3a #5 and M3b #4 merged · Browser placement and reload |
-| P3 | M4c · Defense prototype | | | M4b · Rival notebook and concourse UAT · PR #12 · M4a · Physical touch and fight readability | M4a · Outfitter UAT passed · PR #11 · Floor 200 budget audit · 27 routes |
+| P3 | | M4c · Practice defense after production check | | M4a · Physical touch and fight readability | M4b · #12 merged · automated and browser checks · walkthrough waived · M4a · Outfitter UAT passed · PR #11 · Floor 200 budget audit · 27 routes |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
 | P5 | M6 • Olympia, conditions and venue evaluation | | | | |
 
@@ -15,10 +15,11 @@ Move one milestone to Active after its decision. Verification requires test evid
 
 ## Sprint decisions
 
-### M4b · Player verification · PR #12
+### M4b · Merged at `c1b8cca` · PR #12
 
 - [x] Test unknown signatures, reload, hunter isolation, title and floor changes, rematch movement and unchanged saved data. Chrome checked Medical at three viewport sizes.
-- [ ] Player walkthrough of signature advice, free rematch and lobby dialogue.
+- [x] Compare M4a with M4b at 18, 30 and 48 tick input intervals. All 3,312 simulated bouts matched in pairs.
+- Owner waived the remaining player walkthrough on January 1. Native device verification remains open.
 
 | Order | Card | Acceptance |
 |---|---|---|

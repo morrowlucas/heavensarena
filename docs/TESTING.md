@@ -1,5 +1,7 @@
 # Verification and playtesting
 
+For asset moves, check every image and WAV through both URL layouts on the preview server. Compare the resulting ZIP against `dist/`. The M4a to M4b comparison ran 1,104 bouts per cadence at 18, 30 and 48 with matching paired outputs.
+
 ## M4b · Rival notebook · PR #12
 
 Run node --test tests/rivals.test.cjs. In a disposable career forfeit before a signature executes and check the hidden advice. Then let a signature execute and verify the note after reload. Start and end a Medical rematch. Confirm unchanged Jenny, record, preparation and next ranked opponent. Check Reception, Training and Rankings after promotion, demotion and a first title, then switch hunters.

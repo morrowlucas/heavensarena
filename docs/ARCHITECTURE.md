@@ -1,5 +1,7 @@
 # Technical architecture
 
+`public-files.js` lists published filenames. `source-path.js` maps them to source folders including `docs/` for ARTWORK.md and RESEARCH.md. The preview server accepts both layouts and rejects linked asset directories. The build rewrites JS and CSS paths for the existing flat distribution.
+
 ## M4b · Rival notebook · PR #12
 
 resolveAction marks the ranked match when a physical signature or primary Nen attack executes. Settlement adds optional sawPrimary and event fields to the newest recent record in the existing checkpoint. lastEncounter checks the tracked bout count and looks up a roster entry. Practice enables the opponent AI only for enemy.rematch and leaves careerMatch null.
@@ -30,7 +32,7 @@ M2a adds abilityCues, soundShapes, defended, attackName and resultDetails in gam
 - package.json requires Node 20+. Local audit used 24.24.0. server.js serves the public-files.js manifest on 127.0.0.1 using PORT or 4173. It supplies MIME types, rejects malformed paths and limits requests to GET and HEAD and refuses final symlinks on macOS/Linux. Use it only for development.
 - build.js copies 24 explicit files into dist, including ARTWORK.md and RESEARCH.md. It checks each copy byte for byte. Unexpected files or linked outputs stop the build without removing anything. Build in a clean disposable checkout and compare output against the list. Never publish the project directory. The separate standalone HTML in the parent directory is outside this build.
 - .github/workflows/check.yml runs checkout v4, setup-node v4, node --test tests/*.test.cjs and node build.js on Ubuntu with Node 22 for pushes and pull requests. M1 changes have been tested locally. There is no deployment step.
-- Development and verification are local. The former hosting configuration is historical and no replacement provider has been chosen. The source map below refers to the pre-M1 checkout.
+- Development and verification are local. Every push to `main`, including a merged pull request, automatically deploys to [hxh.addisonserver.com](https://hxh.addisonserver.com/). The source map below refers to the pre-M1 checkout.
 
 ## Source map at ab1a22c
 

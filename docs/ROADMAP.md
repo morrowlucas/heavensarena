@@ -1,8 +1,15 @@
 # Development roadmap
 
+## January 1, 2027 · Next decisions
+
+1. **Production parity.** Confirm the public HTML and game script match the merged build. Check Medical, fighter images and both crowd clips. A successful merge alone does not confirm deployment.
+2. **M4c · Practice title defense.** Let a Floor Master pick between two distinct challengers at the claimed seat. Show each fighting style and the stakes before entry. Verify both fights and exits leave the entire save unchanged. No title loss, deadlines or permanent records without approval.
+3. **Release verification.** Check simultaneous physical inputs, Safari audio, cold start and memory on hardware. Observe five new players entering their first bout and finding the rematch. Fix missed inputs and confusing navigation before v1.0.
+4. **M5 and M6.** Require deterministic offline replay before evaluating multiplayer. Prototype one conditional Nen exhibition before expanding Battle Olympia.
+
 ## M4b · Rival notebook · PR #12
 
-Medical rematches and concourse reactions are in player verification. M4c remains a separate prototype decision. Keep native touch, Safari audio and new-player checks open before a stable release.
+Medical rematches and concourse reactions merged at `c1b8cca` with the remaining player walkthrough waived. Keep native touch, Safari audio and new-player checks open before a stable release.
 
 ## M3e and M4a · Merged
 
@@ -38,7 +45,7 @@ Kept the v1 keys and validated legacy records. Added guarded writes, an in-game 
 - Two tabs changing different fighters retain both, including simultaneous attempts. Same-fighter conflict produces a visible decision with neither version silently discarded. Verify a real browser reload and an old-tab rollback scenario.
 - CI configuration now includes the recovery suite. Local verification is recorded in TESTING.md. No remote deployment or replacement host is in scope.
 
-## Ordered backlog
+## Historical backlog · superseded by the [current board](KANBAN.md)
 
 Effort is relative for one developer. S is a focused adjustment, M spans several existing functions, L requires a broader playtest or infrastructure decision. Impact describes the player consequence.
 

@@ -1,6 +1,6 @@
 # Tower balance retest
 
-**38 of 63 scripted careers earned a title within 70 bouts.** The previous run had 63 of 63. This is a strategy stress test, not a human completion rate. The [retest data](tests/climb-balanced.json) covers 2,927 ranked fights. The shortest was 6.88 game seconds. A failed climb means the script hit the 70-bout limit.
+**38 of 63 scripted careers earned a title within 70 bouts.** The previous run had 63 of 63. This is a strategy stress test, not a human completion rate. The [retest data](../tests/climb-balanced.json) covers 2,927 ranked fights. The shortest was 6.88 game seconds. A failed climb means the script hit the 70-bout limit.
 
 | Strategy | Titles out of 9 | Fights | Losses | No damage taken | Mean seconds |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -21,7 +21,7 @@
 
 ### Reproduce locally
 
-Run `node tests/climb.cjs 3` for the seven strategies below. Run `node tests/climb.cjs 3 reactive` for [nine additional careers](tests/climb-reactive.json) that dodge when the counter has 0.32 seconds remaining or less. All nine cleared in 243 total fights, averaging 10.03 seconds. These extra runs are excluded from the main comparison.
+Run `node tests/climb.cjs 3` for the seven strategies below. Run `node tests/climb.cjs 3 reactive` for [nine additional careers](../tests/climb-reactive.json) that dodge when the counter has 0.32 seconds remaining or less. All nine cleared in 243 total fights, averaging 10.03 seconds. These extra runs are excluded from the main comparison.
 
 **Remaining judgment call.** Fast trained scripts still win consistently. Slower players relying only on strikes may find advanced floors punishing. Check the readability of the counter warning on touchscreens and the difficulty curve with human players before further tuning.
 
@@ -33,7 +33,7 @@ Run `node tests/climb.cjs 3` for the seven strategies below. Run `node tests/cli
 
 ## Setup
 
-Run `node tests/climb.cjs 3` from the game directory on the original build to reproduce the [original bouts](tests/climb-results.json). Each combination of hunter and input strategy used three seeded runs with a fresh in-memory save. The runner advances the combat simulation at 120 Hz, bypassing presentation time. It uses normal inputs, rewards and purchases, reopens the save on arrival at 200, then challenges the default master on floor 230. Each career is capped at 70 fights. Seeds are repeated across strategies, and some fights were identical because the rival never had a chance to act.
+Run `node tests/climb.cjs 3` from the game directory on the original build to reproduce the [original bouts](../tests/climb-results.json). Each combination of hunter and input strategy used three seeded runs with a fresh in-memory save. The runner advances the combat simulation at 120 Hz, bypassing presentation time. It uses normal inputs, rewards and purchases, reopens the save on arrival at 200, then challenges the default master on floor 230. Each career is capped at 70 fights. Seeds are repeated across strategies, and some fights were identical because the rival never had a chance to act.
 
 The pursuit scripts adjust direction every 150 ms. The held strategy holds J throughout. Timed strategies read attack state, distance and immunity. The slower variants wait approximately three seconds before acting, check every 400 ms and occasionally skip an action. They are not models of human skill. Advanced scripts use fighter moves plus situational Gyo, Ko and Ken. Trained scripts also buy all five unique skills as soon as possible. No shared upgrades or cosmetics were bought.
 
