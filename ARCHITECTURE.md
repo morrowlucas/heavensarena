@@ -1,5 +1,11 @@
 # Technical architecture
 
+## M3e · Career records and release readiness · PR #10
+
+Each fighter has ephemeral rankedUses counters. At finish, recordBout derives a new snapshot without mutating the previous baseline. saveCareer writes optional rankedRecord version 1 with the existing settlement. It stores through (career bout number), outcomes, wins by method, streaks, total prizes, seven technique counts, per-rival totals and eight results. Other writes retain the nested record by merging existing fields. No second storage key or migration on read. A gap after play on older clients invalidates the current streak until a new tracked result.
+
+The shared hip calculation also positions jumping kick sparks. Portrait framing skips unchanged style writes. Device rotation uses the interruption path. Preview request IDs cancel stale asynchronous audio tests.
+
 ## v0.9.0-rc.2 · M3d stabilization
 
 strikeReach uses the existing punch countdown. delayCounter reads prior attack history during respond. interruptSession clears lobby movement, combat holds and crowd playback on blur, pagehide and hidden documents. Paused input cannot queue a movement. Backdrop caching retains three canvases and rival frames evict one oldest entry at 24. The ?profile panel reports load time, 120-frame intervals and an RGBA size estimate for these two caches only.

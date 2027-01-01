@@ -17,8 +17,16 @@ jobs:
           path: previous
           persist-credentials: false
       - run: node previous/build.js
+      - name: Check out M2c for pre-coaching save compatibility
+        uses: actions/checkout@v4
+        with:
+          ref: bcc5f1b787cd5894721d4f13fa72c2fd1602108b
+          path: m2c
+          persist-credentials: false
+      - run: node m2c/build.js
       - name: Check onboarding and combat controls in headless Chrome
         timeout-minutes: 5
         run: |
           bash tests/browser-smoke.sh
           bash tests/browser-smoke.sh previous/dist
+          bash tests/browser-smoke.sh m2c/dist m2c

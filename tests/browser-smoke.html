@@ -12,6 +12,7 @@ function check(value, message) {
 }
 game.onload = async () => {
   const w = game.contentWindow;
+  const previous=new URLSearchParams(location.search).get("previous");
   const upgrade=game.getAttribute("src").startsWith("/previous/");
   const get = selector => w.document.querySelector(selector);
   async function visitBuild(path){
@@ -41,13 +42,18 @@ game.onload = async () => {
     const key="nen-arena-careers-v1";
     const id=state().selected;
     check(!localStorage.getItem(key),"expected a fresh profile");
+    let initialJenny=0;
     if(upgrade){
-      check(!get("#record-name"),"expected rc.2");
+      check(!get("#record-name"),"expected previous build");
       for(const s of ['[data-room="desk"]','#room-action','#to-ring','#reset'])get(s).click();
       for(let i=0;i<100 && !localStorage.getItem(key+"-recovery-"+id);i++)
         await new Promise(resolve=>setTimeout(resolve,25));
       const prior=localStorage.getItem(key);
-      check(JSON.parse(prior)?.[id].bouts===1,"rc.2 save");
+      const old=JSON.parse(prior)?.[id];
+      check(old?.bouts===1,"previous save");
+      // M2c paid placement forfeits. Preserve that balance without counting it as new income.
+      initialJenny=old.jenny;
+      check(initialJenny===(previous==="m2c"?152:0),"unexpected starting balance");
       await visitBuild("/?profile");
       check(localStorage.getItem(key)===prior,"upgrade wrote on load");
       check(get("#record-scope").textContent.includes("1 earlier bout"),"legacy scope");
@@ -82,7 +88,7 @@ game.onload = async () => {
       await new Promise(resolve=>setTimeout(resolve,25));
     const raw=localStorage.getItem(key);
     const record=JSON.parse(raw)?.[id];
-    check(record?.bouts===(upgrade?2:1) && record.jenny===0 && record.rankedRecord.losses===1,"placement forfeit settlement");
+    check(record?.bouts===(upgrade?2:1) && record.jenny===initialJenny && record.rankedRecord.earned===0 && record.rankedRecord.losses===1,"placement forfeit settlement");
     for(let i=0;i<2;i++){
       await new Promise(resolve=>{
         game.onload=resolve;
@@ -120,7 +126,7 @@ game.onload = async () => {
       check(localStorage.getItem(key)===raw,"rollback changed data");
       await visitBuild("/");
       check(get("#record-wld").textContent.includes("1 L") && localStorage.getItem(key)===raw,"return after rollback");
-      evidence.push("rc.2 upgrade and read-only rollback");
+      evidence.push(previous+" upgrade and read-only rollback");
     }
     check(!errors.length, errors.join(", "));
     result.textContent="PASS "+evidence.join(" | ");

@@ -1,5 +1,11 @@
 # Game design • Heaven’s Arena
 
+## M3e · Career records and release readiness · PR #10
+
+My room is available from floor one. The hunter’s record distinguishes career results from the ten qualifying wins on floor 200. Wins by KO and TKO are separate. Draws and forfeits break a win streak. A recorded forfeit counts as a loss. Spending never reduces the gross prize counter. The highest floor includes a claimed Master seat, not a temporary fight venue.
+
+An accepted K/L/I cast or G/H/B/N channel counts once, including an interrupted cast. Failed attempts, practice, rehearsal and exhibitions add nothing. Show the eight most recent ranked results, newest first, plus per-opponent totals in last-met order. Older untracked matches remain in the bout count. The ranking system, rewards, AI and unlocks are unchanged.
+
 ## v0.9.0-rc.2 · M3d stabilization
 
 A basic strike shares one extension curve across the hunter and rival renderers. Killua transitions to a kick in the air. These poses do not change collision, range or damage. After repeated basic strikes from floor 100, some defensive rivals can dip a shoulder and delay a guarded counter. WAIT changes to DODGE NOW in the normal window. Move out or jump to avoid spending aura. Placement teaches movement, striking and dodging, then celebrates a win with the earned floor.

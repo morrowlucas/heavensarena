@@ -4,9 +4,9 @@
 
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
-| P0 | | | | Save continuity · synthetic reloads passed, browser upgrade and rollback pending | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
+| P0 | | | | M3e · rc.2 round trip passed, broader legacy profiles pending | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
 | P1 | M3d · Additional drills and mastery |  | | **#8** · Contact, counter readability and physical input · **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
-| P2 |  | |  | Human touchscreen check of gold warning | M3a #5 and M3b #4 merged · Browser placement and reload |
+| P2 |  | |  | M3e · My room records, new-player sessions and touchscreen warning | M3a #5 and M3b #4 merged · Browser placement and reload |
 | P3 | M4a · Spending and previews → M4b · Rival memory → M4c · Defense prototype | | | | Existing trees and seat selection |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
 | P5 | M6 • Olympia, conditions and venue evaluation | | | | |
@@ -14,6 +14,15 @@
 Move one milestone to Active after its decision. Verification requires test evidence, a playable walkthrough and updated docs. Verified means checked on the named build. Release status is tracked separately in CHANGELOG.md.
 
 ## Sprint decisions
+
+### M3e · PR #10 · In verification
+
+- [x] P0 · Regression tests for old saves, conflicts, settlement retries, streak gaps and individual hunters. Chrome checked an rc.2 upgrade, two reloads and read-only rollback.
+- [x] P1 · Automated spark position, delayed preview cancellation, rotation pause and redundant portrait write checks. Compare 3,312 scripted bouts with rc.2.
+- [x] P2 · Add career records, ranked history and a first-fight pointer. Exercise My room at three browser sizes.
+- [ ] P1 · Check Safari speakers, physical multi-touch and rotation, kick contact, real frame time and memory. Include slower Gon players in the timing review.
+- [ ] P2 · Run five unassisted placement sessions. Check whether players find Training and their record. Verify the record by keyboard and screen reader.
+- [ ] Release · Review PR #10, rerun packaging on the exact release revision and keep stable promotion behind the open checks.
 
 **v0.9.0-rc.2 · Candidate verification** — PRs #4–8 merged. C1, C2 and C3 implemented. Verify with five new players, physical touch and Safari audio before stable promotion. Keep remaining mastery and drill work in backlog. Placement forfeits now pay zero.
 
@@ -28,7 +37,7 @@ Sizes estimate engineering and verification effort relative to each other. S mea
 - [ ] P1 · Verify airborne contact and delayed counters with human players. Compare slow reactions against the 48-tick matrix before tuning.
 - [ ] P1 · Native Safari audio, simultaneous physical touch, rotation and frame and memory measurements. Record device and browser.
 - [ ] P2 · Run five unassisted placement sessions. Record whether players find Training and understand placement.
-- [ ] Release · Recheck packaged files and checksums against the exact candidate before tagging.
+- [x] Release · rc.2 package and checksums verified through the publishing workflow.
 
 ### Release checks before new scope
 

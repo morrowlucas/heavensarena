@@ -1,5 +1,9 @@
 # Change history
 
+## M3e · Career records and release readiness · PR #10
+
+Unreleased. Added ranked records to My room, including legacy coverage notes and recent opponents. Updated the first-fight tip, airborne kick spark position, rotation pause and audio preview cancellation. Reduced redundant portrait layout writes. Added paired balance comparisons and disposable Chrome upgrade checks. No hosting, asset, economic or combat-rule changes.
+
 ## v0.9.0-rc.2
 
 PR #8 aligns strike poses, adds a delayed defensive counter, clarifies placement, clears interrupted controls and bounds canvas caching. CI exercises placement and reloads in Chrome. No save format or asset changes.

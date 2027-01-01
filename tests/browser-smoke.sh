@@ -21,6 +21,6 @@ for attempt in {1..40}; do
 done
 kill -0 "$server"
 "${CHROME:-google-chrome}" --headless --user-data-dir="$tmp/profile" --disable-background-networking \
-  --virtual-time-budget=9000 --dump-dom http://127.0.0.1:48971/browser-smoke.html >"$tmp/report"
+  --virtual-time-budget=9000 --dump-dom "http://127.0.0.1:48971/browser-smoke.html?previous=${2:-rc.2}" >"$tmp/report"
 grep 'id="result"' "$tmp/report"
 grep -q '<pre id="result">PASS ' "$tmp/report"

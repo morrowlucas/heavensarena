@@ -1,5 +1,17 @@
 # Balance baseline • ab1a22c
 
+## M3e · Career records and release readiness · PR #10
+
+No changes to damage, movement, timing, payouts or AI. Compared 1,656 cases per revision against rc.2 using eight seeds per matchup, three hunters, two exhibition opponents and all 21 seats at three cadences. The combat traces matched. Player wins below are scripted checks, not human win rates.
+
+| Decision interval in ticks | Exhibition wins / 48 | Master wins / 504 | Master wins by Gon / Killua / Hisoka |
+|---|---:|---:|---|
+| 18 | 44 | 463 | 133 / 168 / 162 |
+| 30 ± 10 | 41 | 424 | 117 / 153 / 154 |
+| 48 | 36 | 307 | 69 / 130 / 108 |
+
+At the slow cadence Gon won 69 of 168 seat bouts against Killua’s 130 of 168. Test missed charge windows and punish timing with human players before changing either kit. Each reactive climb with seed 73 reached Master in 27 bouts.
+
 ## v0.9.0-rc.2 · M3d stabilization
 
 A non-heavy guarded reply by a guard, counter or master style after repeated strikes has a 32% chance to add 180 ms from floor 100. This roll occurs only if the opponent has already chosen a qualifying response. No input prediction, new damage or reduced dodge window. Practice and exhibition are excluded.
