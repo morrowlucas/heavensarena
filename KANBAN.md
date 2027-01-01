@@ -5,7 +5,7 @@
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
 | P0 | | | | | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
-| P1 | M3d · Mix-ups and mastery | M3c · C1 and C2 | | **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
+| P1 | M3d · Mix-ups and mastery | M3c · C1 and C2 | **M3b · Audio UAT failed on localhost** | **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
 | P2 |  | | M3a • Copilot onboarding · M3b • Artwork recovery and profiling | Human touchscreen check of gold warning | Browser placement and reload |
 | P3 | M4a · Spending and previews → M4b · Rival memory → M4c · Defense prototype | | | | Existing trees and seat selection |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
@@ -60,6 +60,8 @@ All cards below are proposals. Only C1 and C2 are ready for approval. Sizes esti
 **Capacity rule** — Select at most two core cards per proposed sprint. Move remaining candidates forward after review. Defer new currencies, paid services, online rankings and additional venues until the current combat and progression goals have evidence.
 
 ## M3b • Draft PR #4
+
+- [ ] **P1 · UAT failed — no audible output on localhost.** Player report. Recheck Safari after a deliberate game interaction with sound enabled. Verify actual output for punches, all three signature abilities and crowd reactions. Test independent mute controls, reload and resume. Require an audible local retest before closing.
 
 - [x] Missing hunter artwork can be retried without reloading. Ranked entry verified in browser.
 - [ ] Profile startup, mobile camera, frame timing, strike contact and audio controls. Review counter cues and touch access.
