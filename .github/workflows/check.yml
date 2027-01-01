@@ -10,3 +10,6 @@ jobs:
           node-version: 22
       - run: node --test tests/*.test.cjs
       - run: node build.js
+      - name: Check onboarding and combat controls in headless Chrome
+        timeout-minutes: 2
+        run: bash tests/browser-smoke.sh

@@ -653,7 +653,10 @@ function channel(key){
   toast(move.name+" · "+move.hint);
 }
 // Subtracting 1/120 repeatedly can leave a few extra trillionths at the boundary.
-function counterPrompt(attack){return enWindow(attack)?"DODGE NOW":"GUARDED";}
+function counterPrompt(attack){
+  if(attack.feint && attack.t>.4)return "WAIT";
+  return enWindow(attack)?"DODGE NOW":"GUARDED";
+}
 function enWindow(attack){return !!attack && attack.t<=.35+1e-9;}
 function senses(f,other){
   return f.artKey==="n" && Math.hypot(f.x-other.x,f.y-other.y)<=205;
@@ -1401,7 +1404,7 @@ hall.onpointerdown=e=>{
 $("#interact").onclick=()=>interact();
 $("#exit-room").onclick=()=>changeScene(null);
 hall.onblur=()=>traveler.held.clear();
-addEventListener("blur",stopWalking);
+
 const walkKeys={arrowup:"w",arrowdown:"s",arrowleft:"a",arrowright:"d",w:"w",a:"a",s:"s",d:"d"};
 function walkKey(e){
   if(!walkable()||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.("select,input,textarea,dialog"))return false;
@@ -2697,7 +2700,7 @@ addEventListener("keydown", (e) => {
   }
 });
 function holdControl(id,k){
-  if(heldInputs.has(id))return;
+  if(mode==="paused" || heldInputs.has(id))return;
   heldInputs.set(id,k);
   if(!keys.has(k)){
     keys.add(k);
@@ -2715,18 +2718,23 @@ function releaseControls(){
   keys.clear();
 }
 addEventListener("keyup", (e) => releaseControl("key:"+(e.code||e.key)));
-addEventListener("blur", () => {
+function interruptSession(){
+  stopWalking();
   releaseControls();
   if (mode === "playing") togglePause();
-});
+}
+addEventListener("blur", interruptSession);
+addEventListener("pagehide", interruptSession);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && mode === "playing") togglePause();
+  if (document.hidden) interruptSession();
 });
 document.querySelectorAll("[data-key]").forEach((b) => {
   b.onpointerdown = (e) => {
     e.preventDefault();
     recoverSound();
-    b.setPointerCapture(e.pointerId);
+    if(mode==="paused")return;
+    try { b.setPointerCapture(e.pointerId); }
+    catch { return; } // Never latch a hold if the pointer already disappeared.
     holdControl(e.pointerId,b.dataset.key);
   };
   b.onpointerup = (e) => {releaseControl(e.pointerId);recoverSound();};
@@ -2863,6 +2871,7 @@ function planResponse(f,kind){
   const chance=.17+pressure*2+(defensive ? .12 : 0)+(repeated ? .4 : 0);
   if(f.replyRest<=0 && (f.chain>=3 || Math.random()<chance)){
     f.reply=1.4+f.stun;
+    f.repeatedStrike=repeated;
     f.retreat=0;
     // Heavy punishes become gradually more common, never a guaranteed response.
     const heavyChance=Math.min(.84,Math.max(0,(pressure-.048)*10));
@@ -2872,6 +2881,13 @@ function planResponse(f,kind){
     f.retreat=.32+Math.random()*.22;
     aiTimer=Math.max(f.stun,.46+Math.random()*.25-pressure);
   }
+}
+// A defensive rival can sell a shoulder fake after a string of landed jabs.
+// Decide from past hits only. Never shorten the final dodge window.
+function delayCounter(f){
+  return !practice && careerMode && careerMatch?.floor>=100 &&
+    f.repeatedStrike && f.chain>=2 && !f.heavy &&
+    ["guard","counter","master"].includes(f.rival?.style) && Math.random()<.32;
 }
 function respond(f,d){
   if(f.reply<=0 || f.pull || f.stun>0 || f.attack)return false;
@@ -2884,17 +2900,18 @@ function respond(f,d){
     aiTimer=.99;
     return true;
   }
-  const wind=.57-f.pressure;
+  const feint=delayCounter(f);
+  const wind=.57-f.pressure+(feint ? .18 : 0);
   f.stance=0;
   f.focus=0;
   f.reply=0;
   f.chain=0;
   f.windup=wind;
-  f.attack={kind:"strike",counter:true,t:wind,range:154,damage:f.heavy?20:12};
+  f.attack={kind:"strike",counter:true,feint,t:wind,range:154,damage:f.heavy?20:12};
   f.pose=wind+.19;
   f.replyRest=2.65-f.pressure*5;
   aiTimer=wind+(seasoned(f) ? .38 : 1);
-  toast(f.heavy?"HEAVY COUNTER · Dodge or jump":"COUNTER · Dodge or step away");
+  toast(feint?"DELAYED COUNTER · Wait for DODGE NOW":f.heavy?"HEAVY COUNTER · Dodge or jump":"COUNTER · Dodge or step away");
   return true;
 }
 function attackName(f,a){
@@ -4551,6 +4568,11 @@ function ease(value) {
   return t * t * (3 - 2 * t);
 }
 
+// A connected strike starts hit-stop at full extension (0.176 s left).
+// On a miss the arm still travels out, then recovers without a contact freeze.
+function strikeReach(remaining){
+  return ease((.23-remaining)/.052)*ease(remaining/.15);
+}
 function drawGon(parts, f, stride, charge, hit, land) {
   const progress = charge ? ease(1 - f.attack.t / f.attack.total) : 0;
   const airborne = f.y > 0;
@@ -4562,7 +4584,7 @@ function drawGon(parts, f, stride, charge, hit, land) {
     f.attack?.kind === "strike" ? ease(1 - f.attack.t / f.windup) : 0;
   const punchTime = 0.23 - f.punch;
   const follow =
-    f.punch > 0 ? ease(punchTime / 0.052) * ease(f.punch / 0.15) : 0;
+    strikeReach(f.punch);
   const cock = f.punch > 0 ? 1 - ease(punchTime / 0.052) : windup;
   const run = f.runBlend * (1 - tuck);
   const lean = run * f.runDirection * f.face;
@@ -4783,6 +4805,12 @@ function drawHunterCel(f,step,reach,charge){
     if(mage && front){wx-=28*(1-run);wy+=39*(1-run);ex-=6*(1-run);}
     if(mage && !front){wy+=8*(1-run);wx+=4*(1-run);}
     if(charge&&!mage){ex=front?-21:17;wx=front?19:39;wy=-12-cast*7;}
+    if(f.attack?.kind==="strike"){
+      const load=ease(1-f.attack.t/f.windup);
+      wx-=(front?6:19)*load;
+      wy-=(front?12:5)*load;
+      ex-=(front?4:12)*load;
+    }
     if(!front){ex+=(44-ex)*punch;ey+=(-50-ey)*punch;wx+=(79-wx)*punch;wy+=(-48+lean*70-wy)*punch;}
     if(front&&punch){ex-=18*punch;wx-=30*punch;wy+=27*punch;}
     if(f.stun){wx-=22;wy+=26;}
@@ -4923,7 +4951,7 @@ function drawFighter(f) {
   const bob = reduced
     ? 0
     : Math.sin(clock * 4) * (1 - f.runBlend) * 1.4 + gait * 4;
-  const rush = f.punch > 0 ? Math.sin((Math.PI * f.punch) / 0.23) : 0;
+  const rush = strikeReach(f.punch);
   ctx.save();
   const spring = ease(f.lunge / 0.17);
   const tired = reduced ? 0 : Math.max(0,1-f.hp/(f.maxHp*.42));
@@ -4936,7 +4964,8 @@ function drawFighter(f) {
   if (!reduced && !f.knockdown) {
     const breath = tired*(.5+.5*Math.sin(clock*7));
     const wind = f.attack?.kind === "strike" ? Math.sin(Math.PI*f.attack.t/f.windup) : 0;
-    ctx.rotate(.065*tired-.09*wind+.055*spring);
+    const fake=f.attack?.feint ? Math.sin(Math.PI*Math.min(1,(f.windup-f.attack.t)/.18)) : 0;
+    ctx.rotate(.065*tired-.09*wind+.055*spring+.095*fake);
     ctx.scale(1+.035*wind,1-.055*wind-.035*breath);
   }
   if (f.knockdown <= 0) ctx.rotate(recoil * f.impactDirection * f.face * 0.16);
@@ -5005,7 +5034,7 @@ function drawFighter(f) {
     else if (f.id === "gon")
       drawGon(a, f, stride, charge, f.punch > 0 ? 0 : hit, land);
     else if(typeof Path2D==="function"){
-      const extension=f.punch>0 ? Math.min(1,f.punch/.14) : f.release>.77 && f.lastMove!==2 ? (f.release-.77)/.23 : 0;
+      const extension=f.punch>0 ? rush : f.release>.77 && f.lastMove!==2 ? (f.release-.77)/.23 : 0;
       wrist=drawHunterCel(f,stride,extension,charge);
     }else {
       const seq = f.stun

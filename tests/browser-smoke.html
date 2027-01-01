@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Arena browser checks</title>
+<pre id="result">Waiting for artwork</pre>
+<iframe id="game" width="390" height="844" src="/?profile"></iframe>
+<script>
+const game = document.querySelector("#game");
+const result = document.querySelector("#result");
+const errors = [];
+function check(value, message) {
+  if (!value) throw Error(message);
+}
+game.onload = async () => {
+  const w = game.contentWindow;
+  const doc = w.document;
+  const get = selector => doc.querySelector(selector);
+  const state = () => w.NenArena.snapshot();
+  w.addEventListener("error", e => errors.push(e.message));
+  const evidence = [];
+  function visible(selector) {
+    const el = get(selector);
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width/2, y = r.top + r.height/2;
+    check(r.width && r.height && el.contains(doc.elementFromPoint(x,y)),
+      selector+" unreachable at "+w.innerWidth+"x"+w.innerHeight+" "+JSON.stringify(r));
+  }
+  try {
+    for (let i=0; i<150 && get("#to-ring").disabled; i++)
+      await new Promise(resolve => setTimeout(resolve, 40));
+    check(!get("#to-ring").disabled, get("#art-message").textContent);
+    evidence.push(get("#profile").textContent);
+    for (const selector of ['[data-room="desk"]','#room-action','#career-guide-dismiss','#to-ring']) {
+      get(selector).scrollIntoView({block:"center"});
+      visible(selector);
+      get(selector).click();
+    }
+    check(state().mode==="playing","placement start");
+    for (const [width,height] of [[390,844],[844,390],[1366,768]]) {
+      game.width=width;
+      game.height=height;
+      await new Promise(resolve => setTimeout(resolve, 30));
+      check(w.innerWidth===width,"viewport resize");
+      for (const id of ["#key-a","#key-d","#key-j","#key-space","#pause"]) visible(id);
+      w.dispatchEvent(new w.Event("blur"));
+      check(state().mode==="paused","blur pause");
+      visible("#start");
+      get("#start").click();
+      check(state().mode==="playing","resume");
+      evidence.push(width+"x"+height);
+    }
+    check(!errors.length, errors.join(", "));
+    result.textContent="PASS "+evidence.join(" | ");
+  } catch (error) {
+    result.textContent="FAIL "+error.message+" "+evidence.join(" | ");
+  }
+};
+</script>
