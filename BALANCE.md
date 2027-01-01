@@ -114,3 +114,7 @@ Seed 73, 70-bout cap, three hunters per strategy. Each cell gives a title or cap
 | Slow trained | title 6 | title 3 | title 0 |
 
 12 of 21 careers reached a title in 978 total fights. [Earlier benchmark](PLAYTEST.md) reported 38/63 with three seeds. These runs share a seed and must not be pooled as independent trials. They measure AI exploitation under scripted input, not player skill or PvP fairness. Only Killua cleared timed basics here. All trained fast scripts went undefeated. Test multiple seeds, all seats and human reaction times before any nerf.
+
+## M3b local combat and input pass
+
+Feedback only. Counter text follows the existing En window. Damage, range, simulation timing and aura costs are unchanged.

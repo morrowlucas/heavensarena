@@ -16,3 +16,7 @@ Single-player state is wholly client controlled. There are no account credential
 Storage keys are `nen-arena-careers-v1` (hunter records), `nen-arena-lobby-v1` (selected fighter), `nen-wins` `nen-crowd-muted` and `nen-sfx-muted`. See [MDN on origin-scoped persistence](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) and [change notifications to other tabs](https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event). A notification alone cannot serialize two writes. Test overlapping and sequential operations. A pre-upgrade tab may still write the old format. Close old builds before updating. New localStorage keys use the career key followed by `-recovery-`. The original key suffix stores the initial pre-upgrade bytes, each hunter ID stores a latest checkpoint, and choice-UUID records retain competing versions on explicit resolution. An old build can bypass the lock. A later load detects a mismatch against an intact checkpoint and offers comparison. These copies share browser quota and origin with the game. They are neither encrypted nor cloud backups. Clearing site data removes them. Recovery downloads contain personal gameplay history and should stay private.
 
 Never copy a real player profile into tests, publish environment files or print credentials. Keep fixtures synthetic. Avoid clearing storage during repair. No production account system, paid service or destructive migration is approved.
+
+## M3b local combat and input pass
+
+Frame samples stay in memory. No telemetry, save changes or external dependencies.

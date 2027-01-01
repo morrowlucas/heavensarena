@@ -1,6 +1,10 @@
 # Development roadmap
 
-## M2c in progress
+## M3b local progress
+
+M2c merged. M3a is separate. M3b artwork recovery verified locally, profiling and device checks remain.
+
+## M2c history
 
 M2b merged. M2c has two decision cadences, replayable action traces, a shared build and preview manifest, and local AI tuning. Killua’s timing gap narrowed in scripted tests. Check human and touch play before another balance pass.
 
@@ -55,3 +59,7 @@ Original regression — Hisoka vs Juno Crest, floor 209, Safari desktop at appro
 ## Decisions
 
 M1 and M2a are complete locally. M2b is merged and M2c is in verification. Major redesigns, online services, paid infrastructure, hosting changes and destructive migrations still require approval.
+
+## M3b local combat and input pass
+
+M3b browser profiling and warning pass complete locally. Keep device verification and strike contact ahead of M3c.
