@@ -48,6 +48,25 @@ game.onload = async () => {
       check(state().mode==="playing","resume");
       evidence.push(width+"x"+height);
     }
+    // A placement forfeit is a real Web Locks write in the disposable profile.
+    const key="nen-arena-careers-v1";
+    check(!localStorage.getItem(key),"expected a fresh profile");
+    const id=state().selected;
+    get("#reset").click();
+    for(let i=0;i<100 && !localStorage.getItem(key);i++)
+      await new Promise(resolve=>setTimeout(resolve,25));
+    const raw=localStorage.getItem(key);
+    const record=JSON.parse(raw)?.[id];
+    check(record?.bouts===1 && record.jenny===0,"placement forfeit settlement");
+    for(let i=0;i<2;i++){
+      await new Promise(resolve=>{
+        game.onload=resolve;
+        w.location.reload();
+      });
+      check(state().selected===id && localStorage.getItem(key)===raw,"career changed on reload");
+      check(game.contentDocument.querySelector("#room-status").textContent.includes("1 bout"),"missing recap");
+    }
+    evidence.push("two reloads, zero reward");
     check(!errors.length, errors.join(", "));
     result.textContent="PASS "+evidence.join(" | ");
   } catch (error) {

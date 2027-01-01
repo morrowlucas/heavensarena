@@ -654,7 +654,7 @@ function channel(key){
 }
 // Subtracting 1/120 repeatedly can leave a few extra trillionths at the boundary.
 function counterPrompt(attack){
-  if(attack.feint && attack.t>.4)return "WAIT";
+  if(attack.feint && !enWindow(attack))return "WAIT";
   return enWindow(attack)?"DODGE NOW":"GUARDED";
 }
 function enWindow(attack){return !!attack && attack.t<=.35+1e-9;}
@@ -2721,6 +2721,7 @@ addEventListener("keyup", (e) => releaseControl("key:"+(e.code||e.key)));
 function interruptSession(){
   stopWalking();
   releaseControls();
+  stopCrowdSound();
   if (mode === "playing") togglePause();
 }
 addEventListener("blur", interruptSession);
@@ -3866,7 +3867,8 @@ function finish(forced) {
     $("#career-followup").textContent =
       `Next: ${guidance.objective} ${guidance.milestone} ${training}`.trim();
     showOverlay(
-      forced ? "Bout forfeited" : win ? "Victory" : draw ? "Draw" : "Defeat",
+      forced ? "Bout forfeited" : win && placement ? "Placement won · Floor "+next.floor :
+        win ? "Victory" : draw ? "Draw" : "Defeat",
       (next.floor!==careerMatch.floor && careerMatch.floor!==1?"Floor "+careerMatch.floor+" → "+next.floor+" · ":"")+careerMessage,
       next.wins === 10 && !next.master ? "CHALLENGE FLOOR MASTER" : "NEXT BOUT",
     );
@@ -4763,7 +4765,10 @@ function drawHunterCel(f,step,reach,charge){
   const band=mage?"#ef2775":"#27385c";
   const extended=mage&&(enemy.pull?.source===f||player.pull?.source===f);
   const cast=charge ? ease(1-f.attack.t/f.attack.total) : 0;
-  const punch=Math.max(reach,extended ? .96 : 0,charge&&mage&&f.attack.i===0?cast:0);
+  // Blend a jumping basic strike into the existing two-link leg rig.
+  // Fade to the grounded pose near landing, without moving the collision box.
+  const kick=f.id==="killua" && f.punch>0 ? reach*ease(f.y/32) : 0;
+  const punch=Math.max(reach-kick,extended ? .96 : 0,charge&&mage&&f.attack.i===0?cast:0);
   const lean=(mage?-.05:.18)*(1-run)+run*(mage ? .29 : .52)+(f.dodge>0 ? .22 : 0)+punch*.18-f.stun*.38;
   ctx.save();
   ctx.lineJoin="round";
@@ -4771,9 +4776,11 @@ function drawHunterCel(f,step,reach,charge){
   const hip=-90+(mage?-4:5)*(1-run)+run*10+jump*8;
   // Solve the knee position from the planted foot and the moving hip.
   for(const side of [-1,1]){
-    const x=side*9, ankle=side*((mage?19:34)*(1-run)+step*stepDistance(f)*.5+18*jump);
+    const x=side*9, extend=side>0 ? kick : 0;
+    const stance=side*((mage?19:34)*(1-run)+step*stepDistance(f)*.5+18*jump);
+    const ankle=stance+(89-stance)*extend;
     const lift=Math.max(0,side*Math.sin(f.walk+Math.PI/2))*run*30+jump*(side<0?35:15);
-    const y=-10-lift, dx=ankle-x, dy=y-hip;
+    const y=(-10-lift)*(1-extend)+(hip+15)*extend, dx=ankle-x, dy=y-hip;
     const distance=Math.hypot(dx,dy), bend=Math.sqrt(Math.max(0,44*44-distance*distance/4));
     const kneeX=(ankle+x)/2+dy*bend/distance, kneeY=(y+hip)/2-dx*bend/distance;
     function segment(ax,ay,bx,by,draw){
@@ -4786,7 +4793,7 @@ function drawHunterCel(f,step,reach,charge){
       cel("M-9 22 L8 21 L7 43 L-7 43Z",mage?"#37304b":"#453782");
       cel("M-10 19 L9 18 L8 25 L-9 26Z",band,1.2);
     });
-    ctx.save();ctx.translate(ankle,y);ctx.rotate(lift*.016);
+    ctx.save();ctx.translate(ankle,y);ctx.rotate(lift*.016*(1-extend)-1.25*extend);
     cel("M-7 -5 L6 -6 L11 0 Q24 3 20 9 L-8 9Z",mage?"#302438":"#493896");
     line(-6,7,19,7,mage?"#9b739b":"#e2ddff",2);
     line(3,-2,10,2,"#dcbced",1.6);ctx.restore();
@@ -5513,7 +5520,7 @@ function rivalFrame(rival, design, pose) {
     }
   }
   g.putImageData(pixels,0,0);
-  if (rivalFrames.size >= 24) rivalFrames.clear();
+  if (rivalFrames.size >= 24) rivalFrames.delete(rivalFrames.keys().next().value);
   rivalFrames.set(key,frame);
   return frame;
 }
@@ -6126,6 +6133,8 @@ function paintBackdrop(venue) {
     ctx = backdrop.getContext("2d");
     drawArenaBackdrop(venue);
     ctx = foreground;
+    // Each full-size backdrop uses about 2.56 MiB of RGBA pixels.
+    if(arenaBackdrops.size>=3)arenaBackdrops.delete(arenaBackdrops.keys().next().value);
     arenaBackdrops.set(key, backdrop);
   }
   ctx.drawImage(arenaBackdrops.get(key), 0, 0);
@@ -6500,6 +6509,14 @@ function drawContact(effect) {
 // Local opt-in diagnostics. Sample raw render intervals before simulation clamping.
 const profiling=window.location?.search==="?profile";
 const intervals=[];
+let readyMs=0;
+function cachedCanvasMiB(){
+  let pixels=0;
+  for(const cache of [arenaBackdrops,rivalFrames]){
+    for(const canvas of cache.values())pixels+=canvas.width*canvas.height;
+  }
+  return (pixels*4/1048576).toFixed(1);
+}
 function sampleFrame(now){
   if(mode!=="playing"||intro>0||document.hidden||!last){
     intervals.length=0;
@@ -6508,7 +6525,7 @@ function sampleFrame(now){
   intervals.push(now-last);
   if(intervals.length===120){
     intervals.sort((a,b)=>a-b);
-    $("#profile").textContent="120 frames · median "+intervals[59].toFixed(1)+" ms · p95 "+intervals[113].toFixed(1)+" ms";
+    $("#profile").textContent="Ready "+readyMs+" ms · Backdrop and rival pixels ~"+cachedCanvasMiB()+" MiB · 120 frames · median "+intervals[59].toFixed(1)+" ms · p95 "+intervals[113].toFixed(1)+" ms";
     intervals.length=0;
   }
 }
@@ -6569,7 +6586,10 @@ async function prepareFighters(){
       roster();
       return;
     }
-    if(profiling)$("#profile").textContent="Fighters ready "+Math.round(performance.now())+" ms";
+    if(profiling){
+      readyMs=Math.round(performance.now());
+      $("#profile").textContent="Fighters ready "+readyMs+" ms";
+    }
     gate(false);
     status.hidden=true;
     message.textContent="";
