@@ -1668,7 +1668,8 @@ body {display:grid;place-items:center;background:radial-gradient(ellipse at top,
   #arena-view .overlay .primary,#arena-view #back-lobby {padding:5px 10px;margin:2px}
   #arena-view .overlay>* {flex-shrink:0}
 }
-#sfx-volume {background:#21352f;color:var(--lime);border:1px solid #71805c;padding:6px 12px;border-radius:4px}
+#audio-status {font-size:13px;color:#efdfb6;margin:6px 0}
+#test-audio,#sfx-volume {background:#21352f;color:var(--lime);border:1px solid #71805c;padding:6px 12px;border-radius:4px}
 @media(max-height:520px) and (orientation:landscape){
   #arena-view .deck button {gap:3px}
   #arena-view .deck button small {font-size:9px}
@@ -1679,3 +1680,8 @@ body {display:grid;place-items:center;background:radial-gradient(ellipse at top,
 .lesson:hover,.lesson:focus-visible,#counter-drill:hover {background:#304c45;color:white}
 #counter-drill[hidden],#drill[hidden]{display:none}
 @media(max-height:520px){#drill,#counter-drill{font-size:10px;margin:1px;padding:2px}}
+button[data-key] { touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (max-width:620px) and (orientation:portrait) {
+  #arena-view .hud {inset:16px 8px auto}
+  #arena-view #drill, #arena-view #counter-drill {min-height:36px}
+}

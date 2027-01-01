@@ -43,3 +43,11 @@ Added standing instructions, implementation register, opponent index, balance re
 ## Production observed
 
 Netlify deploy 6b31cd5db4e777ef1525db6a served the older career interface. No confirmed Git revision mapping. See [release differences](CURRENT_STATE.md).
+
+## M3b local audio recovery
+
+Added Controls → Test sound, independent channel feedback, recovery from interrupted browser audio and retry for missing crowd clips. Three audio regression tests cover recovery, mute settings and blocked playback. Local M3b passed 121 tests. A temporary combination with PR #5 passed 129 tests. Safari UAT remains open.
+
+## M3b local combat and input pass
+
+Deferred 8,340,033 bytes of room art until first use. Corrected early dodge prompts, touch cancellation and portrait HUD clipping. Added local timing diagnostics.

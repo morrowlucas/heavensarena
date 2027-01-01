@@ -5,7 +5,7 @@
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
 | P0 | | | | | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
-| P1 | M3d · Mix-ups and mastery | M3c · C1 and C2 | **M3b · Audio UAT failed on localhost** | **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
+| P1 | M3d · Mix-ups and mastery | M3c · C1 and C2 | M3c · C3 scheduled | **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
 | P2 |  | | M3a • Copilot onboarding · M3b • Artwork recovery and profiling | Human touchscreen check of gold warning | Browser placement and reload |
 | P3 | M4a · Spending and previews → M4b · Rival memory → M4c · Defense prototype | | | | Existing trees and seat selection |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
@@ -17,7 +17,7 @@ Move one milestone to Active after its decision. Verification requires test evid
 
 **Finish M3a and M3b first.** Keep onboarding with Copilot. Keep recovery, performance and combat readability in [PR #4](https://github.com/morrowlucas/heavensarena/pull/4). The first proposed follow-up is **M3c · Learn from a loss**. Let a player see why an attack failed, practice one response and return to the same point in their career.
 
-All cards below are proposals. Only C1 and C2 are ready for approval. Sizes estimate engineering and verification effort relative to each other. S means one contained change, M spans systems, L needs a prototype and a separate decision. Keep one active card per contributor. A reproducible save loss or duplicate payout interrupts the sprint.
+C3 is scheduled by player request. C1 and C2 are ready for approval. Sizes estimate engineering and verification effort relative to each other. S means one contained change, M spans systems, L needs a prototype and a separate decision. Keep one active card per contributor. A reproducible save loss or duplicate payout interrupts the sprint.
 
 ### Release checks before new scope
 
@@ -25,12 +25,13 @@ All cards below are proposals. Only C1 and C2 are ready for approval. Sizes esti
 - [ ] **P1 · Human timing check · M** — Pair the M2c simulations with three hunters on keyboard and physical touch. Record missed inputs, time to first damage, guarded counters recognized and whether players can explain a loss. Repeat each matchup with sides swapped where available. Investigate device-specific misses before adjusting fighter stats.
 - [ ] **P2 · Interrupted play · S** — Hold movement, open help, switch apps, rotate and return. Check pause, pointer cancellation and two simultaneous touches. Require no stuck movement, accidental attack, forfeit or hidden resume button. File reproducible failures under M3b.
 
-### Ready for approval · M3c
+### M3c · Sprint scope
 
 | Card | Why it matters | Smallest playable change and acceptance test |
 |---|---|---|
 | **C1 · P1 · Why did I miss? · S** | An interrupted charge and a protected rival require different responses. | Add one optional explanation to the existing result panel using the last relevant combat event. Distinguish block, dodge, protection, interruption and range. Show no diagnosis when evidence is absent. Verify one fixture per reason plus an uneventful forfeit. |
 | **C2 · P1 · Rehearse the answer · M** | Turn the explanation into a useful next move. | From C1 open the existing dojo with the current hunter. Use T for guarded counters, R for timing and the existing lesson for spacing. Show the goal and a return action. The original result, career record, Jenny and preparation days must survive three retries unchanged. |
+| **C3 · P1 · More frequent enemy dodges · M · Scheduled** | Give rivals more chances to evade predictable attacks while leaving openings for a delayed strike. | Compare identical seeded bouts with M3b for each hunter and floor band. Target 15–25% more successful enemy dodges per 100 incoming attacks overall, with an increase for each hunter. Include ordinary strikes and charged abilities. Preserve aura costs, cooldowns and vulnerability after a dodge. Check placement difficulty and keep median bout duration within 10% of baseline. |
 
 **Sprint review** — Give five first-time testers a loss scenario without instructions. Target four who can identify the cause, open the appropriate drill and return unassisted. Record actual observations, including failed attempts. If the target is missed, revise this flow before adding more prompts. Use manual notes with consent, no tracking service.
 
@@ -61,7 +62,7 @@ All cards below are proposals. Only C1 and C2 are ready for approval. Sizes esti
 
 ## M3b • Draft PR #4
 
-- [ ] **P1 · UAT failed — no audible output on localhost.** Player report. Recheck Safari after a deliberate game interaction with sound enabled. Verify actual output for punches, all three signature abilities and crowd reactions. Test independent mute controls, reload and resume. Require an audible local retest before closing.
+- [ ] **P1 · UAT failed — no audible output on localhost.** Local recovery implemented. Recorded impact and crowd output in the in-app browser using Test sound. Recheck Safari after a deliberate game interaction with sound enabled. Verify actual output for punches, all three signature abilities and crowd reactions. Test independent mute controls, reload and resume. Require an audible local retest before closing.
 
 - [x] Missing hunter artwork can be retried without reloading. Ranked entry verified in browser.
 - [ ] Profile startup, mobile camera, frame timing, strike contact and audio controls. Review counter cues and touch access.
@@ -130,3 +131,8 @@ Preserve for later evaluation — evolving rival moves, dialogue and streaks, ca
 - [x] Replayed 63 benchmark careers and nine additional reactive careers. All 57 regression tests passed.
 
 [Before-and-after results and remaining caveats](PLAYTEST.md)
+
+## M3b local combat and input pass
+
+- [x] Browser practice pass, directional counter warning, independent input holds, room loading and 120-frame samples.
+- [ ] Physical touch, Safari sound, device cold-start comparison and strike contact remain open.

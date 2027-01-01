@@ -109,3 +109,7 @@ No database, login, remote saves, online opponents, matchmaking, online leaderbo
 | 248 · Crown Chamber | Dorian Pike | master | Pike Storm | orbit | break |
 | 249 · Crown Chamber | Yuna Garth | master | Garden of Light | orbit | launch |
 | 250 · Crown Chamber | Lys Calder | master | Final Measure | orbit | bind |
+
+## M3b local combat and input pass
+
+Local M3b includes room loading on entry, independent keyboard and pointer holds and a directional guarded-counter cue. Physical touch and Safari checks are pending.

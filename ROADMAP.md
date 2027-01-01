@@ -59,3 +59,7 @@ Original regression — Hisoka vs Juno Crest, floor 209, Safari desktop at appro
 ## Decisions
 
 M1 and M2a are complete locally. M2b is merged and M2c is in verification. Major redesigns, online services, paid infrastructure, hosting changes and destructive migrations still require approval.
+
+## M3b local combat and input pass
+
+M3b browser profiling and warning pass complete locally. Keep device verification and strike contact ahead of M3c.
