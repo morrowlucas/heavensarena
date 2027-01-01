@@ -1,5 +1,13 @@
 # Verification and playtesting
 
+## Stabilization after rc.1
+
+Node 24.24.0 passed 140 baseline tests and 141 with tests/continuity.test.cjs. The build passed. All 24 entries in the local rc.1 ZIP matched dist byte for byte and its local SHA256SUMS verified. Hosted assets still need independent verification.
+
+The new test loads synthetic v1 records together, refreshes guidance, writes one report, verifies the original backup and reloads twice in the harness. It covers retained Nen, registration, title, equipment, unknown data and balances. Browser storage, Web Locks across real tabs and rollback still need an isolated browser run. Close older tabs first and use a disposable copy for rollback.
+
+Repeated tests/evasion.cjs with the same harness against ca00790 and 445df7e. Across 600 bouts each, enemy dodges rose from 208/8293 to 254/8236 committed attacks. Median duration moved from 13.11 to 13.03 seconds. This measures one scripted policy.
+
 ## v0.9.0-rc.1
 
 139 tests plus a placement forfeit regression. Verified the first guide, ranked entry, returning recap, range miss, lesson retry and return to the same result in the browser. Run node tests/evasion.cjs on this revision and with the same script on ca00790. Use 40 seeds per hunter per floor (1, 100, 150, 200 and a Master challenge). This close-range script uses J and K and does not represent all players.
