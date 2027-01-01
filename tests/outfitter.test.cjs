@@ -91,3 +91,32 @@ test("prestige locked and unaffordable cosmetics are visible without unlocking",
   run('$("#career-buy-trail").onclick();$("#career-buy").onclick()');
   assert.deepEqual([...db],before);
 });
+
+test("three routes for every hunter stay solvent and no bout prize is granted at 200",()=>{
+  const rows=require("./budget.cjs")();
+  assert.equal(rows.length,27);
+  for(const row of rows){
+    const p=row.checkpoints[3];
+    if(row.route==="specialist")assert.equal(p.lessons,31);
+    if(row.route==="technique")assert.deepEqual([p.training,p.flow,p.lessons],[3,1,5]);
+    if(row.route==="mobility")assert.deepEqual([p.footwork,p.breath,p.lessons],[2,1,10]);
+    const total={technique:655000,mobility:360000,specialist:420000}[row.route];
+    assert.equal(p.wallet+total,({10:1819752,30:1799152,50:1747552})[row.placement]);
+  }
+});
+test("the projected training reserve respects prior skills, exactly affordable items and legacy funds",()=>{
+  const {run,el,db}=shop({floor:200,peak:200,jenny:1486999}),before=[...db];
+  assert.equal(run("trainingMargin(careerFor(selected))"),11999);
+  run('cycleChoice("#career-color",1)');
+  assert.match(el("#look-budget").textContent,/Floor 200 pays no Jenny.*1 Jenny short/);
+  assert.equal(el("#career-buy").disabled,false);
+  assert.equal(run('spendingNote({...careerFor(selected),jenny:1487000},["rose"])'),"");
+  assert.equal(run('spendingNote({...careerFor(selected),lessons:1},["rose"])'),"");
+  assert.equal(run('spendingNote({...careerFor(selected),owned:["rose"]},["rose"])'),"");
+  assert.deepEqual([...db],before);
+});
+test("the first preview reserves for a floor 50 placement, then uses actual floor payouts",()=>{
+  const {run}=shop({floor:1,peak:1,nen:false});
+  assert.equal(run("trainingMargin(careerFor(selected))"),272552);
+  assert.equal(run("trainingMargin({...careerFor(selected),floor:10,jenny:152})"),344752);
+});

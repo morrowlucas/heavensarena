@@ -1736,6 +1736,7 @@ body {padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .fitting-scene span {position:absolute;top:5px;left:5px;font-size:11px;padding:2px 5px;background:#071614da;color:#fff4d3;border-radius:3px}
 .fitting-scene span+span {left:calc(50% + 5px)}
 .look-bar {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;font-size:13px;color:#ffdf9b}
+#look-budget {color:#ffdb92;font-size:13px;border-left:2px solid currentColor;padding-left:10px}
 #cancel-look {flex:none;font-size:12px}
 #trial-box {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:12px;border-left:3px solid #e7bd76;background:#0b1e1d;border-radius:4px}
 #trial-box label {font-weight:700;color:#f9d284}

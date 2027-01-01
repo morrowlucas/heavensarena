@@ -156,6 +156,7 @@ game.onload = async () => {
       choose('[data-pick="career-color"][data-step="1"]');
       choose('[data-pick="career-trail"][data-step="1"]');
       check(look!==preview.toDataURL(),"fitting did not change");
+      check(!get("#look-budget").hidden && get("#look-budget").textContent.includes("short"),"missing spending warning");
       for(const [width,height] of [[390,844],[844,390],[1366,768]]){
         game.width=width;game.height=height;
         const body=get(".service-body");
@@ -184,7 +185,19 @@ game.onload = async () => {
         await new Promise(resolve=>setTimeout(resolve,25));
       const funded=JSON.parse(localStorage.getItem(key)).killua;
       check(funded.jenny===0 && funded.color==="rose" && funded.owned.length===1,"purchase settlement");
-      evidence.push("fitting, two free trials, one purchase");
+      for(const fighter of ["gon","hisoka"]){
+        localStorage.setItem("nen-arena-lobby-v1",JSON.stringify({fighter}));
+        await visitBuild("/");
+        choose('[data-room="store"]');
+        choose("#room-action");
+        const surface=get("#fitting");
+        const pixels=surface.getContext("2d");
+        for(const x of [0,500]){
+          const data=pixels.getImageData(x,0,500,260).data;
+          check(data.some((v,i)=>i%4===3 && v>200),"missing "+fighter+" model");
+        }
+      }
+      evidence.push("all fittings, budget warning, two free trials, one purchase");
     }
     check(!errors.length, errors.join(", "));
     result.textContent="PASS "+evidence.join(" | ");

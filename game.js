@@ -2495,6 +2495,33 @@ function restoreLook(){
   paintFitting();
 }
 $("#cancel-look").onclick=restoreLook;
+// Count only a clean ascent, without repeat wins or a future disqualification.
+function trainingMargin(p){
+  let funds=p.jenny;
+  // Initial placement is unknown. Use the shortest paying route from floor 50.
+  if(p.floor===1)funds+=152;
+  for(let floor=p.floor===1?50:p.floor;floor<200;floor+=10)funds+=prizeFor(floor);
+  for(const [key,skill] of Object.entries(SKILLS))
+    for(const cost of skill.costs.slice(p[key]))funds-=cost;
+  tuition.forEach((cost,n)=>{if(!(p.lessons & (1<<n)))funds-=cost;});
+  return funds;
+}
+function spendingNote(p,ids){
+  const margin=trainingMargin(p);
+  const risk=ids.filter(id=>{
+    const item=SHOP_ITEMS[id];
+    return item && !p.owned.includes(id) && (item.prestige||0)<=p.prestige &&
+      item.price<=p.jenny && item.price>margin;
+  });
+  if(!risk.length)return "";
+  const basis=p.floor===200?"Floor 200 pays no Jenny.":p.floor===1?
+    "Assuming placement at 50 and a clean climb.":"Assuming a clean climb to floor 200.";
+  return basis+" "+risk.map(id=>{
+    const item=SHOP_ITEMS[id];
+    return item.name+" alone would leave you "+(item.price-margin).toLocaleString()+
+      " Jenny short of all remaining training.";
+  }).join(" ");
+}
 function paintFitting(){
   const surface=$("#fitting");
   const p=careerFor(selected);
@@ -2502,6 +2529,9 @@ function paintFitting(){
   const aura=SHOP_ITEMS[color]?.color||FIGHTERS[selected].color;
   const changed=color!==p.color||trail!==p.trail;
   $("#cancel-look").disabled=!changed;
+  const warning=spendingNote(p,[color,trail]);
+  $("#look-budget").textContent=warning;
+  $("#look-budget").hidden=!warning;
   const label=(SHOP_ITEMS[color]?.name||"Default aura")+" · "+(SHOP_ITEMS[trail]?.name||"No trail");
   $("#look-label").textContent=(changed?"Preview · ":"Equipped · ")+label;
   if(!document.createElement||!art[selected])return;
