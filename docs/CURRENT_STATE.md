@@ -4,7 +4,7 @@
 
 Every push to `main`, including a merged pull request, automatically deploys to [hxh.addisonserver.com](https://hxh.addisonserver.com/). GitHub tags identify packaged releases and can lag the live site.
 
-PRs #10 and #11 merged into main at 8a27e75. Their branches were removed after GitHub showed zero unique commits. The published release remains v0.9.0-rc.2. PR #12 merged at `c1b8cca` with the remaining player walkthrough waived. The initial production check still returned M4a HTML and JavaScript. Verify the live build separately. After a ranked bout open Medical → Recovery report → Practice rematch.
+PRs #10 and #11 merged into main at 8a27e75. Their branches were removed after GitHub showed zero unique commits. The published release remains v0.9.0-rc.2. PR #12 merged at `c1b8cca` with the remaining player walkthrough waived. A January 1 recheck at 20:01 UTC confirmed M4b on production. HTML, game.js, CSS, Gon, the courtyard and both crowd clips matched the merged source byte for byte. This verifies file delivery only. After a ranked bout open Medical → Recovery report → Practice rematch.
 
 ## M4a · Outfitter preview · PR #11
 

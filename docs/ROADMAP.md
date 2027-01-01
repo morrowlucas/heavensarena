@@ -2,10 +2,10 @@
 
 ## January 1, 2027 · Next decisions
 
-1. **Production parity.** Confirm the public HTML and game script match the merged build. Check Medical, fighter images and both crowd clips. A successful merge alone does not confirm deployment.
-2. **M4c · Practice title defense.** Let a Floor Master pick between two distinct challengers at the claimed seat. Show each fighting style and the stakes before entry. Verify both fights and exits leave the entire save unchanged. No title loss, deadlines or permanent records without approval.
-3. **Release verification.** Check simultaneous physical inputs, Safari audio, cold start and memory on hardware. Observe five new players entering their first bout and finding the rematch. Fix missed inputs and confusing navigation before v1.0.
-4. **M5 and M6.** Require deterministic offline replay before evaluating multiplayer. Prototype one conditional Nen exhibition before expanding Battle Olympia.
+**M4b live.** Production file checks passed January 1. See [verification details](CURRENT_STATE.md).
+1. **M4c · Practice title defense.** Let a Floor Master pick between two distinct challengers at the claimed seat. Show each fighting style and the stakes before entry. Verify both fights and exits leave the entire save unchanged. No title loss, deadlines or permanent records without approval.
+2. **Release verification.** Check simultaneous physical inputs, Safari audio, cold start and memory on hardware. Observe five new players entering their first bout and finding the rematch. Fix missed inputs and confusing navigation before v1.0.
+3. **M5 and M6.** Require deterministic offline replay before evaluating multiplayer. Prototype one conditional Nen exhibition before expanding Battle Olympia.
 
 ## M4b · Rival notebook · PR #12
 
