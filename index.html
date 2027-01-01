@@ -137,6 +137,28 @@
             <span>Private room</span>
             <button id="private-training" type="button">Train</button>
           </div>
+            <section class="fight-record" aria-labelledby="record-name">
+              <h3 id="record-name"></h3>
+              <div class="record-line"><strong id="record-peak"></strong><span id="record-count"></span></div>
+              <p id="record-empty">Complete a ranked bout at Reception to start your record.</p>
+              <div id="record-results" hidden>
+                <dl>
+                  <div><dt>Wins · Losses · Draws</dt><dd id="record-wld"></dd></div>
+                  <div><dt>Knockout wins</dt><dd id="record-finishes"></dd></div>
+                  <div><dt>Win streak</dt><dd id="record-streak"></dd></div>
+                  <div><dt>Prize money earned</dt><dd id="record-earned"></dd></div>
+                </dl>
+                <h4>Nen techniques used</h4>
+                <p id="record-uses"></p>
+                <h4>Recent bouts</h4>
+                <div id="record-recent"></div>
+                <details id="record-history">
+                  <summary>Head-to-head records</summary>
+                  <div id="record-rivals"></div>
+                </details>
+              </div>
+              <p id="record-scope"></p>
+            </section>
           </div>
           <div id="room-board" hidden>
             <h3>Floor Masters · 230–250</h3>

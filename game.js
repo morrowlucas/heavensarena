@@ -647,6 +647,7 @@ function channel(key){
   if(player.aura<move.cost)return toast("Need "+move.cost+" aura.");
   if(practice)lessonHint="";
   player.aura-=move.cost;
+  countTechnique(player,key);
   player.artKey=key;
   player.artTime=move.duration;
   player.rests[key]=move.rest;
@@ -732,6 +733,26 @@ const isRecord = value => value && typeof value==="object" && !Array.isArray(val
 function supportedVersion(data){
   return ["version","schemaVersion"].every(key=>!Object.hasOwn(data,key) || data[key]===1);
 }
+// Ranked results live in the same snapshot as the payout. Never derive career
+// wins from floor-200 qualification, or lifetime earnings from wallet balance.
+const recordKeys=["k","l","i","g","h","b","n"];
+const recordMethods=["Forfeit","Time expired","Knockout","Technical knockout","Health decision","Points decision"];
+function recordTotal(r){return r.wins+r.losses+r.draws;}
+function validRankedRecord(r,bouts){
+  const count=n=>Number.isSafeInteger(n)&&n>=0;
+  const tally=t=>isRecord(t)&&["wins","losses","draws"].every(k=>count(t[k]));
+  const name=s=>typeof s==="string"&&s.length>0&&s.length<=100;
+  if(!tally(r)||r.version!==1||recordTotal(r)>bouts||
+     !["ko","tko","streak","best","earned"].every(k=>count(r[k]))||
+     r.streak>r.best||r.best>r.wins||r.ko+r.tko>r.wins||
+     !isRecord(r.uses)||!recordKeys.every(k=>count(r.uses[k])))return false;
+  if(!Array.isArray(r.rivals)||r.rivals.length>128||
+     !r.rivals.every(t=>tally(t)&&name(t.name))||
+     r.rivals.reduce((sum,t)=>sum+recordTotal(t),0)!==recordTotal(r))return false;
+  return Array.isArray(r.recent)&&r.recent.length<=8&&r.recent.every(b=>
+    isRecord(b)&&name(b.name)&&count(b.floor)&&b.floor>=1&&b.floor<=250&&
+    ["Win","Loss","Draw"].includes(b.outcome)&&recordMethods.includes(b.method));
+}
 function validCareer(p) {
   if (!isRecord(p) || !supportedVersion(p)) return false;
   for (const [k,max] of Object.entries(saveLimits)) {
@@ -740,6 +761,7 @@ function validCareer(p) {
     if (!Number.isSafeInteger(value) || value<0 || value>max) return false;
     if ((k==="floor" || k==="peak") && value!==1 && (!value || value%10)) return false;
   }
+  if (Object.hasOwn(p,"rankedRecord") && !validRankedRecord(p.rankedRecord,p.bouts??0))return false;
   if (p.master && !(p.masterFloor>=230)) return false;
   for (const k of ["registered","master","nen"])
     if (Object.hasOwn(p,k) && typeof p[k]!=="boolean") return false;
@@ -903,6 +925,7 @@ function describeVersion(p,id){
   const skills=Object.keys(SKILLS).filter(k=>p[k]).map(k=>SKILLS[k].name+" "+p[k]);
   return "Floor "+(p.masterFloor||p.floor||1)+" · "+(p.bouts||0)+(p.bouts===1?" bout":" bouts")+" · "+
     (p.jenny||0).toLocaleString()+" Jenny · "+(p.prestige||0)+" prestige · "+
+    (p.rankedRecord ? recordTotal(p.rankedRecord)+" tracked · "+p.rankedRecord.wins+" wins · " : "")+
     (p.lastReport||"No report")+" · "+(p.color||"original")+" / "+(p.trail||"none")+
     " · "+(p.owned?.length||0)+" items · "+([...skills,...lessons].join(", ")||"No skills learned")+
     (p.floor===200?" · "+(p.wins||0)+" wins / "+(p.losses||0)+" losses":"");
@@ -1101,6 +1124,51 @@ function careerResult(profile, match, result, stats) {
       message = `${next.losses}/4 losses in this qualifying run. Win 10 before the fourth loss to challenge a Floor Master.`;
   }
   return { next, message };
+}
+function recordBout(previous,match,outcome,method,prize,uses){
+  const old=previous||{version:1,wins:0,losses:0,draws:0,ko:0,tko:0,
+    streak:0,best:0,earned:0,uses:{},rivals:[],recent:[]};
+  const name=match.rival.name;
+  const key={Win:"wins",Loss:"losses",Draw:"draws"}[outcome];
+  const win=outcome==="Win";
+  const streak=win?old.streak+1:0;
+  const opponent=old.rivals.find(t=>t.name===name)||{name,wins:0,losses:0,draws:0};
+  const counts={...old.uses};
+  for(const k of recordKeys)counts[k]=(counts[k]||0)+(uses[k]||0);
+  return {...old,[key]:old[key]+1,streak,best:Math.max(old.best,streak),
+    ko:old.ko+Number(win&&method==="Knockout"),
+    tko:old.tko+Number(win&&method==="Technical knockout"),
+    earned:old.earned+prize,uses:counts,
+    rivals:[{...opponent,[key]:opponent[key]+1},...old.rivals.filter(t=>t!==opponent)],
+    recent:[{name,floor:match.arenaFloor,outcome,method},...old.recent.slice(0,7)]};
+}
+function showRankedRecord(profile){
+  const r=profiles[selected]?.rankedRecord;
+  const tracked=r?recordTotal(r):0;
+  const earlier=profile.bouts-tracked;
+  const tally=t=>t.wins+" W · "+t.losses+" L · "+t.draws+" D";
+  $("#record-name").textContent=FIGHTERS[selected].name+" · Ranked career";
+  $("#record-peak").textContent="Highest floor "+Math.max(profile.peak,profile.masterFloor);
+  $("#record-count").textContent=profile.bouts+(profile.bouts===1?" ranked bout":" ranked bouts");
+  $("#record-scope").textContent=earlier
+    ? "Detailed totals exclude "+earlier+(earlier===1?" earlier bout.":" earlier bouts.")
+    : "Only ranked bouts count. Training and exhibitions are private practice.";
+  $("#record-results").hidden=!tracked;
+  $("#record-empty").hidden=!!tracked;
+  if(!tracked)return;
+  $("#record-wld").textContent=tally(r);
+  $("#record-finishes").textContent=r.ko+" KO · "+r.tko+" TKO";
+  $("#record-streak").textContent=r.streak+" now · "+r.best+" best";
+  $("#record-earned").textContent=r.earned.toLocaleString()+" Jenny";
+  const moves=recordKeys.filter(k=>r.uses[k]).sort((a,b)=>r.uses[b]-r.uses[a]);
+  $("#record-uses").textContent=moves.map(k=>{
+    const index="kli".indexOf(k);
+    const name=index<0?disciplines[k].name:ABILITY_DATA[selected][index].name;
+    return name+" × "+r.uses[k].toLocaleString();
+  }).join("  ·  ")||"No Nen techniques used in tracked bouts.";
+  $("#record-recent").textContent=r.recent.map(b=>
+    b.outcome+" · F"+b.floor+" · "+b.name+" · "+b.method).join("\n");
+  $("#record-rivals").textContent=r.rivals.map(t=>t.name+"  ·  "+tally(t)).join("\n");
 }
 function careerGuidance(profile) {
   const next = towerBout(profile, masterSeat);
@@ -1351,7 +1419,7 @@ function changeScene(room){
   if(room && typeof Image!=="undefined")loadInterior(room);
   $("#career-message").textContent="";
   $("#room-action").hidden=!room;
-  $("#room-action").textContent=["Bout card","Practice","Recovery report","Room details","Browse gear","Rankings"][Object.keys(rooms).indexOf(room)]||"";
+  $("#room-action").textContent=["Bout card","Practice","Recovery report","Career records","Browse gear","Rankings"][Object.keys(rooms).indexOf(room)]||"";
   traveler.x=room?245:doors.find(d=>d.room===old)?.x??600;
   traveler.y=room?402:365;
   traveler.face=traveler.x>600?-1:1;
@@ -1661,6 +1729,7 @@ function refreshCareer() {
   }).reverse().join("");
   visit(destination);
 
+  showRankedRecord(progress);
   $("#private-room").hidden = progress.floor < 100;
   $("#master-select").hidden = !next.challenge;
   $("#prep-controls").hidden =
@@ -1748,6 +1817,7 @@ function fighter(id, x, team) {
     vy: 0,
     team,
     face: team === 0 ? 1 : -1,
+    rankedUses: {},
     hp: 100,
     maxHp: 100,
     nen: true,
@@ -2783,6 +2853,10 @@ function strike(f) {
   }
   f.pose = f.attack.t + 0.19;
 }
+function countTechnique(f,key){
+  if(f!==player||!careerMatch||practice||mode!=="playing")return;
+  f.rankedUses[key]=(f.rankedUses[key]||0)+1;
+}
 function ability(f, i) {
   if (!f.nen) return;
   if (!f.weapons && f.id === "hisoka" && !f.rival && i === 1) {
@@ -2804,6 +2878,7 @@ function ability(f, i) {
   }
   if(practice && f===player)lessonHint="";
   f.aura -= cost;
+  countTechnique(f,"kli"[i]);
   const startup=m.startup+(seasoned(f) ? 0 : f.team ? .28 : 0);
   f.attack = {
     kind: "ability",
@@ -3808,6 +3883,7 @@ function tick(dt, renderHud = true) {
   if (renderHud) hud();
 }
 function finish(forced) {
+  if(mode==="over")return;
   mode = "over";
   releaseControls();
   const placement = careerMatch?.floor === 1;
@@ -3849,13 +3925,16 @@ function finish(forced) {
   if (careerMatch) {
     const report = (forced ? "Forfeit" : win ? "Win" : draw ? "Draw" : "Loss") + " vs " + careerMatch.rival.name + " · " +
       Math.ceil(player.hp) + " HP remaining · " + player.score + "–" + enemy.score + " points";
+    const prior=careerFor(selected);
     const { next, message } = careerResult(
-      careerFor(selected),
+      prior,
       careerMatch,
       win ? "win" : draw ? "draw" : "loss",
       { seconds: boutElapsed, health: player.hp, forfeit:!!forced },
     );
     const careerMessage = forced ? "Forfeit counted as a loss. " + message : message;
+    next.rankedRecord=recordBout(profiles[selected]?.rankedRecord,careerMatch,
+      win?"Win":draw?"Draw":"Loss",result.method,next.jenny-prior.jenny,player.rankedUses);
     next.lastReport=[report,result.method,result.decisive,result.seconds+"s"].filter(Boolean).join(" · ").slice(0,180);
     saveCareer(next);
     refreshCareer();

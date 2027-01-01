@@ -10,6 +10,15 @@ jobs:
           node-version: 22
       - run: node --test tests/*.test.cjs
       - run: node build.js
+      - name: Check out the published rc.2 for the save round trip
+        uses: actions/checkout@v4
+        with:
+          ref: 37d04b8b6856f0bb1de426a8455659549b31a4e5
+          path: previous
+          persist-credentials: false
+      - run: node previous/build.js
       - name: Check onboarding and combat controls in headless Chrome
-        timeout-minutes: 2
-        run: bash tests/browser-smoke.sh
+        timeout-minutes: 5
+        run: |
+          bash tests/browser-smoke.sh
+          bash tests/browser-smoke.sh previous/dist

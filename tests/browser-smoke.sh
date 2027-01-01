@@ -5,6 +5,14 @@ tmp=$(mktemp -d)
 trap 'if [ -n "${server:-}" ]; then kill "$server" 2>/dev/null || true; fi; rm -rf "$tmp"' EXIT
 cp -R dist "$tmp/site"
 cp tests/browser-smoke.html "$tmp/site/"
+if [ -n "${1:-}" ]; then
+  # Serve only the previous build's public manifest, never its checkout.
+  node -e 'const fs=require("node:fs"); const [src,out]=process.argv.slice(1);
+    fs.mkdirSync(out);
+    for(const file of require("./public-files.js"))
+      fs.copyFileSync(src+"/"+file,out+"/"+file)' "$1" "$tmp/site/previous"
+  sed 's|src="/?profile"|src="/previous/?profile"|' tests/browser-smoke.html > "$tmp/site/browser-smoke.html"
+fi
 python3 -m http.server 48971 --bind 127.0.0.1 --directory "$tmp/site" >"$tmp/server.log" 2>&1 &
 server=$!
 for attempt in {1..40}; do
