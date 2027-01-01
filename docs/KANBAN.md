@@ -4,7 +4,7 @@
 
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
-| P0 | | | | M3e · rc.2 round trip passed, broader legacy profiles pending | M4b production files verified · Jan 1 · **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
+| P0 | [Remove netlify.toml across the enterprise](#enterprise-cleanup) | | | M3e · rc.2 round trip passed, broader legacy profiles pending | M4b production files verified · Jan 1 · **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
 | P1 | M3d · Additional drills and mastery · M4d graphics G1–G2 |  | | **#8** · Contact, counter readability and physical input · **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
 | P2 | M4d graphics G3–G5 | |  | M3e · My room records, new-player sessions and touchscreen warning | M3a #5 and M3b #4 merged · Browser placement and reload |
 | P3 | M4c paused · Floor Master defenses, rivalries, customization and living tower | | | M4a · Physical touch and fight readability | M4b · #12 merged · automated and browser checks · walkthrough waived · M4a · Outfitter UAT passed · PR #11 · Floor 200 budget audit · 27 routes |
@@ -12,6 +12,15 @@
 | P5 | M6a · Advanced Nen · M6b · Battle Olympia · Long range · App vs browser | | | | |
 
 Move one milestone to Active after its decision. Verification requires test evidence, a playable walkthrough and updated docs. Verified means checked on the named build. Release status is tracked separately in CHANGELOG.md.
+
+## Enterprise cleanup
+
+**P0 · Backlog · Remove `netlify.toml` across the enterprise**
+
+- Inventory every repository and nested project, including templates that could recreate the file. Track each path, owner and deployment dependency. Flag inaccessible or archived repositories for follow-up.
+- Before removal, verify how each project builds and publishes. Preserve required runtime versions, redirects, functions and security headers. Coordinate any active Netlify dependencies with the project owner before changing them.
+- Remove obsolete files and active references through reviewed PRs. Keep historical release notes. Run each project's checks and verify the deployed site after merge, including response headers.
+- Close when the enterprise-wide rescan finds no remaining files or generating templates and deployment checks pass. Document unresolved exceptions and keep them open.
 
 ## Sprint decisions
 
