@@ -1,5 +1,9 @@
 # Security and data integrity
 
+## M3d stabilization · PR #8 · unreleased
+
+The CI browser check copies dist into a temporary directory with one test page, binds only to loopback and starts Chrome with a disposable user profile. The browser test is outside the public manifest. Run only in an isolated test environment. No personal save is needed. The test makes a placement forfeit in that temporary profile.
+
 ## v0.9.0-rc.1
 
 Release packaging runs with read access. Only the main publish job can write contents. The archive excludes source tests, development tooling and player saves. Never retarget an existing release tag.

@@ -1,5 +1,20 @@
 # Verification and playtesting
 
+## M3d stabilization · PR #8 · unreleased
+
+Project owner reported a UAT pass for M3d (PR #8, 1e299d1). Device, browser and individual scenarios were unspecified. Separate release checks remain open.
+
+On 77342b7, the Node suite passed 146 tests and the static build matched the 24-entry manifest. Local ZIP integrity and SHA-256 verification passed. Reproduce the browser test after building with `bash tests/browser-smoke.sh` on a runner with Chrome, curl and Python 3. The Actions Chrome run opened Reception, dismissed placement guidance and checked combat control centers, synthetic blur, pause and resume at 390×844, 844×390 and 1366×768. A disposable placement forfeit paid zero and the save matched across two reloads. This test uses scripted clicks and virtual time. It cannot measure real FPS, audio output or finger accuracy.
+
+Compare `node tests/evasion.cjs` and the three pace runs below against rc.1. See [balance](BALANCE.md). The reactive climb smoke reached Master in 27 bouts per hunter. Placement wins now use career progression in the climb report because the result heading changed.
+
+Manual acceptance still required
+
+- On Safari use Test sound, switch apps during a bout, return, resume and verify both attack and crowd audio.
+- On a phone hold movement while dodging and striking. Rotate, cancel one finger, pause and resume. Require no residual movement, accidental attack, reward or forfeit.
+- Inspect jumping strikes, recoil, missed attacks and delayed counters at both edges with reduced motion on and off. Compare ?profile samples after warm-up against 16.7 ms desktop and 33.3 ms mobile median targets. Record p95 and real memory over repeat bouts separately.
+- Have five new players independently start placement, explain the result and find Training. Record time, wrong turns and missed cues. Use disposable M2c profiles for the separate same-origin upgrade and rollback check.
+
 ## Stabilization after rc.1
 
 Node 24.24.0 passed 140 baseline tests and 141 with tests/continuity.test.cjs. The build passed. All 24 entries in the local rc.1 ZIP matched dist byte for byte and its local SHA256SUMS verified. Hosted assets still need independent verification.

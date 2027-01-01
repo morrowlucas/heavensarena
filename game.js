@@ -653,7 +653,10 @@ function channel(key){
   toast(move.name+" · "+move.hint);
 }
 // Subtracting 1/120 repeatedly can leave a few extra trillionths at the boundary.
-function counterPrompt(attack){return enWindow(attack)?"DODGE NOW":"GUARDED";}
+function counterPrompt(attack){
+  if(attack.feint && !enWindow(attack))return "WAIT";
+  return enWindow(attack)?"DODGE NOW":"GUARDED";
+}
 function enWindow(attack){return !!attack && attack.t<=.35+1e-9;}
 function senses(f,other){
   return f.artKey==="n" && Math.hypot(f.x-other.x,f.y-other.y)<=205;
@@ -1401,7 +1404,7 @@ hall.onpointerdown=e=>{
 $("#interact").onclick=()=>interact();
 $("#exit-room").onclick=()=>changeScene(null);
 hall.onblur=()=>traveler.held.clear();
-addEventListener("blur",stopWalking);
+
 const walkKeys={arrowup:"w",arrowdown:"s",arrowleft:"a",arrowright:"d",w:"w",a:"a",s:"s",d:"d"};
 function walkKey(e){
   if(!walkable()||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.("select,input,textarea,dialog"))return false;
@@ -2697,7 +2700,7 @@ addEventListener("keydown", (e) => {
   }
 });
 function holdControl(id,k){
-  if(heldInputs.has(id))return;
+  if(mode==="paused" || heldInputs.has(id))return;
   heldInputs.set(id,k);
   if(!keys.has(k)){
     keys.add(k);
@@ -2715,18 +2718,24 @@ function releaseControls(){
   keys.clear();
 }
 addEventListener("keyup", (e) => releaseControl("key:"+(e.code||e.key)));
-addEventListener("blur", () => {
+function interruptSession(){
+  stopWalking();
   releaseControls();
+  stopCrowdSound();
   if (mode === "playing") togglePause();
-});
+}
+addEventListener("blur", interruptSession);
+addEventListener("pagehide", interruptSession);
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && mode === "playing") togglePause();
+  if (document.hidden) interruptSession();
 });
 document.querySelectorAll("[data-key]").forEach((b) => {
   b.onpointerdown = (e) => {
     e.preventDefault();
     recoverSound();
-    b.setPointerCapture(e.pointerId);
+    if(mode==="paused")return;
+    try { b.setPointerCapture(e.pointerId); }
+    catch { return; } // Never latch a hold if the pointer already disappeared.
     holdControl(e.pointerId,b.dataset.key);
   };
   b.onpointerup = (e) => {releaseControl(e.pointerId);recoverSound();};
@@ -2863,6 +2872,7 @@ function planResponse(f,kind){
   const chance=.17+pressure*2+(defensive ? .12 : 0)+(repeated ? .4 : 0);
   if(f.replyRest<=0 && (f.chain>=3 || Math.random()<chance)){
     f.reply=1.4+f.stun;
+    f.repeatedStrike=repeated;
     f.retreat=0;
     // Heavy punishes become gradually more common, never a guaranteed response.
     const heavyChance=Math.min(.84,Math.max(0,(pressure-.048)*10));
@@ -2872,6 +2882,13 @@ function planResponse(f,kind){
     f.retreat=.32+Math.random()*.22;
     aiTimer=Math.max(f.stun,.46+Math.random()*.25-pressure);
   }
+}
+// A defensive rival can sell a shoulder fake after a string of landed jabs.
+// Decide from past hits only. Never shorten the final dodge window.
+function delayCounter(f){
+  return !practice && careerMode && careerMatch?.floor>=100 &&
+    f.repeatedStrike && f.chain>=2 && !f.heavy &&
+    ["guard","counter","master"].includes(f.rival?.style) && Math.random()<.32;
 }
 function respond(f,d){
   if(f.reply<=0 || f.pull || f.stun>0 || f.attack)return false;
@@ -2884,17 +2901,18 @@ function respond(f,d){
     aiTimer=.99;
     return true;
   }
-  const wind=.57-f.pressure;
+  const feint=delayCounter(f);
+  const wind=.57-f.pressure+(feint ? .18 : 0);
   f.stance=0;
   f.focus=0;
   f.reply=0;
   f.chain=0;
   f.windup=wind;
-  f.attack={kind:"strike",counter:true,t:wind,range:154,damage:f.heavy?20:12};
+  f.attack={kind:"strike",counter:true,feint,t:wind,range:154,damage:f.heavy?20:12};
   f.pose=wind+.19;
   f.replyRest=2.65-f.pressure*5;
   aiTimer=wind+(seasoned(f) ? .38 : 1);
-  toast(f.heavy?"HEAVY COUNTER · Dodge or jump":"COUNTER · Dodge or step away");
+  toast(feint?"DELAYED COUNTER · Wait for DODGE NOW":f.heavy?"HEAVY COUNTER · Dodge or jump":"COUNTER · Dodge or step away");
   return true;
 }
 function attackName(f,a){
@@ -3849,7 +3867,8 @@ function finish(forced) {
     $("#career-followup").textContent =
       `Next: ${guidance.objective} ${guidance.milestone} ${training}`.trim();
     showOverlay(
-      forced ? "Bout forfeited" : win ? "Victory" : draw ? "Draw" : "Defeat",
+      forced ? "Bout forfeited" : win && placement ? "Placement won · Floor "+next.floor :
+        win ? "Victory" : draw ? "Draw" : "Defeat",
       (next.floor!==careerMatch.floor && careerMatch.floor!==1?"Floor "+careerMatch.floor+" → "+next.floor+" · ":"")+careerMessage,
       next.wins === 10 && !next.master ? "CHALLENGE FLOOR MASTER" : "NEXT BOUT",
     );
@@ -4551,6 +4570,11 @@ function ease(value) {
   return t * t * (3 - 2 * t);
 }
 
+// A connected strike starts hit-stop at full extension (0.176 s left).
+// On a miss the arm still travels out, then recovers without a contact freeze.
+function strikeReach(remaining){
+  return ease((.23-remaining)/.052)*ease(remaining/.15);
+}
 function drawGon(parts, f, stride, charge, hit, land) {
   const progress = charge ? ease(1 - f.attack.t / f.attack.total) : 0;
   const airborne = f.y > 0;
@@ -4562,7 +4586,7 @@ function drawGon(parts, f, stride, charge, hit, land) {
     f.attack?.kind === "strike" ? ease(1 - f.attack.t / f.windup) : 0;
   const punchTime = 0.23 - f.punch;
   const follow =
-    f.punch > 0 ? ease(punchTime / 0.052) * ease(f.punch / 0.15) : 0;
+    strikeReach(f.punch);
   const cock = f.punch > 0 ? 1 - ease(punchTime / 0.052) : windup;
   const run = f.runBlend * (1 - tuck);
   const lean = run * f.runDirection * f.face;
@@ -4741,7 +4765,10 @@ function drawHunterCel(f,step,reach,charge){
   const band=mage?"#ef2775":"#27385c";
   const extended=mage&&(enemy.pull?.source===f||player.pull?.source===f);
   const cast=charge ? ease(1-f.attack.t/f.attack.total) : 0;
-  const punch=Math.max(reach,extended ? .96 : 0,charge&&mage&&f.attack.i===0?cast:0);
+  // Blend a jumping basic strike into the existing two-link leg rig.
+  // Fade to the grounded pose near landing, without moving the collision box.
+  const kick=f.id==="killua" && f.punch>0 ? reach*ease(f.y/32) : 0;
+  const punch=Math.max(reach-kick,extended ? .96 : 0,charge&&mage&&f.attack.i===0?cast:0);
   const lean=(mage?-.05:.18)*(1-run)+run*(mage ? .29 : .52)+(f.dodge>0 ? .22 : 0)+punch*.18-f.stun*.38;
   ctx.save();
   ctx.lineJoin="round";
@@ -4749,9 +4776,11 @@ function drawHunterCel(f,step,reach,charge){
   const hip=-90+(mage?-4:5)*(1-run)+run*10+jump*8;
   // Solve the knee position from the planted foot and the moving hip.
   for(const side of [-1,1]){
-    const x=side*9, ankle=side*((mage?19:34)*(1-run)+step*stepDistance(f)*.5+18*jump);
+    const x=side*9, extend=side>0 ? kick : 0;
+    const stance=side*((mage?19:34)*(1-run)+step*stepDistance(f)*.5+18*jump);
+    const ankle=stance+(89-stance)*extend;
     const lift=Math.max(0,side*Math.sin(f.walk+Math.PI/2))*run*30+jump*(side<0?35:15);
-    const y=-10-lift, dx=ankle-x, dy=y-hip;
+    const y=(-10-lift)*(1-extend)+(hip+15)*extend, dx=ankle-x, dy=y-hip;
     const distance=Math.hypot(dx,dy), bend=Math.sqrt(Math.max(0,44*44-distance*distance/4));
     const kneeX=(ankle+x)/2+dy*bend/distance, kneeY=(y+hip)/2-dx*bend/distance;
     function segment(ax,ay,bx,by,draw){
@@ -4764,7 +4793,7 @@ function drawHunterCel(f,step,reach,charge){
       cel("M-9 22 L8 21 L7 43 L-7 43Z",mage?"#37304b":"#453782");
       cel("M-10 19 L9 18 L8 25 L-9 26Z",band,1.2);
     });
-    ctx.save();ctx.translate(ankle,y);ctx.rotate(lift*.016);
+    ctx.save();ctx.translate(ankle,y);ctx.rotate(lift*.016*(1-extend)-1.25*extend);
     cel("M-7 -5 L6 -6 L11 0 Q24 3 20 9 L-8 9Z",mage?"#302438":"#493896");
     line(-6,7,19,7,mage?"#9b739b":"#e2ddff",2);
     line(3,-2,10,2,"#dcbced",1.6);ctx.restore();
@@ -4783,6 +4812,12 @@ function drawHunterCel(f,step,reach,charge){
     if(mage && front){wx-=28*(1-run);wy+=39*(1-run);ex-=6*(1-run);}
     if(mage && !front){wy+=8*(1-run);wx+=4*(1-run);}
     if(charge&&!mage){ex=front?-21:17;wx=front?19:39;wy=-12-cast*7;}
+    if(f.attack?.kind==="strike"){
+      const load=ease(1-f.attack.t/f.windup);
+      wx-=(front?6:19)*load;
+      wy-=(front?12:5)*load;
+      ex-=(front?4:12)*load;
+    }
     if(!front){ex+=(44-ex)*punch;ey+=(-50-ey)*punch;wx+=(79-wx)*punch;wy+=(-48+lean*70-wy)*punch;}
     if(front&&punch){ex-=18*punch;wx-=30*punch;wy+=27*punch;}
     if(f.stun){wx-=22;wy+=26;}
@@ -4923,7 +4958,7 @@ function drawFighter(f) {
   const bob = reduced
     ? 0
     : Math.sin(clock * 4) * (1 - f.runBlend) * 1.4 + gait * 4;
-  const rush = f.punch > 0 ? Math.sin((Math.PI * f.punch) / 0.23) : 0;
+  const rush = strikeReach(f.punch);
   ctx.save();
   const spring = ease(f.lunge / 0.17);
   const tired = reduced ? 0 : Math.max(0,1-f.hp/(f.maxHp*.42));
@@ -4936,7 +4971,8 @@ function drawFighter(f) {
   if (!reduced && !f.knockdown) {
     const breath = tired*(.5+.5*Math.sin(clock*7));
     const wind = f.attack?.kind === "strike" ? Math.sin(Math.PI*f.attack.t/f.windup) : 0;
-    ctx.rotate(.065*tired-.09*wind+.055*spring);
+    const fake=f.attack?.feint ? Math.sin(Math.PI*Math.min(1,(f.windup-f.attack.t)/.18)) : 0;
+    ctx.rotate(.065*tired-.09*wind+.055*spring+.095*fake);
     ctx.scale(1+.035*wind,1-.055*wind-.035*breath);
   }
   if (f.knockdown <= 0) ctx.rotate(recoil * f.impactDirection * f.face * 0.16);
@@ -5005,7 +5041,7 @@ function drawFighter(f) {
     else if (f.id === "gon")
       drawGon(a, f, stride, charge, f.punch > 0 ? 0 : hit, land);
     else if(typeof Path2D==="function"){
-      const extension=f.punch>0 ? Math.min(1,f.punch/.14) : f.release>.77 && f.lastMove!==2 ? (f.release-.77)/.23 : 0;
+      const extension=f.punch>0 ? rush : f.release>.77 && f.lastMove!==2 ? (f.release-.77)/.23 : 0;
       wrist=drawHunterCel(f,stride,extension,charge);
     }else {
       const seq = f.stun
@@ -5484,7 +5520,7 @@ function rivalFrame(rival, design, pose) {
     }
   }
   g.putImageData(pixels,0,0);
-  if (rivalFrames.size >= 24) rivalFrames.clear();
+  if (rivalFrames.size >= 24) rivalFrames.delete(rivalFrames.keys().next().value);
   rivalFrames.set(key,frame);
   return frame;
 }
@@ -6097,6 +6133,8 @@ function paintBackdrop(venue) {
     ctx = backdrop.getContext("2d");
     drawArenaBackdrop(venue);
     ctx = foreground;
+    // Each full-size backdrop uses about 2.56 MiB of RGBA pixels.
+    if(arenaBackdrops.size>=3)arenaBackdrops.delete(arenaBackdrops.keys().next().value);
     arenaBackdrops.set(key, backdrop);
   }
   ctx.drawImage(arenaBackdrops.get(key), 0, 0);
@@ -6471,6 +6509,14 @@ function drawContact(effect) {
 // Local opt-in diagnostics. Sample raw render intervals before simulation clamping.
 const profiling=window.location?.search==="?profile";
 const intervals=[];
+let readyMs=0;
+function cachedCanvasMiB(){
+  let pixels=0;
+  for(const cache of [arenaBackdrops,rivalFrames]){
+    for(const canvas of cache.values())pixels+=canvas.width*canvas.height;
+  }
+  return (pixels*4/1048576).toFixed(1);
+}
 function sampleFrame(now){
   if(mode!=="playing"||intro>0||document.hidden||!last){
     intervals.length=0;
@@ -6479,7 +6525,7 @@ function sampleFrame(now){
   intervals.push(now-last);
   if(intervals.length===120){
     intervals.sort((a,b)=>a-b);
-    $("#profile").textContent="120 frames · median "+intervals[59].toFixed(1)+" ms · p95 "+intervals[113].toFixed(1)+" ms";
+    $("#profile").textContent="Ready "+readyMs+" ms · Backdrop and rival pixels ~"+cachedCanvasMiB()+" MiB · 120 frames · median "+intervals[59].toFixed(1)+" ms · p95 "+intervals[113].toFixed(1)+" ms";
     intervals.length=0;
   }
 }
@@ -6540,7 +6586,10 @@ async function prepareFighters(){
       roster();
       return;
     }
-    if(profiling)$("#profile").textContent="Fighters ready "+Math.round(performance.now())+" ms";
+    if(profiling){
+      readyMs=Math.round(performance.now());
+      $("#profile").textContent="Fighters ready "+readyMs+" ms";
+    }
     gate(false);
     status.hidden=true;
     message.textContent="";

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+PR #8 aligns strike poses, adds a delayed defensive counter, clarifies placement, clears interrupted controls and bounds canvas caching. CI exercises placement and reloads in Chrome. No save format or asset changes.
+
 Added regression coverage for three v1 careers sharing one save. No runtime or save format changes.
 
 ## v0.9.0-rc.1
