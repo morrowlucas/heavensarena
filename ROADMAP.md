@@ -1,5 +1,9 @@
 # Development roadmap
 
+## v0.9.0-rc.1
+
+Next gate is physical device and new-player acceptance before stable release. Reassess M3d after that gate.
+
 ## M3b local progress
 
 M2c merged. M3a is separate. M3b artwork recovery verified locally, profiling and device checks remain.

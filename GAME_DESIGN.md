@@ -1,5 +1,9 @@
 # Game design • Heaven’s Arena
 
+## v0.9.0-rc.1
+
+An optional last-miss tip on career results opens the dojo with the same hunter. Blocked attacks start T, dodges, protection and interrupted charges start R, spacing and height misses open K. Reset repeats the drill. Back to result restores the bout without settling it twice.
+
 **Design promise** — pick a hunter, read an opponent and learn a better answer to their next move. Make the next decision clear and keep encounters brisk. Build on the existing character RPG. No monetization.
 
 ## Playable today

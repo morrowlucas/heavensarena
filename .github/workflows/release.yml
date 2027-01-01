@@ -1,0 +1,51 @@
+name: Package game candidate
+on:
+  push:
+    branches: [main, 'release/**']
+    paths: [VERSION, '.github/workflows/release.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.test.cjs && node build.js
+      - name: Verify version and static archive
+        run: |
+          version=$(cat VERSION)
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]
+          grep -Fq "$version" dist/index.html
+          mkdir package
+          (cd dist && zip -q -X "../package/heavensarena-$version.zip" *)
+          (cd package && unzip -t *.zip && sha256sum *.zip > SHA256SUMS)
+          cp VERSION RELEASE.md package/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game
+          path: package/
+          retention-days: 7
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: game
+      - name: Publish versioned prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(cat VERSION)
+          sha256sum -c SHA256SUMS
+          gh release create "$version" --target "$GITHUB_SHA" --prerelease --latest=false --title "Heaven's Arena $version" --notes-file RELEASE.md *.zip SHA256SUMS
+          gh release view "$version" --json url,assets,isPrerelease

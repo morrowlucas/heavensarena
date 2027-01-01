@@ -5,8 +5,8 @@
 | Priority | Backlog | Ready for approval | Active | In verification | Verified |
 |---|---|---|---|---|---|
 | P0 | | | | | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
-| P1 | M3d · Mix-ups and mastery | M3c · C1 and C2 | M3c · C3 scheduled | **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
-| P2 |  | | M3a • Copilot onboarding · M3b • Artwork recovery and profiling | Human touchscreen check of gold warning | Browser placement and reload |
+| P1 | M3d · Mix-ups and mastery |  | | **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
+| P2 |  | |  | Human touchscreen check of gold warning | M3a #5 and M3b #4 merged · Browser placement and reload |
 | P3 | M4a · Spending and previews → M4b · Rival memory → M4c · Defense prototype | | | | Existing trees and seat selection |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
 | P5 | M6 • Olympia, conditions and venue evaluation | | | | |
@@ -15,9 +15,9 @@ Move one milestone to Active after its decision. Verification requires test evid
 
 ## Sprint decisions
 
-**Finish M3a and M3b first.** Keep onboarding with Copilot. Keep recovery, performance and combat readability in [PR #4](https://github.com/morrowlucas/heavensarena/pull/4). The first proposed follow-up is **M3c · Learn from a loss**. Let a player see why an attack failed, practice one response and return to the same point in their career.
+**v0.9.0-rc.1 · Candidate verification** — PRs #4 and #5 merged. C1, C2 and C3 implemented. Verify with five new players, physical touch and Safari audio before stable promotion. Keep M3d in backlog. Placement forfeits now pay zero.
 
-C3 is scheduled by player request. C1 and C2 are ready for approval. Sizes estimate engineering and verification effort relative to each other. S means one contained change, M spans systems, L needs a prototype and a separate decision. Keep one active card per contributor. A reproducible save loss or duplicate payout interrupts the sprint.
+Sizes estimate engineering and verification effort relative to each other. S means one contained change, M spans systems, L needs a prototype and a separate decision. Keep one active card per contributor. A reproducible save loss or duplicate payout interrupts the sprint.
 
 ### Release checks before new scope
 
@@ -31,7 +31,7 @@ C3 is scheduled by player request. C1 and C2 are ready for approval. Sizes estim
 |---|---|---|
 | **C1 · P1 · Why did I miss? · S** | An interrupted charge and a protected rival require different responses. | Add one optional explanation to the existing result panel using the last relevant combat event. Distinguish block, dodge, protection, interruption and range. Show no diagnosis when evidence is absent. Verify one fixture per reason plus an uneventful forfeit. |
 | **C2 · P1 · Rehearse the answer · M** | Turn the explanation into a useful next move. | From C1 open the existing dojo with the current hunter. Use T for guarded counters, R for timing and the existing lesson for spacing. Show the goal and a return action. The original result, career record, Jenny and preparation days must survive three retries unchanged. |
-| **C3 · P1 · More frequent enemy dodges · M · Scheduled** | Give rivals more chances to evade predictable attacks while leaving openings for a delayed strike. | Compare identical seeded bouts with M3b for each hunter and floor band. Target 15–25% more successful enemy dodges per 100 incoming attacks overall, with an increase for each hunter. Include ordinary strikes and charged abilities. Preserve aura costs, cooldowns and vulnerability after a dodge. Check placement difficulty and keep median bout duration within 10% of baseline. |
+| **C3 · P1 · More frequent enemy dodges · M · Implemented** | Give rivals more chances to evade predictable attacks while leaving openings for a delayed strike. | Compare identical seeded bouts with M3b for each hunter and floor band. Target 15–25% more successful enemy dodges per 100 incoming attacks overall, with an increase for each hunter. Include ordinary strikes and charged abilities. Preserve aura costs, cooldowns and vulnerability after a dodge. Check placement difficulty and keep median bout duration within 10% of baseline. |
 
 **Sprint review** — Give five first-time testers a loss scenario without instructions. Target four who can identify the cause, open the appropriate drill and return unassisted. Record actual observations, including failed attempts. If the target is missed, revise this flow before adding more prompts. Use manual notes with consent, no tracking service.
 
@@ -60,14 +60,14 @@ C3 is scheduled by player request. C1 and C2 are ready for approval. Sizes estim
 
 **Capacity rule** — Select at most two core cards per proposed sprint. Move remaining candidates forward after review. Defer new currencies, paid services, online rankings and additional venues until the current combat and progression goals have evidence.
 
-## M3b • Draft PR #4
+## M3b • Merged PR #4
 
 - [ ] **P1 · UAT failed — no audible output on localhost.** Local recovery implemented. Recorded impact and crowd output in the in-app browser using Test sound. Recheck Safari after a deliberate game interaction with sound enabled. Verify actual output for punches, all three signature abilities and crowd reactions. Test independent mute controls, reload and resume. Require an audible local retest before closing.
 
 - [x] Missing hunter artwork can be retried without reloading. Ranked entry verified in browser.
 - [ ] Profile startup, mobile camera, frame timing, strike contact and audio controls. Review counter cues and touch access.
 
-## M3a • In verification on `feature/m3a-onboarding`
+## M3a • Merged PR #5
 
 - [x] Add an optional placement guide for new careers and a last-result/next-objective summary for returning careers.
 - [x] Reuse `towerBout`, `careerResult`, preparation state and saved reports for placement, floor advancement, Nen, registration, weapons, qualification and Floor Master guidance.

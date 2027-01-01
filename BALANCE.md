@@ -1,5 +1,9 @@
 # Balance baseline • ab1a22c
 
+## v0.9.0-rc.1
+
+600 seeded bouts per revision. Enemy DODGED events per 100 committed attacks rose from 2.508 to 3.084 (+23%). Gon 3.209 → 4.203, Killua 0.402 → 0.725, Hisoka 3.565 → 4.023. Median bout seconds 13.11 → 13.03. Repeated strike reads start at floor 100. Completed placement bouts keep their prize. Forfeits pay zero.
+
 ## M2c Killua retest
 
 Godspeed retains its movement bonus, duration and 0.55 s basic strike cooldown. It no longer also shortens a rival’s protection. Lightning Palm now rewards a landed hit with two points before any knockdown bonus, with an additional 80 ms to interrupt it. Its aura cost, cooldown and electrical stun are unchanged.

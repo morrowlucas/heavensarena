@@ -1,5 +1,9 @@
 # Security and data integrity
 
+## v0.9.0-rc.1
+
+Release packaging runs with read access. Only the main publish job can write contents. The archive excludes source tests, development tooling and player saves. Never retarget an existing release tag.
+
 ## Verified boundaries
 
 Single-player state is wholly client controlled. There are no account credentials, remote reward endpoints or authoritative online standings in this application. Local edits affect local play. Never treat a browser profile, score or diagnostic snapshot as proof of a competitive result. This is a code and behavior review, not a penetration test.

@@ -1692,3 +1692,5 @@ button[data-key] { touch-action: none; user-select: none; -webkit-user-select: n
   #arena-view .hud {inset:16px 8px auto}
   #arena-view #drill, #arena-view #counter-drill {min-height:36px}
 }
+#coach {max-width:540px;padding:6px 10px;background:#102922;color:#f4f5de;font-size:13px;border-left:3px solid #d8f473}
+#rehearse {margin:4px 6px;padding:7px 10px;color:#dcff89;border:1px solid #719762;background:#17372c;border-radius:4px}

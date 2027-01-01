@@ -1,5 +1,9 @@
 # Technical architecture
 
+## v0.9.0-rc.1
+
+Rehearsal holds the finished bout in memory. It never replays finish or writes a new career record. VERSION selects the RC. The release workflow tests and packages the public allowlist on release branches. On main a version change publishes a prerelease with checksum and release notes.
+
 ## Verified baseline
 
 M2a adds abilityCues, soundShapes, defended, attackName and resultDetails in game.js. resolve preserves the attack name for the duration of the action and projectiles carry attribution across ticks. drawHunterCel draws cached Path2D outlines into a double-resolution lighting layer. The ring uses a 1200 × 560 world and a 1.5× backing buffer on high-density screens. Camera framing uses world dimensions. Only visual positions feed the Gum tether. Rendering never sets combat range or damage.
