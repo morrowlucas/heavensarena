@@ -1,8 +1,12 @@
 # NEN / Heaven's Arena
 
+Source images live in `assets/images/` and crowd clips in `assets/audio/`. Use `node server.js` for local play. `node build.js` keeps the public files in the original flat layout for the release ZIP.
+
 An unofficial Hunter × Hunter browser arena game. Three playable fighters, nine abilities, Ten/Ren/Zetsu stance switching, AI opponents, a three-match exhibition, training, touch controls, and a research-backed Nen codex.
 
 ## Project guide
+
+Run commands from the repository root. Read [project instructions](AGENTS.md) before making changes. The public build includes only the artwork credits and research notes from `docs/`.
 
 Start with the [verified inventory and historical release differences](CURRENT_STATE.md), [roadmap](ROADMAP.md) and [Kanban board](KANBAN.md). See [design](GAME_DESIGN.md), [balance](BALANCE.md), [architecture](ARCHITECTURE.md), [security](SECURITY.md), [testing](TESTING.md), [history](CHANGELOG.md) and [development instructions](AGENTS.md).
 
@@ -35,7 +39,7 @@ The static game build is in dist/. Use the local server above for play and an is
 
 ## GitHub checks
 
-The GitHub Actions workflow runs regression tests and builds the static site. Hosting is separate. No external hosting provider is required for local development.
+The GitHub Actions workflow runs regression tests and builds the static site. Every push to `main`, including a merged pull request, automatically deploys to [hxh.addisonserver.com](https://hxh.addisonserver.com/). No external hosting provider is required for local development.
 
 See RESEARCH.md for sources, canon distinctions, and intentional simplifications. Character art uses three supplied PNGs. No anime footage or audio is bundled.
 

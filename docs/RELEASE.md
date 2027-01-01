@@ -1,3 +1,7 @@
+## Production deployment
+
+Every push to `main`, including a merged pull request, automatically deploys to [hxh.addisonserver.com](https://hxh.addisonserver.com/). Verify changes on a feature branch and check CI before merging. After deployment, check the version, fighter artwork and audio requests in production. Tagged GitHub Releases and their checksums are separate from live deployment.
+
 ## Heaven’s Arena · v0.9.0-rc.2
 
 This prerelease focuses on combat timing, placement and returning players.

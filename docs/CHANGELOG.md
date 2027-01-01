@@ -1,5 +1,7 @@
 # Change history
 
+Unreleased. Moved all project Markdown to `docs/`, preserving public credit and research URLs. Consolidated 17 images and two WAV clips into source folders while retaining the original archive layout. Documented automatic production deployment from `main`.
+
 ## M4b · Rival notebook · PR #12
 
 Unreleased. Added the Medical rival notebook, free practice against the previous ranked opponent, and hunter-specific dialogue after floor changes or a first title. PRs #10 and #11 merged. No release tag changed.

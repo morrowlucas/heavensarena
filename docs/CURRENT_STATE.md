@@ -2,7 +2,9 @@
 
 ## M4b · Rival notebook · PR #12
 
-PRs #10 and #11 merged into main at 8a27e75. Their branches were removed after GitHub showed zero unique commits. The published release remains v0.9.0-rc.2. PR #12 is under player review. After a ranked bout open Medical → Recovery report → Practice rematch.
+Every push to `main`, including a merged pull request, automatically deploys to [hxh.addisonserver.com](https://hxh.addisonserver.com/). GitHub tags identify packaged releases and can lag the live site.
+
+PRs #10 and #11 merged into main at 8a27e75. Their branches were removed after GitHub showed zero unique commits. The published release remains v0.9.0-rc.2. PR #12 merged at `c1b8cca` with the remaining player walkthrough waived. A January 1 recheck at 20:01 UTC confirmed M4b on production. HTML, game.js, CSS, Gon, the courtyard and both crowd clips matched the merged source byte for byte. This verifies file delivery only. After a ranked bout open Medical → Recovery report → Practice rematch.
 
 ## M4a · Outfitter preview · PR #11
 
@@ -38,7 +40,7 @@ The best moment is recognizing a rival’s tell and choosing between interruptin
 
 ## System register
 
-References are to [game.js](game.js) unless marked. Working means the main path exists with code or test evidence. Partial means a useful feature has a material limitation. Broken identifies an observed failure within that feature. No row implies exhaustive human or device testing. IDs link to the priorities in [the roadmap](ROADMAP.md).
+References are to [game.js](../game.js) unless marked. Working means the main path exists with code or test evidence. Partial means a useful feature has a material limitation. Broken identifies an observed failure within that feature. No row implies exhaustive human or device testing. IDs link to the priorities in [the roadmap](ROADMAP.md).
 
 | System and status | Existing purpose, implementation and dependencies | Limitation and next action |
 |---|---|---|

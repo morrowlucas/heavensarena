@@ -24,7 +24,7 @@ jobs:
           mkdir package
           (cd dist && zip -q -X "../package/heavensarena-$version.zip" *)
           (cd package && unzip -t *.zip && sha256sum *.zip > SHA256SUMS)
-          cp VERSION RELEASE.md package/
+          cp VERSION docs/RELEASE.md package/
       - uses: actions/upload-artifact@v4
         with:
           name: game
