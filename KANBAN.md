@@ -21,6 +21,8 @@ Sizes estimate engineering and verification effort relative to each other. S mea
 
 ### M3d · Stabilization in verification · PR #8
 
+- [x] Project owner reported a UAT pass for M3d (PR #8, 1e299d1). Device, browser and individual scenarios were unspecified. Separate release checks remain open.
+
 - [x] Automated contact timing, interrupted holds, first victory and delayed counter checks. See [balance comparison](BALANCE.md).
 - [x] Headless Chrome placement, responsive controls, resume and two same-version reloads.
 - [ ] P1 · Verify airborne contact and delayed counters with human players. Compare slow reactions against the 48-tick matrix before tuning.
