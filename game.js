@@ -1573,6 +1573,7 @@ function visit(room) {
 document.querySelectorAll("[data-room]").forEach(button =>
   button.onclick = () => { if (walkable()) changeScene(button.dataset.room); });
 function returnToLobby() {
+  if(rehearsal)return restoreResult();
   if (!betweenBouts() && !practice) return;
   if (practice && !betweenBouts()) $("#reset").onclick();
   if (practice) $("#practice").onclick();
@@ -1949,8 +1950,56 @@ $("#crowd-volume").onclick = () => {
 };
 
 let intro = 0, impactShot = null, finale = null, cracks = [];
-let lessonHint="";
+let lessonHint="", lastMiss=null, rehearsal=null;
+const coaching={
+  BLOCKED:["Guarded counter blocked you. Dodge late, then strike.","t"],
+  DODGED:["Rival dodged. Delay your next strike until they land.","r"],
+  PROTECTED:["Rival was protected. Wait for protection to expire.","r"],
+  INTERRUPTED:["Hit during charge. Dodge first, then charge in recovery.","r"],
+  RANGE:["Out of reach. Close the gap before releasing.","k"],
+  EVADED:["Missed at a different height. Strike after landing.","k"]
+};
+function noteMiss(reason){
+  if(careerMatch && !practice && mode==="playing")lastMiss=reason;
+}
+function rehearse(){
+  if(mode!=="over"||!careerMatch||!lastMiss||$("#spar").disabled||$("#start").disabled)return;
+  const key=coaching[lastMiss][1];
+  rehearsal={player,enemy,careerMatch,round,time,boutRound,boutElapsed,lastMiss,
+    title:$("#overlay h2").textContent,summary:$("#overlay p").textContent,
+    start:$("#start").innerHTML,followup:$("#career-followup").textContent};
+  if(key==="k")startLesson(key);
+  else {
+    $("#spar").onclick();
+    action(key);
+  }
+  $("#leave-dojo").textContent="Back to result";
+  $("#pause").textContent="Ⅱ Pause · P";
+  if(key==="k")lessonHint="Step into range · K to release";
+  else if(key==="r")lessonHint="Dodge the strike, then attack · R to repeat";
+  hud();
+}
+function restoreResult(){
+  const saved=rehearsal;
+  rehearsal=null;
+  practice=false;
+  mode="over";
+  careerMatch=saved.careerMatch;
+  round=saved.round;
+  reset();
+  ({player,enemy,time,boutRound,boutElapsed,lastMiss}=saved);
+  $("#practice").textContent="Training: OFF";
+  $("#leave-dojo").textContent="Leave training";
+  $("#pause").textContent="Ⅱ Pause · P";
+  $("#career-followup").textContent=saved.followup;
+  showOverlay(saved.title,saved.summary,"");
+  $("#start").innerHTML=saved.start;
+  hud();
+  $("#rehearse").focus?.();
+}
+$("#rehearse").onclick=rehearse;
 function reset() {
+  lastMiss=null;
   lessonHint="";
   intro = shake = 0;
   impactShot = finale = null;
@@ -2066,6 +2115,8 @@ function showOverlay(title, sub, button) {
   $("#back-lobby").hidden = !careerMode || mode !== "over";
   $("#hunters").disabled=$("#career-toggle").disabled=!betweenBouts();
   $("#overlay").hidden = !!finale;
+  $("#coach").hidden=mode!=="over"||!careerMatch||!lastMiss;
+  $("#coach-tip").textContent=lastMiss?"Last miss · "+coaching[lastMiss][0]:"";
   $("#bout-details").hidden=mode!=="over";
   $("#career-followup").hidden=mode!=="over"||!careerMode;
   $("#overlay .eyebrow").hidden=mode==="over";
@@ -2144,6 +2195,7 @@ function togglePause() {
 }
 $("#pause").onclick = togglePause;
 $("#reset").onclick = () => {
+  if(rehearsal){restoreResult();return rehearse();}
   if (!betweenBouts() && careerMatch) {
     finish("loss");
     $("#pause").textContent = "Ⅱ Pause · P";
@@ -2779,11 +2831,18 @@ function evadeCharge(f,d){
   // After consecutive hits, anticipate the next rush as protection ends.
   const pressured=f.chain>=2 && f.comboTime>0 && d<145 && f.inv>0 && f.inv<.14 && !f.triedEscape;
   const charging=a?.kind==="ability" && a.total>=.4 && a.t<=.26 && a.range>=d && f.readAttack!==a;
-  if(!seasoned(f)||(!pressured&&!charging)||f.y>0||f.shove||f.inv>.28||f.dodge>0||
+  const veteran=seasoned(f);
+  const floor=careerMatch?.floor||0;
+  const repeated=a?.kind==="strike" && f.lastHit==="strike" && f.comboTime>0 &&
+    a.t<=.09 && d<a.range && f.readAttack!==a;
+  const eligible=veteran || (!practice && floor>=100 && (repeated || (charging && floor>=200)));
+  if(!eligible||(!pressured&&!charging&&!repeated)||f.y>0||f.shove||f.inv>.28||f.dodge>0||
      f.aura<dodgeCost(f)||f.evadeRest>0||f.stance===2)return;
   if(pressured)f.triedEscape=true;
-  if(charging)f.readAttack=a;
-  if(Math.random()>(careerMatch?.challenge ? .78:.52))return;
+  if(charging||repeated)f.readAttack=a;
+  const chance=veteran && (charging||pressured) ? (careerMatch?.challenge ? .82:.60) :
+    veteran ? .05 : floor>=200 ? .03 : .01+(floor-100)*.00015;
+  if(Math.random()>chance)return;
   f.aura-=dodgeCost(f);
   f.dodge=DODGE_TIME;
   f.inv=f.evading=.38;
@@ -2845,6 +2904,7 @@ function attackName(f,a){
   return a.ko?"Ko strike":f.god>0?"Godspeed strike":"Strike";
 }
 function defended(b,label){
+  if(b===enemy)noteMiss(label);
   b.defenseCue={label,time:label==="PROTECTED"?Math.min(b.inv,.46):.46};
   if(label==="BLOCKED")playSfx("block");
   return false;
@@ -2944,7 +3004,7 @@ function hit(a, b, damage, kind, power = output(a), contact) {
   b.pose = b.punch = 0;
   if (b.attack && b.attack.kind === "ability") {
     b.attack = null;
-    if (b.team === 0) toast("CHARGE INTERRUPTED");
+    if (b.team === 0){noteMiss("INTERRUPTED");toast("CHARGE INTERRUPTED");}
   }
   burst(x, y, critical ? 19 : 11, auraColor(a));
   shake = reduced ? 0 : critical ? 5 : 2;
@@ -2993,6 +3053,7 @@ function resolveAction(f, a) {
     if(a.ko)clearDiscipline(f);
     if (!a.signature) {
       if (dist < a.range && forward) hit(f, target, a.damage, "strike");
+      else if(f===player && dist>=a.range)noteMiss("RANGE");
       return;
     }
     const skill = rivalSkill(f.rival);
@@ -3037,6 +3098,7 @@ function resolveAction(f, a) {
     });
     return;
   }
+  if(f===player && dist>=a.range)noteMiss("RANGE");
   if (id === "hisoka" && i === 2) {
     if(learned(f,4))f.snare={x:f.x,time:4};
     f.x = Math.max(
@@ -3781,7 +3843,7 @@ function finish(forced) {
     refreshCareer();
     $("#career-message").textContent = careerMessage;
     const guidance = careerGuidance(next);
-    const training = !win && !draw
+    const training = !lastMiss && !win && !draw
       ? "Defeat drill: visit Training for the guarded-counter practice or review the last move in Nen Codex."
       : "";
     $("#career-followup").textContent =
