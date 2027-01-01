@@ -2,7 +2,7 @@
 
 ## M4a · Outfitter preview · PR #11
 
-This branch builds on PR #10 and keeps v0.9.0-rc.2 as the published baseline. Outfitter → Cosmetics compares the chosen look in the Courtyard and Observatory. Nen skills and Specialist offer temporary training with the next eligible upgrade. No prices, progression rules or save fields changed. M3e acceptance and native hardware checks remain separate.
+Player UAT passed on 2027-01-01 at `ce4363d`. This branch builds on PR #10 and keeps v0.9.0-rc.2 as the published baseline. Outfitter → Cosmetics compares the chosen look in the Courtyard and Observatory. Nen skills and Specialist offer temporary training with the next eligible upgrade. No prices, progression rules or save fields changed. M3e acceptance and native hardware checks remain separate.
 
 ## M3e · Career records and release readiness · PR #10
 

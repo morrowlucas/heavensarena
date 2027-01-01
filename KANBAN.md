@@ -7,7 +7,7 @@
 | P0 | | | | M3e · rc.2 round trip passed, broader legacy profiles pending | **M1 complete locally** · protected v1 saves, retry, two-tab conflict recovery, legacy checkpoint and CI coverage |
 | P1 | M3d · Additional drills and mastery |  | | **#8** · Contact, counter readability and physical input · **M3c C1–C3 implemented · human verification pending** · **M3b · Safari audio retest pending** · **M2c** · Killua retest passed locally · physical touch and human timing pending | **M2b merged** · PRs #1 and #2 · **M2a complete locally** · layout, fighter rendering, contact cues, sound and results |
 | P2 |  | |  | M3e · My room records, new-player sessions and touchscreen warning | M3a #5 and M3b #4 merged · Browser placement and reload |
-| P3 | M4b · Rival memory → M4c · Defense prototype | | | M4a · Skill trials and cosmetic fitting · PR #11 | Floor 200 budget audit · 27 routes |
+| P3 | M4b · Rival memory → M4c · Defense prototype | | | M4a · Physical touch and fight readability | M4a · Outfitter UAT passed · PR #11 · Floor 200 budget audit · 27 routes |
 | P4 | M5 • Replay parity and private duel feasibility | | | | Offline-only status established |
 | P5 | M6 • Olympia, conditions and venue evaluation | | | | |
 
@@ -15,7 +15,9 @@ Move one milestone to Active after its decision. Verification requires test evid
 
 ## Sprint decisions
 
-### M4a · In verification · PR #11
+### M4a · UAT passed · PR #11
+
+- [x] Player accepted the Outfitter preview on 2027-01-01 at `ce4363d`. All 177 tests passed and 3,312 simulated bouts matched the M3e baseline.
 
 - [x] Automated coverage for temporary skill trials, eligibility, interruption, single-charge purchases and cosmetic restoration.
 - [x] Compare three paths per hunter from placements 10, 30 and 50. See [budget findings](BALANCE.md).
